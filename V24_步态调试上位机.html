@@ -95,11 +95,15 @@ main{padding:12px 16px 28px;max-width:1620px;margin:0 auto}
 .card h3{margin:8px 0 5px;font-size:13px;color:var(--muted)}
 .grid-2{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
 .grid-design{display:grid;grid-template-columns:360px 1fr;gap:12px;align-items:start}
+.grid-zero-imu{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:12px;align-items:start}
+.grid-zero-imu > *{min-width:0}
+#zeroCalGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+#zeroCalGrid .joint-card{min-width:0;overflow:hidden}
 .grid-charts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 @media(max-width:1180px){
-  .grid-2,.grid-design,.grid-charts{grid-template-columns:1fr}
+  .grid-2,.grid-design,.grid-zero-imu,.grid-charts{grid-template-columns:1fr}
   .grid-4{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:680px){
@@ -157,7 +161,7 @@ main{padding:12px 16px 28px;max-width:1620px;margin:0 auto}
 .param-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px}
 .param-label .val{font-family:var(--mono);font-weight:700;color:var(--brand)}
 .param-input{display:flex;gap:6px;align-items:center}
-.param-input input[type=range]{flex:1}
+.param-input input[type=range]{flex:1;min-width:0}
 .param-input input[type=number]{width:68px;padding:2px 5px;font-size:12px;font-family:var(--mono)}
 
 /* Health Checks & Tables */
@@ -275,6 +279,20 @@ tr.highlight{background:#f0faf8}
 .joint-mini-btns button{flex:1;padding:2px 4px;font-size:11px;font-family:var(--mono)}
 .h-quick{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
 .h-quick button{padding:4px 9px;font-family:var(--mono);font-size:12px}
+/* V26: Dual Gait Engine (Gait 1 / Gait 2 High-Speed 3D-IK Cycloid ICR) */
+.engine-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:7px 10px;background:#eef4f6;border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+.engine-bar button{font-weight:700;padding:5px 12px}
+.engine-bar button.active{background:#0b5d69;color:#fff;border-color:#0b5d69}
+.engine-bar button.g2-active{background:#b83e54;color:#fff;border-color:#b83e54}
+.g2-preset-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+@media(max-width:900px){.g2-preset-grid{grid-template-columns:repeat(2,1fr)}}
+.g2-param-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(max-width:900px){.g2-param-grid{grid-template-columns:1fr}}
+.g2-param-card{background:#fff;border:1px solid #dce6ea;border-radius:7px;padding:7px 9px}
+.g2-pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+@media(max-width:700px){.g2-pad{grid-template-columns:repeat(2,1fr)}}
+.g2-pad button{padding:8px 6px;font-weight:700;user-select:none}
+.g2-pad button.holding{background:#b83e54;color:#fff;border-color:#8a283a}
 </style>
 </head>
 <body>
@@ -311,13 +329,15 @@ tr.highlight{background:#f0faf8}
     <div class="pwm-meter">
       <span>ΣPWM</span>
       <div class="meter-track"><div class="meter-fill" id="sumFill"></div></div>
-      <span class="mono" id="bdSum">0 / 19500 μs</span>
+      <span class="mono" id="bdSum">0 / 24000 μs (4组并行)</span>
     </div>
     <span class="badge" id="bdDelta">MAX Δ: 0 μs</span>
     <span class="badge ok" id="bdMask">MASK: 0xFFF</span>
     <span class="badge ok" id="bdFault">FAULT: 0</span>
     <span class="badge" id="bdYaw">YAW: +9.0° (18)</span>
     <span class="badge" id="bdFine">RH FINE: 0</span>
+    <span class="badge" id="bdEngine">ENGINE: 步态1</span>
+    <span class="badge" id="bdImu">IMU: 未接入</span>
     <span class="badge" id="bdMode">MODE: WALK</span>
     <span class="badge" id="bdHeight">H: +0mm</span>
     <span class="badge" id="bdSpeedAmp">SPD: 100% · AMP: 100%</span>
@@ -330,10 +350,11 @@ tr.highlight{background:#f0faf8}
 
 <nav class="tabs" aria-label="功能页">
   <button data-tab="monitor" class="active">1. 实时舵机监控 &amp; 3D姿态</button>
-  <button data-tab="designer">2. 行走 / 奔跑调参 &amp; 数字闭环</button>
-  <button data-tab="posture">3. 高度 &amp; 关节独立调节</button>
-  <button data-tab="cal">4. 四脚 XYZ 标定 &amp; 虚拟手柄</button>
-  <button data-tab="keil">5. Keil4/5 Debug &amp; 内存解析</button>
+  <button data-tab="designer">2. 步态 1：行走 / 奔跑调参</button>
+  <button data-tab="gait2">3. ⚡ 步态 2：高速 3D-IK 摆线 ICR</button>
+  <button data-tab="posture">4. 高度 &amp; 关节独立调节</button>
+  <button data-tab="cal">5. 四脚 XYZ 标定 &amp; 虚拟手柄</button>
+  <button data-tab="keil">6. Keil4/5 Debug &amp; 内存解析</button>
 </nav>
 
 <main>
@@ -356,16 +377,17 @@ tr.highlight{background:#f0faf8}
       </div>
       <div class="toolbar" id="simToolbar">
         <select id="simGait">
-          <option value="4" selected>L1+↑ 前进 Trot (带偏航)</option>
-          <option value="5">L1+↓ 后退 Trot</option>
-          <option value="8">R1+↑ 慢速对照 Trot</option>
-          <option value="6">L1+← 左转 Trot</option>
-          <option value="7">L1+→ 右转 Trot</option>
-          <option value="0">↑ 前进 Walk</option>
-          <option value="1">↓ 后退 Walk</option>
-          <option value="2">← 左转 Walk</option>
-          <option value="3">→ 右转 Walk</option>
+          <option value="4" selected>步态1 · L1+↑ 前进 Trot (带偏航)</option>
+          <option value="5">步态1 · L1+↓ 后退 Trot</option>
+          <option value="8">步态1 · R1+↑ 慢速对照 Trot</option>
+          <option value="6">步态1 · L1+← 左转 Trot</option>
+          <option value="7">步态1 · L1+→ 右转 Trot</option>
+          <option value="0">步态1 · ↑ 前进 Walk</option>
+          <option value="1">步态1 · ↓ 后退 Walk</option>
+          <option value="2">步态1 · ← 左转 Walk</option>
+          <option value="3">步态1 · → 右转 Walk</option>
           <option value="9">L2+R2 架空自检</option>
+          <option value="g2">⚡ 步态2 · 高速 3D-IK 摆线 ICR</option>
         </select>
         <label style="white-space:nowrap">偏航:
           <select id="simYaw"></select>
@@ -438,6 +460,12 @@ tr.highlight{background:#f0faf8}
 
 <!-- ==================== TAB 2: 行走 / 奔跑调参 & 数字闭环 ==================== -->
 <section id="tab-designer" class="tab-pane">
+  <div class="engine-bar">
+    <span style="font-weight:700;font-size:13px">步态引擎切换（PS2 手柄 <code>SELECT+R1</code> 也可切换）:</span>
+    <button id="btnEngine1" class="active">步态 1：经典查表 (行走/奔跑独立)</button>
+    <button id="btnEngine2">⚡ 步态 2：高速 3D-IK + 摆线 + ICR</button>
+    <span class="pill ok" id="engine1Pill" style="margin-left:auto">当前: 步态 1</span>
+  </div>
   <!-- 顶部通栏卡片: 遥控现实反馈 & 数字调参闭环 -->
   <div class="card">
     <div class="fb-head">
@@ -578,6 +606,8 @@ tr.highlight{background:#f0faf8}
         <div class="mode-sync-bar">
           <label><input type="checkbox" id="chkWalkSyncFB" checked> 前进/后退参数一致</label>
           <label><input type="checkbox" id="chkWalkSyncLR" checked> 左转/右转参数一致</label>
+          <label>直行偏航: <input type="number" id="numWalkYaw" min="-6" max="10" step="0.5" value="9.0" style="width:62px;font-family:var(--mono);font-weight:700"> °</label>
+          <label>RH微调: <input type="number" id="numWalkFine" min="-4" max="4" step="1" value="0" style="width:52px;font-family:var(--mono);font-weight:700"> 档</label>
         </div>
         <table class="mode-table">
           <thead><tr><th>方向</th><th>速度 (50..130%)</th><th>步幅 (50..100%)</th><th>备注</th></tr></thead>
@@ -606,6 +636,7 @@ tr.highlight{background:#f0faf8}
           <label><input type="checkbox" id="chkRunSyncFB" checked> 前进/后退参数一致</label>
           <label><input type="checkbox" id="chkRunSyncLR" checked> 左转/右转参数一致</label>
           <label>直行偏航: <input type="number" id="numRunYaw" min="-6" max="10" step="0.5" value="9.0" style="width:62px;font-family:var(--mono);font-weight:700"> °</label>
+          <label>RH微调: <input type="number" id="numRunFine" min="-4" max="4" step="1" value="0" style="width:52px;font-family:var(--mono);font-weight:700"> 档</label>
         </div>
         <table class="mode-table">
           <thead><tr><th>方向</th><th>速度 (50..160%)</th><th>步幅 (50..115%)</th><th>备注</th></tr></thead>
@@ -743,8 +774,202 @@ tr.highlight{background:#f0faf8}
   </div>
 </section>
 
-<!-- ==================== TAB 3: 高度 & 关节独立调节 ==================== -->
+<!-- ==================== TAB 3: 步态 2 — 高速 3D-IK + 摆线 + ICR ==================== -->
+<section id="tab-gait2" class="tab-pane">
+  <div class="card">
+    <div class="fb-head">
+      <div>
+        <h2 style="margin:0">
+          <span>⚡ 步态 2：实时高速 3D-IK + 摆线 + SE(2) ICR 引擎</span>
+          <span class="pill warn" id="g2EnginePill">未激活（当前步态 1）</span>
+          <span class="badge" id="g2SpeedBadge" style="background:#fdecef;color:#b83e54">≈ 163 mm/s</span>
+        </h2>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">
+          独立键位：<strong><code>SELECT+R1</code></strong> 切换步态1/步态2 · 步态2下右手 <strong><code>△前进 / ×后退 / □左转 / ○右转</code></strong>（或方向键 <code>↑↓←→</code>），支持斜角弧线与行进中无缝转向；按住 <strong><code>R1</code></strong> +15% Turbo 加速。
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <button id="btnG2Enable" class="danger">⚡ 切换并启用步态 2 ($GMODE,1)</button>
+        <button id="btnG2BackTo1">↩ 切回步态 1 ($GMODE,0)</button>
+        <label style="font-size:12px;cursor:pointer"><input type="checkbox" id="chkG2LiveSync" checked> 修改实时下发</label>
+      </div>
+    </div>
+
+    <div class="save-bar" style="margin-top:4px">
+      <button id="btnG2Push" class="primary">📤 下发步态 2 参数 ($G2ALL)</button>
+      <button id="btnG2SaveFlash" class="danger">💾 独立存入 MCU Flash (0x08037000)</button>
+      <button id="btnG2Preview3D">👁 送到 3D 监控仿真</button>
+      <button id="btnG2Reset" class="warn">🔄 恢复步态 2 默认 ($G2RST)</button>
+      <span class="mono" id="g2SaveStatus" style="margin-left:auto;font-size:11px;color:var(--muted)">等待同步...</span>
+    </div>
+
+    <h3 style="margin:8px 0 5px">1. 实机调优预设档位（V28 低冲击提前着地 + 支撑加权 IMU 融合）</h3>
+    <div class="g2-preset-grid" id="g2PresetGrid">
+      <button class="preset-btn" data-g2preset="safe"><strong>🐢 极稳IMU</strong><span>1.0Hz · 50mm · 占空64% · 抬腿28 (≈50mm/s)</span></button>
+      <button class="preset-btn active" data-g2preset="cruise"><strong>🚀 均衡巡航</strong><span>1.2Hz · 56mm · 占空62% · 抬腿28 (≈67mm/s)</span></button>
+      <button class="preset-btn" data-g2preset="race"><strong>🔥 运动提速</strong><span>1.5Hz · 58mm · 占空58% · 抬腿28 (≈87mm/s)</span></button>
+      <button class="preset-btn" data-g2preset="max"><strong>⚡ 高速冲刺</strong><span>1.8Hz · 60mm · 占空56% · 抬腿26 (≈108mm/s)</span></button>
+    </div>
+
+    <div class="grid-design" style="margin-top:6px">
+      <div>
+        <h3 style="margin:0 0 6px">2. 在线 12 项运动学与极限参数（实时作用于 MCU 3D-IK）</h3>
+        <div class="g2-param-grid" id="g2ParamGrid"></div>
+      </div>
+
+      <div>
+        <div class="mode-panel" style="margin-bottom:8px">
+          <h3>
+            <span>3. 舵机极限与速度实时评估</span>
+            <select id="g2PreviewDir">
+              <option value="0" selected>△ 前进 (FWD)</option>
+              <option value="1">× 后退 (BACK)</option>
+              <option value="2">□ ICR 左转 (LEFT)</option>
+              <option value="3">○ ICR 右转 (RIGHT)</option>
+              <option value="4">△+□ 前左弧线</option>
+              <option value="5">△+○ 前右弧线</option>
+              <option value="6">×+□ 后左弧线</option>
+              <option value="7">×+○ 后右弧线</option>
+            </select>
+          </h3>
+          <div class="check-grid" id="g2HealthChecks"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="mode-panel" style="padding:8px">
+            <div style="font-size:12px;font-weight:700;margin-bottom:4px;color:var(--muted)">X-Z 摆线足端轨迹 (含自适应过顶余量与俯仰调平)</div>
+            <div class="canvas-box"><canvas id="cvG2XZ" width="420" height="220"></canvas></div>
+          </div>
+          <div class="mode-panel" style="padding:8px">
+            <div style="font-size:12px;font-weight:700;margin-bottom:4px;color:var(--muted)">X-Y SE(2) ICR 瞬心 &amp; 四足同心圆弧</div>
+            <div class="canvas-box"><canvas id="cvG2XY" width="420" height="220"></canvas></div>
+          </div>
+        </div>
+
+        <div class="mode-panel" style="margin-top:8px">
+          <h3>
+            <span>4. 步态 2 独立架空测试手柄（松手即停 · 自动切至步态 2）</span>
+            <span class="pill warn">必须架空测试</span>
+          </h3>
+          <div class="g2-pad" id="g2Pad">
+            <button data-g2key="1000">△ 前进</button>
+            <button data-g2key="4000">× 后退</button>
+            <button data-g2key="8000">□ 左转 ICR</button>
+            <button data-g2key="2000">○ 右转 ICR</button>
+            <button data-g2key="9000">△+□ 前左弯</button>
+            <button data-g2key="3000">△+○ 前右弯</button>
+            <button data-g2key="1800">R1+△ 疾跑前</button>
+            <button id="btnG2PadStop" class="warn">STOP 急停回站</button>
+          </div>
+        </div>
+
+        <div class="mode-panel" style="margin-top:8px">
+          <h3>
+            <span>5. 6 轴 IMU 闭环调平与航向纠偏（USART3: PC10 TX3 / PC11 RX3 · 支持亚博 0x7E 0x23 @ 115200 / 维特 0x55）</span>
+            <span class="mono" id="imuG2LiveLbl" style="font-size:11px;color:var(--muted)">未接入 · 补偿 0.0mm</span>
+          </h3>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:12px;margin-bottom:6px">
+            <label style="cursor:pointer"><input type="checkbox" id="chkImuStand"> 站立调平</label>
+            <label style="cursor:pointer"><input type="checkbox" id="chkImuG2Pitch"> 步态2动态俯仰 (PD+I防塌屁股)</label>
+            <label style="cursor:pointer"><input type="checkbox" id="chkImuG2Roll"> 步态2动态横滚 (PD阻尼)</label>
+            <label style="cursor:pointer"><input type="checkbox" id="chkImuG2Yaw"> 步态2航向锁死走直 (Yaw+Gz)</label>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;margin-bottom:6px">
+            <span>安装旋转:</span>
+            <select id="selImuRot">
+              <option value="0">0°</option>
+              <option value="1">90°</option>
+              <option value="2">180°</option>
+              <option value="3">270°</option>
+            </select>
+            <label style="cursor:pointer"><input type="checkbox" id="chkImuInvP"> Pitch反向</label>
+            <label style="cursor:pointer"><input type="checkbox" id="chkImuInvR"> Roll反向</label>
+            <label style="cursor:pointer"><input type="checkbox" id="chkImuInvY"> Gz反向</label>
+            <span>波特率:</span>
+            <select id="selImuBaud">
+              <option value="0">自动(115200优先/9600)</option>
+              <option value="1">固定 9600</option>
+              <option value="2">固定 115200</option>
+            </select>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;font-size:11px;margin-bottom:8px">
+            <label>俯仰增益 KpP: <strong id="lblImuKpP">45</strong><input type="range" id="rngImuKpP" min="0" max="100" value="45" style="width:100%"></label>
+            <label>横滚增益 KpR: <strong id="lblImuKpR">40</strong><input type="range" id="rngImuKpR" min="0" max="100" value="40" style="width:100%"></label>
+            <label>航向增益 KpY: <strong id="lblImuKpY">35</strong><input type="range" id="rngImuKpY" min="0" max="100" value="35" style="width:100%"></label>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+            <button id="btnImuAutoOrient" class="primary">🧭 一键自动辨识 IMU 极性 (防正反馈)</button>
+            <button id="btnImuG2Preset" class="warn">⚡ 一键启用步态2推荐 IMU 闭环</button>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button id="btnImuPush">📤 下发 IMU 设置 ($IMU)</button>
+            <button id="btnImuZero">📐 放平标定 IMU 零点 ($IMU_ZERO)</button>
+            <button id="btnImuDbg">🔍 串口3诊断 ($IMU_DBG)</button>
+            <button id="btnImuSave" class="danger">💾 固化零点与 IMU 到 Flash ($ZSAVE)</button>
+          </div>
+          <div class="mono" id="imuOrientHint" style="font-size:11px;color:var(--muted);margin-top:4px">建议先将机器狗放平并点「一键自动辨识 IMU 极性」，防止亚博 ROS 坐标系 Pitch 反向导致正反馈。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 4: 软件调零 & IMU 水平仪 + 高度 & 关节独立调节 ==================== -->
 <section id="tab-posture" class="tab-pane">
+  <div class="card">
+    <div class="fb-head">
+      <div>
+        <h2 style="margin:0">
+          <span>🧭 3 步纯软件调零（1500 μs → 12 路共面微调 → 写入保存新零点）&amp; IMU 实时水平仪</span>
+          <span class="pill warn" id="zeroCalStatePill">正常模式</span>
+        </h2>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">
+          进入调零模式后临时放宽安全窗至 <code>[1000, 2000] μs</code>（V27.2 <strong>4 组并行 PWM，无 19500 μs 总脉宽上限</strong>，12 路均可独立调至 <code>1000..2000 μs</code>），调好后保存为独立 <code>0x26C3</code> 记录（断电保持，步态 1 / 步态 2 自动基于新零点且动态安全窗随零点平移）。
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button id="btnZCal1500" class="danger">① 全部归 1500 μs 开始调零 ($ZCAL,1)</button>
+        <button id="btnZCalFromCur">从当前零点继续微调 ($ZCAL,2)</button>
+        <button id="btnZCalExit">取消并回站 ($ZCAL,0)</button>
+      </div>
+    </div>
+
+    <div class="save-bar" style="margin-top:4px">
+      <button id="btnZSaveFlash" class="danger">③ 写入保存新零点与 IMU 配置到 MCU Flash ($ZSAVE)</button>
+      <button id="btnZRestoreV24" class="warn">恢复原版 V24 出厂零点 ($ZRST)</button>
+      <span class="mono" id="zeroCalBudgetLbl" style="margin-left:auto;font-size:12px;font-weight:700;color:var(--brand)">新零点总脉宽: 18396 / 24000 μs (4组并行无19500限幅)</span>
+    </div>
+
+    <div class="save-bar" style="margin-top:6px;background:rgba(15,118,110,0.07);border-color:rgba(15,118,110,0.28)">
+      <span style="font-size:12px;font-weight:700;color:var(--brand)">🤖 地面两步调平（架空标零 → 落地粗调平 → 手动逐路精调消翘脚）：</span>
+      <button id="btnImuAutoLevel" class="primary">🤖 开始地面 IMU 自动粗调平</button>
+      <button id="btnImuAutoUndo" disabled>↩ 撤销粗调</button>
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px">步数上限<input type="number" id="numImuAutoMaxSteps" min="5" max="500" step="5" value="50" style="width:62px;padding:2px 5px;font-family:var(--mono);font-weight:700;text-align:center">步</label>
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:12px">精度<select id="selImuAutoTol" style="padding:2px 4px;font-family:var(--mono)"><option value="0.3">±0.3°</option><option value="0.5" selected>±0.5°</option><option value="0.8">±0.8°</option></select></label>
+      <span class="mono" id="imuAutoLevelStatus" style="font-size:11px;color:var(--muted)">基于本机 CAD 模型 (229.8×182.4/201.0mm) 自动 2 探针辨识方向与增益后阻尼牛顿收敛</span>
+    </div>
+
+    <div class="grid-zero-imu" style="margin-top:8px">
+      <div>
+        <div id="zeroIkBar" class="save-bar" style="margin:0 0 8px;padding:6px 8px;gap:6px"></div>
+        <div id="zeroCalGrid"></div>
+      </div>
+      <div class="mode-panel" style="padding:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <span style="font-size:12px;font-weight:700;color:var(--muted)">6 轴 IMU 电子水平仪 (USART3 · 0x7E23/0x55)</span>
+          <span class="mono" id="imuLevelStatus" style="font-size:11px;color:var(--muted)">未接入</span>
+        </div>
+        <div class="canvas-box"><canvas id="cvImuLevel" width="320" height="220"></canvas></div>
+        <div class="mono" id="imuLevelReadout" style="font-size:12px;text-align:center;margin-top:6px">Roll: --° · Pitch: --° · Gz: --°/s</div>
+        <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px">
+          <button id="btnImuLevelZero">📐 放平标零 ($IMU_ZERO)</button>
+          <button id="btnImuLevelSync">刷新零点 ($ZGET)</button>
+          <button id="btnImuLevelDbg">🔍 诊断 ($IMU_DBG)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="card">
     <div class="fb-head">
       <div>
@@ -770,7 +995,16 @@ tr.highlight{background:#f0faf8}
       <button id="btnPoseReadMcu">📥 从 MCU 读取</button>
       <button id="btnPoseReset" class="warn">🔄 高度与 12 关节全部归零 ($POSERST)</button>
       <span class="mono" id="poseSaveStatus" style="font-size:11px;color:var(--muted)"></span>
-      <span class="mono" id="poseBudgetLbl" style="margin-left:auto;font-size:12px;font-weight:700;color:var(--brand)">站姿总脉宽: 18396 / 19450 μs</span>
+      <span class="mono" id="poseBudgetLbl" style="margin-left:auto;font-size:12px;font-weight:700;color:var(--brand)">站姿总脉宽: 18396 / 24000 μs</span>
+    </div>
+
+    <div class="save-bar" style="margin-top:6px;background:rgba(184,62,84,0.06);border-color:rgba(184,62,84,0.22)">
+      <span style="font-size:12px;font-weight:700;color:var(--bad)">🔧 机械改装 · 舵机调零工具：</span>
+      <button id="btnZero1500On" class="danger" title="平滑输出全部 12 路纯 1500 μs 方便重装舵盘，自动锁站防误触行走">① 1500 μs 装舵盘中位 ($ZERO1500,1)</button>
+      <button id="btnZero1500Off">② 退出 1500 回站姿 ($ZERO1500,0)</button>
+      <button id="btnZeroClearOld" class="warn" title="清零高度、12 路关节偏移与四脚 XYZ 标定（固化需再点存入 Flash）">③ 清空旧偏置 ($POSERST+$ZERO)</button>
+      <button id="btnPosePitchUp" title="按精确 2mm IK 步进压低前腿、抬高后腿（同步作用于步态 1 与步态 2）">压前抬后 +2mm（修前高后低）</button>
+      <button id="btnPosePitchDown" title="按精确 2mm IK 步进抬高前腿、压低后腿">抬前压后 -2mm</button>
     </div>
 
     <div class="grid-2" style="margin-top:10px">
@@ -780,7 +1014,7 @@ tr.highlight{background:#f0faf8}
           <span class="mono" id="poseHeightValLbl" style="color:var(--brand);font-size:15px">+0 mm</span>
         </h3>
         <div style="font-size:12px;color:var(--muted);margin-bottom:6px">
-          正数抬高机身（腿伸直），负数降低机身（下蹲）。与行走/奔跑、XYZ 标定自动叠加且硬限幅 <code>≤19486 μs</code>。
+          正数抬高机身（腿伸直），负数降低机身（下蹲）。与行走/奔跑、XYZ 标定自动叠加；V27.2 4 组并行 PWM 支持 12 路独立 <code>2000 μs</code>（<code>≤24000 μs</code>）。
         </div>
         <div class="param-input">
           <input type="range" id="rngPoseHeight" min="-30" max="20" step="1" value="0">
@@ -909,7 +1143,7 @@ tr.highlight{background:#f0faf8}
         <span>RAM 符号地址速查表（来自 <code>CoursePS2.map</code>）</span>
         <span style="display:flex;gap:6px;align-items:center">
           <select id="ramMapProfile" title="选择固件内存布局">
-            <option value="telemetry" selected>V25 遥测版 (当前编译)</option>
+            <option value="telemetry" selected>V28 步态2+IMU PD+I航向锁+4组并行PWM (当前编译)</option>
             <option value="legacy">原版 V24 (无遥测)</option>
           </select>
           <button id="btnCopyWatch">复制一键命令</button>
@@ -928,7 +1162,7 @@ tr.highlight{background:#f0faf8}
         <code>LOG &gt; dog_debug.log</code> + <code>dog_sim_stream()</code>（软件仿真自动推流）。
       </div>
       <div class="note warn">
-        <strong>提示：</strong>请确保上方下拉框与当前烧录的固件版本一致。若选择“V25 遥测版”，转储范围应为 <code>d 0x20000000, 0x200004AF</code>；原版无遥测 V24 为 <code>d 0x20000000, 0x2000016F</code>。若再次修改源码重编译，请同步核对新 <code>USER/Listings/CoursePS2.map</code>！
+        <strong>提示：</strong>请确保上方下拉框与当前烧录的固件版本一致。若选择“V28 步态2+IMU PD+I航向锁+4组并行PWM”，转储范围应为 <code>d 0x20000000, 0x2000061F</code>；原版无遥测 V24 为 <code>d 0x20000000, 0x2000016F</code>。若再次修改源码重编译，请同步核对新 <code>USER/Listings/CoursePS2.map</code>！
       </div>
     </div>
   </div>
@@ -943,24 +1177,25 @@ tr.highlight{background:#f0faf8}
 // 1. V24 精确常量、舵机元数据与 Python 兼容数值函数
 // ============================================================================
 const SERVO_META = [
-  {ch:0,  m:'M01', leg:0, legName:'FL', legCn:'左前', joint:'Roll',  jointCn:'侧摆', port:'J1',  pin:'PA0',  color:'#0f7b75'},
-  {ch:1,  m:'M02', leg:0, legName:'FL', legCn:'左前', joint:'Hip',   jointCn:'大腿', port:'J5',  pin:'PB4',  color:'#0f7b75'},
-  {ch:2,  m:'M03', leg:0, legName:'FL', legCn:'左前', joint:'Knee',  jointCn:'小腿', port:'J9',  pin:'PA15', color:'#0f7b75'},
-  {ch:3,  m:'M04', leg:1, legName:'FR', legCn:'右前', joint:'Roll',  jointCn:'侧摆', port:'J6',  pin:'PB5',  color:'#1d6fa5'},
-  {ch:4,  m:'M05', leg:1, legName:'FR', legCn:'右前', joint:'Hip',   jointCn:'大腿', port:'J10', pin:'PB3',  color:'#1d6fa5'},
-  {ch:5,  m:'M06', leg:1, legName:'FR', legCn:'右前', joint:'Knee',  jointCn:'小腿', port:'J2',  pin:'PA1',  color:'#1d6fa5'},
-  {ch:6,  m:'M07', leg:2, legName:'HL', legCn:'左后', joint:'Roll',  jointCn:'侧摆', port:'J13', pin:'PB6',  color:'#c77412'},
-  {ch:7,  m:'M08', leg:2, legName:'HL', legCn:'左后', joint:'Hip',   jointCn:'大腿', port:'J17', pin:'PC6',  color:'#c77412'},
-  {ch:8,  m:'M09', leg:2, legName:'HL', legCn:'左后', joint:'Knee',  jointCn:'小腿', port:'J21', pin:'PA8',  color:'#c77412'},
-  {ch:9,  m:'M10', leg:3, legName:'HR', legCn:'右后', joint:'Roll',  jointCn:'侧摆', port:'J18', pin:'PC7',  color:'#b83e54'},
-  {ch:10, m:'M11', leg:3, legName:'HR', legCn:'右后', joint:'Hip',   jointCn:'大腿', port:'J22', pin:'PB14', color:'#b83e54'},
-  {ch:11, m:'M12', leg:3, legName:'HR', legCn:'右后', joint:'Knee',  jointCn:'小腿', port:'J14', pin:'PB7',  color:'#b83e54'},
+  {ch:0,  m:'M01', code:'FL_R', leg:0, legName:'FL', legCn:'左前', joint:'Roll',  jointCn:'侧摆', port:'J1',  pin:'PA0',  color:'#0f7b75', dirHint:'+μs外展/-μs内收'},
+  {ch:1,  m:'M02', code:'FL_H', leg:0, legName:'FL', legCn:'左前', joint:'Hip',   jointCn:'大腿', port:'J5',  pin:'PB4',  color:'#0f7b75', dirHint:'+μs缩短/-μs伸长'},
+  {ch:2,  m:'M03', code:'FL_K', leg:0, legName:'FL', legCn:'左前', joint:'Knee',  jointCn:'小腿', port:'J9',  pin:'PA15', color:'#0f7b75', dirHint:'+μs屈膝缩/-μs伸直'},
+  {ch:3,  m:'M04', code:'FR_R', leg:1, legName:'FR', legCn:'右前', joint:'Roll',  jointCn:'侧摆', port:'J6',  pin:'PB5',  color:'#1d6fa5', dirHint:'+μs内收/-μs外展'},
+  {ch:4,  m:'M05', code:'FR_H', leg:1, legName:'FR', legCn:'右前', joint:'Hip',   jointCn:'大腿', port:'J10', pin:'PB3',  color:'#1d6fa5', dirHint:'+μs伸长/-μs缩短'},
+  {ch:5,  m:'M06', code:'FR_K', leg:1, legName:'FR', legCn:'右前', joint:'Knee',  jointCn:'小腿', port:'J2',  pin:'PA1',  color:'#1d6fa5', dirHint:'+μs伸直/-μs屈膝缩'},
+  {ch:6,  m:'M07', code:'HL_R', leg:2, legName:'HL', legCn:'左后', joint:'Roll',  jointCn:'侧摆', port:'J13', pin:'PB6',  color:'#c77412', dirHint:'+μs内收/-μs外展'},
+  {ch:7,  m:'M08', code:'HL_H', leg:2, legName:'HL', legCn:'左后', joint:'Hip',   jointCn:'大腿', port:'J17', pin:'PC6',  color:'#c77412', dirHint:'+μs缩短/-μs伸长'},
+  {ch:8,  m:'M09', code:'HL_K', leg:2, legName:'HL', legCn:'左后', joint:'Knee',  jointCn:'小腿', port:'J21', pin:'PA8',  color:'#c77412', dirHint:'+μs屈膝缩/-μs伸直'},
+  {ch:9,  m:'M10', code:'HR_R', leg:3, legName:'HR', legCn:'右后', joint:'Roll',  jointCn:'侧摆', port:'J18', pin:'PC7',  color:'#b83e54', dirHint:'+μs外展/-μs内收'},
+  {ch:10, m:'M11', code:'HR_H', leg:3, legName:'HR', legCn:'右后', joint:'Hip',   jointCn:'大腿', port:'J22', pin:'PB14', color:'#b83e54', dirHint:'+μs伸长/-μs缩短'},
+  {ch:11, m:'M12', code:'HR_K', leg:3, legName:'HR', legCn:'右后', joint:'Knee',  jointCn:'小腿', port:'J14', pin:'PB7',  color:'#b83e54', dirHint:'+μs伸直/-μs屈膝缩'},
 ];
 const LEG_COLORS = ['#0f7b75', '#1d6fa5', '#c77412', '#b83e54'];
 const LEG_LABELS = ['△ FL 左前', '○ FR 右前', '□ HL 左后', '× HR 右后'];
 const LEG_SHORT  = ['FL 左前', 'FR 右前', 'HL 左后', 'HR 右后'];
 const PHASE_NAMES = ['IDLE', 'CENTER', 'READY', 'RUN', 'RETURNING', 'ADJUSTING', 'CALIBRATING'];
-const DIR_NAMES = ['-', 'Walk前', 'Walk后', 'Walk左', 'Walk右', 'L1前Trot', 'L1后Trot', 'Trot左转', 'Trot右转', 'R1慢Trot', '自检'];
+const DIR_NAMES = ['-', 'Walk前', 'Walk后', 'Walk左', 'Walk右', 'L1前Trot', 'L1后Trot', 'Trot左转', 'Trot右转', 'R1慢Trot', '自检',
+  'G2前进', 'G2后退', 'G2左转ICR', 'G2右转ICR', 'G2前左弯', 'G2前右弯', 'G2后左弯', 'G2后右弯'];
 
 const SIGNS = [1,-1,1, 1,1,-1, -1,-1,1, -1,1,-1];
 const CAD_FEET = [[73.8,91.2],[73.8,-91.2],[-100.7,100.5],[-100.7,-100.5]];
@@ -1027,46 +1262,75 @@ const RAM_MAP_LEGACY = [
   ['Data[9]',    '0x20000160', 'u8×9', 9, 'PS2手柄原始SPI报文'],
 ];
 const RAM_MAP_TELEMETRY = [
-  ['heartbeat',  '0x20000000', 'u32', 4,  '主循环心跳帧号'],
-  ['nv_state',   '0x2000000C', 'u8',  1,  'XYZ Flash 状态(0空/1写/2完/3败)'],
-  ['nv_index',   '0x2000000D', 'u8',  1,  'XYZ Flash 写入半字索引'],
-  ['nv_next',    '0x2000000E', 'u16', 2,  'XYZ Flash 下一槽位(0..1024)'],
-  ['drive_mode', '0x20000010', 'u8',  1,  '模式(0行走/1奔跑/2高度关节)'],
-  ['prev_drive_mode','0x20000011','u8',1, '姿态模式前保存的驱动模式'],
-  ['cfg_walk_spd[4]','0x20000012','u8×4',4,'行走四向速度%(前后左右)'],
-  ['cfg_walk_amp[4]','0x20000016','u8×4',4,'行走四向步幅%(前后左右)'],
-  ['cfg_run_spd[4]','0x2000001A','u8×4',4, '奔跑四向速度%(前后左右)'],
-  ['cfg_run_amp[4]','0x2000001E','u8×4',4, '奔跑四向步幅%(前后左右)'],
-  ['body_height_mm','0x20000022','s8', 1,  '机身高度偏移(-30..+20mm)'],
-  ['cfg_nv_state','0x20000023','u8',  1,  '配置 Flash 写入状态'],
-  ['phase',      '0x20000024', 'u8',  1,  '状态机(0..6)'],
-  ['fine_step',  '0x20000028', 's32', 4,  'RH临时高度微调(-4..+4)'],
-  ['yaw_delta',  '0x2000002C', 's32', 4,  '偏航档偏移(相对+18)'],
-  ['telem_dir',  '0x20000030', 'u8',  1,  '遥测镜像动作命令'],
-  ['telem_pos',  '0x20000032', 'u16', 2,  '遥测镜像轨迹帧索引'],
-  ['telem_key',  '0x20000034', 'u16', 2,  '遥测镜像按键位图'],
-  ['ack_left',   '0x20000036', 'u8',  1,  '蜂鸣器/LED剩余tick'],
-  ['cal_leg',    '0x20000037', 'u8',  1,  '标定选中腿(单向模式固定4)'],
-  ['cfg_nv_next','0x2000003A', 'u16', 2,  '配置 Flash 下一槽位(0..64)'],
-  ['telem_force_cfg','0x20000043','u8',1, '待推送 @CFG 标志'],
-  ['telem_cfg_watch','0x20000048','u8',1, '配置 Flash 保存完成监控'],
-  ['dir',        '0x20000054', 'u8',  1,  '当前动作命令(1..10)'],
-  ['pos',        '0x20000058', 'u16', 2,  '当前轨迹帧索引'],
-  ['mask',       '0x2000008C', 'u16', 2,  '舵机使能掩码(0x0FFF全开)'],
-  ['frame',      '0x20000090', 'u32', 4,  'TIM1 50Hz 帧计数'],
-  ['fault',      '0x20000094', 'u8',  1,  '保护锁定标志(1=已断输出)'],
-  ['total',      '0x20000098', 'u16', 2,  'TIM1中断总脉宽(μs)'],
-  ['xyz_mm[12]', '0x200000D0', 's8×12',12,'当前4腿XYZ标定(mm)'],
-  ['saved_mm[12]','0x200000DC','s8×12',12,'Flash已存XYZ标定(mm)'],
-  ['joint_trim[12]','0x200000E8','s8×12',12,'解算后关节零偏(μs)'],
-  ['pose_joint_us[12]','0x20000114','s8×12',12,'12路独立关节偏移(μs)'],
-  ['next_us[12]','0x20000400', 'u16×12',24,'主循环输出目标脉宽(μs)'],
-  ['us[12]',     '0x20000418', 'u16×12',24,'TIM1当前锁存脉宽(μs)'],
-  ['Data[9]',    '0x20000490', 'u8×9', 9, 'PS2手柄原始SPI报文'],
+  ['heartbeat',   '0x20000000', 'u32',   4,  '主循环心跳帧号'],
+  ['nv_state',    '0x2000000C', 'u8',    1,  'XYZ Flash 状态(0空/1写/2完/3败)'],
+  ['nv_index',    '0x2000000D', 'u8',    1,  'XYZ Flash 写入半字索引'],
+  ['nv_next',     '0x2000000E', 'u16',   2,  'XYZ Flash 下一槽位(0..1024)'],
+  ['gait_engine', '0x20000010', 'u8',    1,  '步态引擎(0=步态1/1=步态2)'],
+  ['zero_cal_mode','0x20000011','u8',    1,  '软件调零模式(0正常/1调零)'],
+  ['zero_custom', '0x20000012', 'u8',    1,  '是否启用自定义新零点(0/1)'],
+  ['zero_us[12]', '0x20000014', 'u16×12',24, '生效的12路新零点脉宽(μs)'],
+  ['zero_cal_us[12]','0x2000002C','u16×12',24,'调零缓冲区绝对脉宽(μs)'],
+  ['drive_mode',  '0x20000044', 'u8',    1,  '步态1模式(0行走/1奔跑/2姿态)'],
+  ['prev_drive_mode','0x20000045','u8',  1,  '姿态模式前保存的驱动模式'],
+  ['cfg_walk_spd[4]','0x20000046','u8×4',4,  '步态1行走四向速度%(前后左右)'],
+  ['cfg_walk_amp[4]','0x2000004A','u8×4',4,  '步态1行走四向步幅%(前后左右)'],
+  ['cfg_run_spd[4]','0x2000004E','u8×4', 4,  '步态1奔跑四向速度%(前后左右)'],
+  ['cfg_run_amp[4]','0x20000052','u8×4', 4,  '步态1奔跑四向步幅%(前后左右)'],
+  ['cfg_walk_yaw','0x20000056', 's8',    1,  '步态1行走独立偏航档'],
+  ['cfg_walk_fine','0x20000057','s8',    1,  '步态1行走独立RH微调'],
+  ['cfg_run_yaw', '0x20000058', 's8',    1,  '步态1奔跑独立偏航档'],
+  ['cfg_run_fine','0x20000059', 's8',    1,  '步态1奔跑独立RH微调'],
+  ['body_height_mm','0x2000005A','s8',   1,  '机身高度偏移(-30..+20mm)'],
+  ['cfg_nv_state','0x2000005B', 'u8',    1,  '配置 Flash 写入状态'],
+  ['imu_online',  '0x20000060', 'u8',    1,  'IMU在线标志(0/1)'],
+  ['imu_baud_idx','0x20000068', 'u8',    1,  'IMU波特率(0=9600/1=115200)'],
+  ['imu_proto',   '0x2000006B', 'u8',    1,  'IMU协议(0无/1亚博0x7E23/2维特0x55)'],
+  ['imu_rx_bytes','0x2000006C', 'u32',   4,  'USART3累计接收字节数'],
+  ['imu_pkt_ok',  '0x20000070', 'u32',   4,  'USART3校验通过帧数'],
+  ['imu_roll_x10','0x2000008A', 's16',   2,  'IMU横滚角×10(°)'],
+  ['imu_pitch_x10','0x2000008C','s16',   2,  'IMU俯仰角×10(°)'],
+  ['imu_yaw_x10', '0x2000008E', 's16',   2,  'IMU航向角×10(°)'],
+  ['imu_gx/gy/gz','0x20000090', 's16×3', 6,  'IMU三轴角速度×10(°/s)'],
+  ['imu_en_mask', '0x20000096', 'u8',    1,  'IMU闭环开关掩码(bit0..3)'],
+  ['imu_mount_cfg','0x20000097','u8',    1,  'IMU安装旋转与反向配置'],
+  ['imu_yaw_locked','0x200000A2','u8',   1,  'IMU直行航向锁状态(0/1)'],
+  ['imu_dp/dr/dy','0x200000A8', 's32×3', 12, 'IMU俯仰/横滚/航向实时补偿×100'],
+  ['g2_freq_x10', '0x200000BC', 'u8',    1,  '步态2步频×10(10..33=1.0..3.3Hz)'],
+  ['g2_stride_mm','0x200000BD', 'u8',    1,  '步态2步长(30..100mm)'],
+  ['g2_lift_mm',  '0x200000BE', 'u8',    1,  '步态2抬腿高度(12..44mm)'],
+  ['g2_duty_pct', '0x200000BF', 'u8',    1,  '步态2占空比(45..68%)'],
+  ['g2_turn_deg', '0x200000C0', 'u8',    1,  '步态2单步转向角(10..38°)'],
+  ['g2_slew_us',  '0x200000C1', 'u8',    1,  '步态2帧间限幅(30..95μs/帧)'],
+  ['g2_pitch_mm', '0x200000C2', 's8',    1,  '步态2俯仰调平(-20..+20mm)'],
+  ['g2_icr_x_mm', '0x200000C3', 's8',    1,  '步态2ICR瞬心X偏(-60..+60mm)'],
+  ['g2_x_bias_mm','0x200000C4', 's8',    1,  '步态2足端X基准偏(-30..+10mm)'],
+  ['g2_dh_mm',    '0x200000C5', 's8',    1,  '步态2高度偏移(-20下蹲..+10抬高)'],
+  ['g2_fine_step','0x200000C6', 's8',    1,  '步态2独立RH微调(-4..+4)'],
+  ['g2_yaw_trim_x10','0x200000C8','s16', 2,  '步态2直行偏航×10(°/步)'],
+  ['phase',       '0x200000D1', 'u8',    1,  '状态机(0..6)'],
+  ['fine_step',   '0x200000D4', 's32',   4,  '当前生效RH微调(-4..+4)'],
+  ['yaw_delta',   '0x200000D8', 's32',   4,  '当前生效偏航偏移'],
+  ['dir',         '0x200000E3', 'u8',    1,  '当前动作命令(1..18)'],
+  ['pos',         '0x200000E6', 'u16',   2,  '当前轨迹帧/相位索引'],
+  ['cfg_nv_next', '0x200000F0', 'u16',   2,  '配置 Flash 下一槽位(0..64)'],
+  ['dyn_low[12]', '0x20000128', 'u16×12',24, '动态安全窗下限(μs)'],
+  ['dyn_high[12]','0x20000140', 'u16×12',24, '动态安全窗上限(μs)'],
+  ['mask',        '0x20000158', 'u16',   2,  '舵机使能掩码(0x0FFF全开)'],
+  ['frame',       '0x2000015C', 'u32',   4,  'TIM1 50Hz 帧计数'],
+  ['fault',       '0x20000160', 'u8',    1,  '保护锁定标志(1=已断输出)'],
+  ['total',       '0x20000166', 'u16',   2,  'TIM1中断总脉宽(μs)'],
+  ['xyz_mm[12]',  '0x200001A0', 's8×12', 12, '当前4腿XYZ标定(mm)'],
+  ['saved_mm[12]','0x200001AC', 's8×12', 12, 'Flash已存XYZ标定(mm)'],
+  ['joint_trim[12]','0x200001B8','s8×12',12, '解算后关节零偏(μs)'],
+  ['pose_joint_us[12]','0x200001E4','s8×12',12,'12路独立关节偏移(μs)'],
+  ['next_us[12]', '0x20000578', 'u16×12',24, '主循环输出目标脉宽(μs)'],
+  ['us[12]',      '0x20000590', 'u16×12',24, 'TIM1当前锁存脉宽(μs)'],
+  ['Data[9]',     '0x20000608', 'u8×9',  9,  'PS2手柄原始SPI报文'],
 ];
 const RAM_ADDR_PROFILES = {
-  telemetry: { cal_leg:0x20000037, dir:0x20000054, pos:0x20000058, mask:0x2000008C, frame:0x20000090, fault:0x20000094, phase:0x20000024, fine:0x20000028, yaw:0x2000002C, xyz:0x200000D0, saved:0x200000DC, trim:0x200000E8, next:0x20000400, data:0x20000490, mode:0x20000010, height:0x20000022, cfgNext:0x2000003A },
-  legacy:    { cal_leg:0x2000001D, dir:0x2000002A, pos:0x2000002E, mask:0x20000048, frame:0x2000004C, fault:0x20000050, phase:0x20000010, fine:0x20000014, yaw:0x20000018, xyz:0x2000008C, saved:0x20000098, trim:0x200000A4, next:0x200000D0, data:0x20000160, mode:0, height:0, cfgNext:0 },
+  telemetry: { cal_leg:0x200000ED, dir:0x200000E3, pos:0x200000E6, mask:0x20000158, frame:0x2000015C, fault:0x20000160, phase:0x200000D1, fine:0x200000D4, yaw:0x200000D8, xyz:0x200001A0, saved:0x200001AC, trim:0x200001B8, next:0x20000578, data:0x20000608, mode:0x20000044, height:0x2000005A, cfgNext:0x200000F0, engine:0x20000010 },
+  legacy:    { cal_leg:0x2000001D, dir:0x2000002A, pos:0x2000002E, mask:0x20000048, frame:0x2000004C, fault:0x20000050, phase:0x20000010, fine:0x20000014, yaw:0x20000018, xyz:0x2000008C, saved:0x20000098, trim:0x200000A4, next:0x200000D0, data:0x20000160, mode:0, height:0, cfgNext:0, engine:0 },
 };
 
 const rad = d => d * Math.PI / 180;
@@ -1502,6 +1766,7 @@ const state = {
   simFine: 0,
   simUseCal: true,
   simUseDesign: false,
+  simUseGait2: false,
   simFrame: 0,
   simSpeed: 1.0,
   simAccum: 0,
@@ -1520,24 +1785,71 @@ const state = {
     key: 0,
     speed_pct: 100,
     amp_pct: 100,
+    gait_engine: 0,
     drive_mode: 0,
     body_height_mm: 0,
     cfg_nv_next: 0,
+    imu_online: 0,
+    imu_baud115k: 0,
+    zero_cal_mode: 0,
+    zero_custom: 0,
+    imu_roll_x10: 0,
+    imu_pitch_x10: 0,
+    imu_yaw_x10: 0,
+    imu_gz_x10: 0,
+    imu_dpitch_x10: 0,
+    imu_droll_x10: 0,
+    imu_dyaw_x10: 0,
     maxDelta: 0,
   },
-  // V25 独立行走/奔跑/高度/关节配置（与 MCU 0x08037000 对应）
+  // V27 软件调零新零点 & 6轴 IMU 配置（与 MCU Flash 0x26C3 对应）
+  zeroCfg: {
+    zero_custom: 0,
+    zero_cal_mode: 0,
+    zero_us: V24_MID.slice(),
+    zero_cal_us: new Array(12).fill(1500),
+    imu_en_mask: 0,
+    imu_mount_cfg: 0,
+    imu_kp_pitch: 45,
+    imu_kp_roll: 40,
+    imu_kp_yaw: 35,
+    imu_roll_zero_x10: 0,
+    imu_pitch_zero_x10: 0,
+    imu_baud_pref: 0,
+  },
+  imuOrientChecked: false,
+  zeroLiveTimer: null,
+  imuAutoLevel: {
+    running: false,
+    token: 0,
+    baseUs: null,
+    lastUndoUs: null,
+    bestUs: null,
+    bestErr: Infinity,
+  },
+  // V26 双步态引擎配置（与 MCU 0x08037000 对应）
   mcuCfg: {
+    gait_engine: 0,
     drive_mode: 0,
     lastDriveMode: 0,
     cfg_nv_next: 0,
     yaw_delta: 0,
     fine_step: 0,
+    walk_yaw: 0,
+    walk_fine: 0,
+    run_yaw: 0,
+    run_fine: 0,
     body_height_mm: 0,
     walk: [[100,100],[100,100],[100,100],[100,100]],
     run:  [[115,100],[115,100],[110,100],[110,100]],
     pose_joint_us: new Array(12).fill(0),
     walkSyncFB: true, walkSyncLR: true,
     runSyncFB: true,  runSyncLR: true,
+    gait2: {
+      freq_x10: 12, stride_mm: 56, lift_mm: 28, duty_pct: 62,
+      turn_deg: 20, yaw_trim_x10: 0, icr_x_mm: -20, x_bias_mm: -12,
+      slew_us: 58, dh_mm: 0, fine_step: 0, pitch_mm: 0,
+    },
   },
   cfgSyncToast: false,
   webSavedAt: '',
@@ -1551,8 +1863,12 @@ const state = {
   pushingCfg: false,
   verifyPushSnap: null,
   lastLiveDriveMode: null,
+  lastLiveEngine: null,
+  g2PreviewDir: 0,
+  activeG2Preset: 'cruise',
   walkRunLiveTimer: null,
   topLiveTimer: null,
+  g2LiveTimer: null,
   // 示波器 & 录制
   scopeBuf: [],
   scopePaused: false,
@@ -1623,6 +1939,15 @@ function parseDogLine(line) {
   const drive_mode = parts[62] !== undefined ? clamp(parseInt(parts[62], 10) || 0, 0, 2) : 0;
   const body_height_mm = parts[63] !== undefined ? clamp(parseInt(parts[63], 10) || 0, -30, 20) : 0;
   const cfg_nv_next = parts[64] !== undefined ? (parseInt(parts[64], 10) || 0) : 0;
+  const gait_engine = parts[65] !== undefined ? clamp(parseInt(parts[65], 10) || 0, 0, 1) : 0;
+  const imu_flags = parts[66] !== undefined ? (parseInt(parts[66], 10) || 0) : 0;
+  const imu_roll_x10 = parts[67] !== undefined ? (parseInt(parts[67], 10) || 0) : 0;
+  const imu_pitch_x10 = parts[68] !== undefined ? (parseInt(parts[68], 10) || 0) : 0;
+  const imu_gz_x10 = parts[69] !== undefined ? (parseInt(parts[69], 10) || 0) : 0;
+  const imu_dpitch_x10 = parts[70] !== undefined ? (parseInt(parts[70], 10) || 0) : 0;
+  const imu_droll_x10 = parts[71] !== undefined ? (parseInt(parts[71], 10) || 0) : 0;
+  const imu_dyaw_x10 = parts[72] !== undefined ? (parseInt(parts[72], 10) || 0) : 0;
+  const imu_yaw_x10 = parts[73] !== undefined ? (parseInt(parts[73], 10) || 0) : 0;
   return {
     frame: nums[0], fault: nums[1], mask: nums[2], phase: nums[3],
     dir: nums[4], pos: nums[5], yaw_delta: nums[6], fine_step: nums[7],
@@ -1637,8 +1962,41 @@ function parseDogLine(line) {
     drive_mode,
     body_height_mm,
     cfg_nv_next,
+    gait_engine,
+    imu_flags,
+    imu_online: (imu_flags & 1) ? 1 : 0,
+    imu_baud115k: (imu_flags & 2) ? 1 : 0,
+    zero_cal_mode: (imu_flags & 4) ? 1 : 0,
+    zero_custom: (imu_flags & 8) ? 1 : 0,
+    imu_roll_x10,
+    imu_pitch_x10,
+    imu_yaw_x10,
+    imu_gz_x10,
+    imu_dpitch_x10,
+    imu_droll_x10,
+    imu_dyaw_x10,
     hasLiveGait: parts.length >= 62,
-    fwVer: parts.length >= 65 ? 3 : (parts.length >= 62 ? 2 : 1),
+    fwVer: parts.length >= 71 ? 5 : (parts.length >= 66 ? 4 : (parts.length >= 65 ? 3 : (parts.length >= 62 ? 2 : 1))),
+  };
+}
+
+function parseZeroLine(line) {
+  const idx = line.indexOf('@ZERO,');
+  if (idx < 0) return null;
+  const p = line.slice(idx + 6).trim().split(',').map(v => parseInt(v, 10));
+  if (p.length < 22 || p.some(n => !Number.isFinite(n))) return null;
+  return {
+    zero_custom: p[0] ? 1 : 0,
+    zero_cal_mode: p[1] ? 1 : 0,
+    vals: p.slice(2, 14).map(v => clamp(v, 1000, 2000)),
+    imu_en_mask: clamp(p[14], 0, 15),
+    imu_mount_cfg: clamp(p[15], 0, 31),
+    imu_kp_pitch: clamp(p[16], 0, 100),
+    imu_kp_roll: clamp(p[17], 0, 100),
+    imu_kp_yaw: clamp(p[18], 0, 100),
+    imu_roll_zero_x10: clamp(p[19], -450, 450),
+    imu_pitch_zero_x10: clamp(p[20], -450, 450),
+    imu_baud_pref: clamp(p[21], 0, 2),
   };
 }
 
@@ -1649,15 +2007,35 @@ function parseCfgLine(line) {
   if (parts.length < 33 || parts.some(n => !Number.isFinite(n))) return null;
   const walk = [0,1,2,3].map(i => [parts[5 + 2*i], parts[6 + 2*i]]);
   const run  = [0,1,2,3].map(i => [parts[13 + 2*i], parts[14 + 2*i]]);
+  const isV26 = parts.length >= 48;
   return {
     drive_mode: clamp(parts[0], 0, 2),
     cfg_nv_next: parts[1],
     yaw_delta: parts[2],
     fine_step: parts[3],
+    walk_yaw: parts[2],
+    walk_fine: parts[3],
     body_height_mm: clamp(parts[4], -30, 20),
     walk,
     run,
     pose_joint_us: parts.slice(21, 33).map(v => clamp(v, -120, 120)),
+    run_yaw: isV26 ? parts[33] : parts[2],
+    run_fine: isV26 ? parts[34] : parts[3],
+    gait_engine: isV26 ? clamp(parts[35], 0, 1) : 0,
+    gait2: isV26 ? {
+      freq_x10: clamp(parts[36], 10, 33),
+      stride_mm: clamp(parts[37], 30, 100),
+      lift_mm: clamp(parts[38], 12, 44),
+      duty_pct: clamp(parts[39], 45, 65),
+      turn_deg: clamp(parts[40], 10, 38),
+      yaw_trim_x10: clamp(parts[41], -150, 150),
+      icr_x_mm: clamp(parts[42], -60, 60),
+      x_bias_mm: clamp(parts[43], -30, 10),
+      slew_us: clamp(parts[44], 30, 95),
+      dh_mm: clamp(parts[45], -20, 10),
+      fine_step: clamp(parts[46], -FINE_MAX, FINE_MAX),
+      pitch_mm: clamp(parts[47], -20, 20),
+    } : null,
   };
 }
 
@@ -1673,13 +2051,16 @@ function decodePs2Key(key) {
   const combos = {
     0x0410:'前进Trot', 0x0440:'后退Trot', 0x0810:'慢速Trot',
     0x0480:'左转Trot', 0x0420:'右转Trot',
-    0x0401:'切换行走/奔跑', 0x0300:'架空自检',
+    0x0401:'切换行走/奔跑', 0x0801:'切换步态1/步态2', 0x0300:'架空自检',
+    0x1000:'G2前进', 0x4000:'G2后退', 0x8000:'G2左转ICR', 0x2000:'G2右转ICR',
+    0x9000:'G2前左弯', 0x3000:'G2前右弯', 0xC000:'G2后左弯', 0x6000:'G2后右弯',
+    0x1800:'G2疾跑前',
   };
   const label = names.length ? names.join('+') : `0x${key.toString(16).toUpperCase().padStart(4,'0')}`;
   return combos[key] ? `${label} (${combos[key]})` : label;
 }
 
-// 解析 Keil uVision Command "d 0x20000000, 0x2000044F" (遥测版) 或 "0x2000016F" (原版) 输出
+// 解析 Keil uVision Command "d 0x20000000, 0x2000058F" (V27 遥测版) 或 "0x2000016F" (原版) 输出
 function parseKeilMemDump(text) {
   const mem = new Map();
   let maxAddr = 0;
@@ -1730,6 +2111,7 @@ function parseKeilMemDump(text) {
     speed_pct: 100,
     amp_pct: 100,
     drive_mode: A.mode ? u8(A.mode) : 0,
+    gait_engine: A.engine ? u8(A.engine) : 0,
     body_height_mm: A.height ? s8(A.height) : 0,
     cfg_nv_next: A.cfgNext ? u16(A.cfgNext) : 0,
   };
@@ -1750,6 +2132,29 @@ function applyLiveFrame(pkt, syncCal = false) {
   lv.key = pkt.key || 0;
   lv.speed_pct = pkt.speed_pct ?? 100;
   lv.amp_pct = pkt.amp_pct ?? 100;
+  if (pkt.imu_flags !== undefined) {
+    lv.imu_online = pkt.imu_online ? 1 : 0;
+    lv.imu_baud115k = pkt.imu_baud115k ? 1 : 0;
+    lv.zero_cal_mode = pkt.zero_cal_mode ? 1 : 0;
+    lv.zero_custom = pkt.zero_custom ? 1 : 0;
+    lv.imu_roll_x10 = pkt.imu_roll_x10 || 0;
+    lv.imu_pitch_x10 = pkt.imu_pitch_x10 || 0;
+    lv.imu_yaw_x10 = pkt.imu_yaw_x10 || 0;
+    lv.imu_gz_x10 = pkt.imu_gz_x10 || 0;
+    lv.imu_dpitch_x10 = pkt.imu_dpitch_x10 || 0;
+    lv.imu_droll_x10 = pkt.imu_droll_x10 || 0;
+    lv.imu_dyaw_x10 = pkt.imu_dyaw_x10 || 0;
+  }
+  if (pkt.gait_engine !== undefined) {
+    if (state.source === 'serial' && !state.pushingCfg && state.lastLiveEngine !== null && pkt.gait_engine !== state.lastLiveEngine) {
+      state.mcuCfg.gait_engine = pkt.gait_engine;
+      logTerm(`[引擎切换] 实机已切换为 ${pkt.gait_engine ? '步态 2 (高速3D-IK)' : '步态 1 (经典查表)'}`);
+      renderSyncBadges();
+      syncGait2UI();
+    }
+    if (state.source === 'serial') state.lastLiveEngine = pkt.gait_engine;
+    lv.gait_engine = pkt.gait_engine;
+  }
   if (pkt.drive_mode !== undefined) {
     if (state.source === 'serial' && !state.pushingCfg && state.lastLiveDriveMode !== null && pkt.drive_mode !== state.lastLiveDriveMode) {
       state.mcuCfg.drive_mode = pkt.drive_mode;
@@ -1840,13 +2245,13 @@ function trackPs2Feedback(lv) {
 function pushScopeSample() {
   if (state.scopePaused) return;
   const lv = state.live;
-  const zs = [0,1,2,3].map(i => BASE_CTX.fk3d(lv.next_us, i).z);
+  const zs = [0,1,2,3].map(i => liveFk3d(lv.next_us, i).z);
   const deltas = lv.next_us.map((v, k) => v - lv.prev_us[k]);
   state.scopeBuf.push({pwm: lv.next_us.slice(), z: zs, delta: deltas, t: lv.frame});
   if (state.scopeBuf.length > 180) state.scopeBuf.shift();
   // 足迹尾迹
   for (let i = 0; i < 4; i++) {
-    const p = BASE_CTX.fk3d(lv.next_us, i);
+    const p = liveFk3d(lv.next_us, i);
     state.trail[i].push([p.x, p.y, p.z]);
     if (state.trail[i].length > 55) state.trail[i].shift();
   }
@@ -1890,6 +2295,7 @@ async function toggleSerial() {
     state.initialCfgChecked = false;
     state.forceApplyMcuCfg = false;
     state.lastLiveDriveMode = null;
+    state.lastLiveEngine = null;
     state.serialTxQueue = Promise.resolve();
     setSource('serial');
     document.getElementById('btnSerial').textContent = '断开串口';
@@ -1957,8 +2363,10 @@ async function disconnectSerial() {
   clearTimeout(state.liveSyncTimer);
   clearTimeout(state.walkRunLiveTimer);
   clearTimeout(state.topLiveTimer);
+  clearTimeout(state.g2LiveTimer);
   state.lastBoardTune = null;
   state.lastLiveDriveMode = null;
+  state.lastLiveEngine = null;
   state.serialTxQueue = Promise.resolve();
   state.reading = false;
   try { if (state.reader) await state.reader.cancel(); } catch {}
@@ -2026,7 +2434,7 @@ async function readSerialLoop() {
             logTerm(`← ${ln}`);
             const cfg = parseCfgLine(ln);
             if (cfg) {
-              state.fwVersion = 3;
+              state.fwVersion = Math.max(state.fwVersion, cfg.gait2 ? 4 : 3);
               state.fwLiveGait = true;
               const incSig = getCfgSignature(cfg);
               state.mcuRamSig = incSig;
@@ -2074,8 +2482,54 @@ async function readSerialLoop() {
               renderSyncBadges();
               continue;
             }
-            if (ln.startsWith('@PONG,V24_TELEM3')) { state.fwLiveGait = true; state.fwVersion = 3; }
+            const zCfg = parseZeroLine(ln);
+            if (zCfg) {
+              state.fwVersion = Math.max(state.fwVersion, 5);
+              state.zeroCfg.zero_custom = zCfg.zero_custom;
+              state.zeroCfg.zero_cal_mode = zCfg.zero_cal_mode;
+              if (zCfg.zero_cal_mode) state.zeroCfg.zero_cal_us = zCfg.vals.slice();
+              else state.zeroCfg.zero_us = zCfg.vals.slice();
+              state.zeroCfg.imu_en_mask = zCfg.imu_en_mask;
+              state.zeroCfg.imu_mount_cfg = zCfg.imu_mount_cfg;
+              state.zeroCfg.imu_kp_pitch = zCfg.imu_kp_pitch;
+              state.zeroCfg.imu_kp_roll = zCfg.imu_kp_roll;
+              state.zeroCfg.imu_kp_yaw = zCfg.imu_kp_yaw;
+              state.zeroCfg.imu_roll_zero_x10 = zCfg.imu_roll_zero_x10;
+              state.zeroCfg.imu_pitch_zero_x10 = zCfg.imu_pitch_zero_x10;
+              state.zeroCfg.imu_baud_pref = zCfg.imu_baud_pref;
+              syncZeroAndImuUI();
+              continue;
+            }
+            if (ln.startsWith('@PONG,V24_TELEM5')) { state.fwLiveGait = true; state.fwVersion = 5; setTimeout(() => sendSerialCmd('$ZGET#'), 60); }
+            else if (ln.startsWith('@PONG,V24_TELEM4')) { state.fwLiveGait = true; state.fwVersion = Math.max(state.fwVersion, 4); }
+            else if (ln.startsWith('@PONG,V24_TELEM3')) { state.fwLiveGait = true; state.fwVersion = Math.max(state.fwVersion, 3); }
             else if (ln.startsWith('@PONG,V24_TELEM2')) { state.fwLiveGait = true; state.fwVersion = Math.max(state.fwVersion, 2); }
+            if (ln.startsWith('@IMUDBG,')) {
+              const p = ln.slice(8).trim().split(',');
+              const online = parseInt(p[0], 10) || 0;
+              const baud = parseInt(p[1], 10) || 0;
+              const proto = parseInt(p[2], 10) || 0;
+              const rxBytes = parseInt(p[3], 10) || 0;
+              const pktOk = parseInt(p[4], 10) || 0;
+              const last8 = (p[5] || '').replace(/(.{2})/g, '$1 ').trim();
+              const protoName = proto === 1 ? '亚博0x7E23' : (proto === 2 ? '维特0x55' : '未识别');
+              let msg;
+              if (rxBytes === 0) {
+                msg = `串口3未收到任何字节（当前波特率 ${baud}）：请检查 IMU TX→RX3(PC11) 交叉接线、5V/GND供电、拔掉IMU的Type-C线、上电等待5秒`;
+              } else if (pktOk === 0) {
+                msg = `串口3收到 ${rxBytes} 字节但校验通过0帧（波特率=${baud}，最近8字节=${last8}）：请确认波特率或协议`;
+              } else {
+                msg = `IMU诊断：${online ? '在线' : '离线'} | 协议=${protoName} | 波特率=${baud} | 接收=${rxBytes}B | 有效帧=${pktOk} | 最近8字节=${last8}`;
+              }
+              logTerm(`[IMU诊断] ${msg}`);
+              toast(msg);
+              continue;
+            }
+            if (ln.startsWith('@OK,ZSAVE')) {
+              const slot = ln.split(',')[2] || '?';
+              toast(`新零点与 IMU 配置已通过 CRC 校验并固化到 MCU Flash（槽位 ${slot}/64）！`);
+              logTerm(`[固化] 新零点/IMU 写入 0x08037000 (TAG=0x26C3) 槽位 ${slot}/64`);
+            }
             if (ln.startsWith('@OK,SAVE')) {
               const slot = ln.split(',')[2] || '?';
               toast(`四脚 XYZ 标定已成功固化到 Flash (0x08038000, 槽位 ${slot}/1024)！`);
@@ -2152,10 +2606,24 @@ function explainFwError(errLine) {
     HEIGHT:  `机身高度越界（允许范围 -30..+20 mm）。`,
     JOINT:   `单关节偏移越界（通道 0..11，偏移 -120..+120 μs）。`,
     JOINTS:  `12 关节批量参数格式或范围错误（每路 -120..+120 μs）。`,
-    POSE:    `高度/关节叠加后站姿总脉宽超出 19450 μs 安全预算！请适当降低正向偏移。`,
+    POSE:    `高度/关节叠加越界，请检查范围（V27.2 4组并行PWM总脉宽上限 24000 μs）。`,
     XYZ:     `XYZ 标定被拒绝（超出 ±10mm 或总正脉宽预算超过 300μs）。`,
     XYZALL:  `XYZALL 参数或预算超限（每轴 ±10mm、总正脉宽 ≤300μs）。`,
     YAW:     `偏航档位越界（允许范围 -12..+20，即 -6.0°..+10.0°）。`,
+    WYAW:    `行走偏航档位越界（-12..+20，即 -6.0°..+10.0°）。`,
+    RYAW:    `奔跑偏航档位越界（-12..+20，即 -6.0°..+10.0°）。`,
+    WFINE:   `行走右后微调越界（-4..+4）。`,
+    RFINE:   `奔跑右后微调越界（-4..+4）。`,
+    GMODE:   `步态引擎参数越界（0=步态1, 1=步态2，可选第2参数 wake=0/1）或正在标定/写 Flash。`,
+    ZERO1500:`1500 μs 装舵盘调零模式参数越界（仅支持 0/1/2）或正在标定/写 Flash。`,
+    ZCAL:    `软件调零模式参数越界（0=退出, 1=从1500开始, 2=从当前零点开始）或正在标定/写 Flash。`,
+    ZSET:    `请先点击【① 全部归 1500 μs 开始调零】进入调零模式；单路范围 1000..2000 μs。`,
+    ZALL:    `请先进入调零模式；12 路范围 1000..2000 μs（V27.2 总和上限 24000 μs）。`,
+    ZSAVE:   `新零点保存失败：请检查每路在 1000..2000 μs，且不在写 Flash 中。`,
+    ZRST:    `恢复出厂零点失败（需不在标定/写 Flash 状态）。`,
+    IMU:     `IMU 参数越界（使能掩码 0..15, 朝向 0..31, 增益 0..100, 波特率 0..2）。`,
+    G2ALL:   `步态2参数格式或范围错误（步频1.0..3.3Hz, 步长30..100mm, 抬高12..44mm, 俯仰-20..+20mm 等）。`,
+    G2RST:   `步态2恢复默认失败（需在 READY/IDLE 状态）。`,
     FINE:    `右后脚微调越界（允许范围 -4..+4）。`,
     SPEED:   `步速百分比越界（Walk 50..130%，Run 50..160%）。`,
     AMP:     `步幅百分比越界（Walk 50..100%，Run 50..115%）。`,
@@ -2256,6 +2724,39 @@ function getSimGait() {
 }
 
 function stepSimFrame(idx) {
+  if (state.simUseGait2) {
+    const g2 = state.mcuCfg.gait2;
+    const period = Math.max(12, Math.round(50 / (g2.freq_x10 * 0.1)));
+    state.simFrame = pyMod(idx, period);
+    const phase01 = state.simFrame / period;
+    const raw = evalGait2Frame(g2, state.g2PreviewDir || 0, phase01);
+    const fineArr = BASE_CTX.FINE[clamp(g2.fine_step, -FINE_MAX, FINE_MAX) + FINE_MAX];
+    let trimArr = new Array(12).fill(0);
+    if (state.simUseCal) {
+      const tr = BASE_CTX.makeTrim(state.calXyz);
+      if (tr.ok) trimArr = tr.trim;
+    }
+    const out = raw.map((v, k) => clamp(v + fineArr[k] + trimArr[k], V24_LOW[k], V24_HIGH[k]));
+    const sl = document.getElementById('simFrame');
+    if (sl) sl.max = Math.max(0, period - 1);
+    applyLiveFrame({
+      frame: state.live.frame + 1,
+      fault: 0, mask: 0x0FFF, phase: 3,
+      dir: 11 + (state.g2PreviewDir || 0), pos: Math.round(phase01 * 100),
+      yaw_delta: g2.yaw_trim_x10,
+      fine_step: g2.fine_step, cal_leg: 4, nv_next: 0,
+      total: out.reduce((a, b) => a + b, 0),
+      next_us: out,
+      xyz_mm: state.simUseCal ? state.calXyz : new Array(12).fill(0),
+      saved_mm: new Array(12).fill(0),
+      joint_trim: trimArr,
+      gait_engine: 1,
+      key: 0,
+    }, false);
+    document.getElementById('simFrame').value = state.simFrame;
+    document.getElementById('simFrameLbl').textContent = `${state.simFrame} / ${period - 1} (G2)`;
+    return;
+  }
   const {gait, ctx} = getSimGait();
   if (!gait || !gait.rows.length || gait.ikError) return;
   const n = gait.rows.length;
@@ -2311,18 +2812,18 @@ function buildServoMatrix() {
       const midPct = ((V24_MID[m.ch] - V24_LOW[m.ch]) / (V24_HIGH[m.ch] - V24_LOW[m.ch]) * 100).toFixed(1);
       return `<div class="srv-row" id="srvRow${m.ch}">
         <div class="srv-top">
-          <span><span class="srv-name">${m.m} ${m.jointCn}</span> <span class="srv-pin">${m.port}/${m.pin}</span></span>
+          <span title="${m.legCn}${m.jointCn} (${m.port}/${m.pin}) · ${m.dirHint}"><span class="srv-name">${m.m} ${m.code} ${m.jointCn}</span> <span class="srv-pin">${m.port}/${m.pin}</span></span>
           <span class="srv-val" id="srvVal${m.ch}">1500 μs</span>
         </div>
         <div class="srv-bar">
-          <div class="srv-bar-mid" style="left:${midPct}%"></div>
+          <div class="srv-bar-mid" id="srvMid${m.ch}" style="left:${midPct}%"></div>
           <div class="srv-bar-fill" id="srvFill${m.ch}"></div>
           <div class="srv-bar-dot" id="srvDot${m.ch}" style="left:${midPct}%"></div>
         </div>
         <div class="srv-meta">
-          <span>${V24_LOW[m.ch]}</span>
+          <span id="srvLo${m.ch}">${V24_LOW[m.ch]}</span>
           <span id="srvAng${m.ch}">0.0° | trim 0 | Δ0</span>
-          <span>${V24_HIGH[m.ch]}</span>
+          <span id="srvHi${m.ch}">${V24_HIGH[m.ch]}</span>
         </div>
       </div>`;
     }).join('');
@@ -2337,11 +2838,11 @@ function renderStatusAndMatrix() {
   document.getElementById('bdPhase').textContent = `PHASE: ${pName} (${lv.phase})`;
   document.getElementById('bdGait').textContent = `DIR: ${dName} / POS: ${lv.pos}`;
   document.getElementById('bdFrame').textContent = `FRAME: ${lv.frame}`;
-  const pct = clamp(lv.total / 19500 * 100, 0, 100);
+  const pct = clamp(lv.total / 24000 * 100, 0, 100);
   const sf = document.getElementById('sumFill');
   sf.style.width = `${pct.toFixed(1)}%`;
-  sf.className = 'meter-fill' + (lv.total > 19500 ? ' bad' : lv.total > 19186 ? ' warn' : '');
-  document.getElementById('bdSum').textContent = `${lv.total} / 19500 μs`;
+  sf.className = 'meter-fill' + (lv.total > 24000 ? ' bad' : lv.total > 23200 ? ' warn' : '');
+  document.getElementById('bdSum').textContent = `${lv.total} / 24000 μs (4组并行)`;
   const db = document.getElementById('bdDelta');
   db.textContent = `MAX Δ: ${lv.maxDelta} μs`;
   db.className = 'badge' + (lv.maxDelta > 54 ? ' bad' : lv.maxDelta > 30 ? ' warn' : '');
@@ -2352,8 +2853,34 @@ function renderStatusAndMatrix() {
   fb.textContent = `FAULT: ${lv.fault}`;
   fb.className = 'badge ' + (lv.fault ? 'bad' : 'ok');
   const yawStep = YAW_DEFAULT + lv.yaw_delta;
-  document.getElementById('bdYaw').textContent = `YAW: ${(yawStep * 0.5 >= 0 ? '+' : '')}${(yawStep * 0.5).toFixed(1)}° (${yawStep})`;
+  if (lv.gait_engine === 1) {
+    document.getElementById('bdYaw').textContent = `G2 YAW: ${(lv.yaw_delta * 0.1 >= 0 ? '+' : '')}${(lv.yaw_delta * 0.1).toFixed(1)}°`;
+  } else {
+    document.getElementById('bdYaw').textContent = `YAW: ${(yawStep * 0.5 >= 0 ? '+' : '')}${(yawStep * 0.5).toFixed(1)}° (${yawStep})`;
+  }
   document.getElementById('bdFine').textContent = `RH FINE: ${lv.fine_step >= 0 ? '+' : ''}${lv.fine_step}`;
+  const engEl = document.getElementById('bdEngine');
+  if (engEl) {
+    engEl.textContent = lv.gait_engine === 1 ? 'ENGINE: ⚡步态2' : 'ENGINE: 步态1';
+    engEl.className = 'badge ' + (lv.gait_engine === 1 ? 'bad' : 'ok');
+  }
+  const imuEl = document.getElementById('bdImu');
+  if (imuEl) {
+    if (lv.imu_online) {
+      const pS = (lv.imu_pitch_x10 * 0.1).toFixed(1), rS = (lv.imu_roll_x10 * 0.1).toFixed(1);
+      imuEl.textContent = `IMU: P${lv.imu_pitch_x10>=0?'+':''}${pS}° R${lv.imu_roll_x10>=0?'+':''}${rS}°`;
+      imuEl.className = 'badge ' + (Math.abs(lv.imu_pitch_x10) > 60 || Math.abs(lv.imu_roll_x10) > 60 ? 'warn' : 'ok');
+    } else {
+      imuEl.textContent = 'IMU: 未接入';
+      imuEl.className = 'badge';
+    }
+  }
+  const ig2 = document.getElementById('imuG2LiveLbl');
+  if (ig2) {
+    ig2.textContent = lv.imu_online
+      ? `在线(${lv.imu_baud115k?'115200':'9600'}) · P${(lv.imu_pitch_x10*0.1).toFixed(1)}° R${(lv.imu_roll_x10*0.1).toFixed(1)}° Y${((lv.imu_yaw_x10||0)*0.1).toFixed(1)}° · 补 P${((lv.imu_dpitch_x10||0)*0.1).toFixed(1)}/R${((lv.imu_droll_x10||0)*0.1).toFixed(1)}mm Y${((lv.imu_dyaw_x10||0)*0.1).toFixed(1)}°`
+      : '未接入 (USART3 PC10/PC11)';
+  }
   const saEl = document.getElementById('bdSpeedAmp');
   if (saEl) saEl.textContent = `SPD: ${lv.speed_pct ?? 100}% · AMP: ${lv.amp_pct ?? 100}%`;
   const pkEl = document.getElementById('bdPs2Key');
@@ -2387,17 +2914,29 @@ function renderStatusAndMatrix() {
   }
 
   if (!document.getElementById('tab-monitor')?.classList.contains('active')) return;
+  const { baseZero, loArr, hiArr } = getActiveZeroAndLimits();
+  const useCustom = Boolean(state.zeroCfg.zero_custom || lv.zero_custom);
+  const inZcal = Boolean(lv.zero_cal_mode);
   for (let leg = 0; leg < 4; leg++) {
-    const fk = BASE_CTX.fk3d(lv.next_us, leg);
+    const fk = liveFk3d(lv.next_us, leg);
     document.getElementById(`legFk${leg}`).textContent =
       `X:${fk.x.toFixed(1)} Y:${fk.y.toFixed(1)} Z:${fk.z.toFixed(1)}`;
     for (let j = 0; j < 3; j++) {
       const k = leg * 3 + j;
-      const v = lv.next_us[k], lo = V24_LOW[k], hi = V24_HIGH[k], mid = V24_MID[k];
+      const v = lv.next_us[k];
+      const lo = inZcal ? 1000 : loArr[k];
+      const hi = inZcal ? 2000 : hiArr[k];
+      const mid = inZcal ? 1500 : baseZero[k];
       const dv = v - lv.prev_us[k];
       const ang = (v - mid) * SIGNS[k] * 0.09;
       const p = clamp((v - lo) / (hi - lo) * 100, 0, 100);
-      const mp = (mid - lo) / (hi - lo) * 100;
+      const mp = clamp((mid - lo) / (hi - lo) * 100, 0, 100);
+      const loEl = document.getElementById(`srvLo${k}`);
+      const hiEl = document.getElementById(`srvHi${k}`);
+      const midEl = document.getElementById(`srvMid${k}`);
+      if (loEl) loEl.textContent = String(lo);
+      if (hiEl) hiEl.textContent = String(hi);
+      if (midEl) midEl.style.left = `${mp}%`;
       document.getElementById(`srvVal${k}`).textContent = `${v} μs`;
       document.getElementById(`srvDot${k}`).style.left = `${p}%`;
       const fill = document.getElementById(`srvFill${k}`);
@@ -2407,8 +2946,8 @@ function renderStatusAndMatrix() {
       document.getElementById(`srvAng${k}`).textContent =
         `${ang >= 0 ? '+' : ''}${ang.toFixed(1)}° | trim ${lv.joint_trim[k]>=0?'+':''}${lv.joint_trim[k]} | Δ${dv>=0?'+':''}${dv}`;
       const rowEl = document.getElementById(`srvRow${k}`);
-      const bad = v < lo || v > hi || (k === 10 && v < S22_MIN_US);
-      const warn = !bad && (v - lo <= 8 || hi - v <= 8 || (k === 10 && v < S22_FLOOR));
+      const bad = v < lo || v > hi || (!useCustom && !inZcal && k === 10 && v < S22_MIN_US);
+      const warn = !bad && (v - lo <= 8 || hi - v <= 8 || (!useCustom && !inZcal && k === 10 && v < S22_FLOOR));
       rowEl.className = 'srv-row' + (bad ? ' alert-bad' : warn ? ' alert-warn' : '');
     }
   }
@@ -2423,7 +2962,7 @@ function renderRobotCanvas() {
   ctx.fillRect(0, 0, W, H);
 
   const lv = state.live;
-  const fks = [0,1,2,3].map(i => BASE_CTX.fk3d(lv.next_us, i));
+  const fks = [0,1,2,3].map(i => liveFk3d(lv.next_us, i));
 
   function proj(x, y, z) {
     if (state.viewMode === 'side') {
@@ -2764,6 +3303,21 @@ function renderFeedbackPanel() {
   const slotB = document.getElementById('fbCfgSlotBadge');
   if (slotB) slotB.textContent = `MCU 配置槽: ${lv.cfg_nv_next ?? cfg.cfg_nv_next ?? 0} / 64`;
 
+  const ge = state.port ? (lv.gait_engine ?? 0) : (cfg.gait_engine ?? 0);
+  const bE1 = document.getElementById('btnEngine1');
+  const bE2 = document.getElementById('btnEngine2');
+  const e1P = document.getElementById('engine1Pill');
+  const g2P = document.getElementById('g2EnginePill');
+  if (bE1) bE1.classList.toggle('active', ge === 0);
+  if (bE2) bE2.classList.toggle('g2-active', ge === 1);
+  if (e1P) {
+    e1P.className = 'pill ' + (ge === 0 ? 'ok' : 'warn');
+    e1P.textContent = ge === 0 ? '当前: 步态 1' : '当前已切至步态 2';
+  }
+  if (g2P) {
+    g2P.className = 'pill ' + (ge === 1 ? 'ok' : 'warn');
+    g2P.textContent = ge === 1 ? '● 已激活（PS2 △×□○ / ↑↓←→ 执行步态 2）' : '未激活（当前步态 1）';
+  }
   const dm = state.port ? (lv.drive_mode ?? 0) : cfg.drive_mode;
   const btnMW = document.getElementById('btnModeWalk');
   const btnMR = document.getElementById('btnModeRun');
@@ -2805,10 +3359,11 @@ function renderFeedbackPanel() {
   const hv = document.getElementById('fbHeightVal');
   if (sv) sv.textContent = `${lv.speed_pct ?? 100}%`;
   if (av) av.textContent = `${lv.amp_pct ?? 100}%`;
-  const ys = YAW_DEFAULT + lv.yaw_delta;
+  const ys = YAW_DEFAULT + (isRun ? (cfg.run_yaw ?? 0) : (cfg.walk_yaw ?? 0));
   const yDeg = ys * 0.5;
-  if (yv) yv.textContent = `${yDeg >= 0 ? '+' : ''}${yDeg.toFixed(1)}°`;
-  if (yl) yl.textContent = `step ${ys}`;
+  const activeFineCfg = isRun ? (cfg.run_fine ?? 0) : (cfg.walk_fine ?? 0);
+  if (yv) yv.textContent = lv.gait_engine === 1 ? `G2 ${(lv.yaw_delta*0.1).toFixed(1)}°` : `${((YAW_DEFAULT + lv.yaw_delta)*0.5) >= 0 ? '+' : ''}${((YAW_DEFAULT + lv.yaw_delta)*0.5).toFixed(1)}°`;
+  if (yl) yl.textContent = `${isRun ? '奔跑' : '行走'} step ${ys}`;
   if (fv) fv.textContent = `${lv.fine_step >= 0 ? '+' : ''}${lv.fine_step}`;
   const hm = lv.body_height_mm ?? cfg.body_height_mm ?? 0;
   if (hv) hv.textContent = `${hm >= 0 ? '+' : ''}${hm}mm`;
@@ -2820,7 +3375,7 @@ function renderFeedbackPanel() {
   const numYaw = document.getElementById('numLiveYaw');
   if (numYaw && ae !== numYaw) numYaw.value = yDeg.toFixed(1);
   const numFine = document.getElementById('numLiveFine');
-  if (numFine && ae !== numFine) numFine.value = lv.fine_step;
+  if (numFine && ae !== numFine) numFine.value = activeFineCfg;
   const numH = document.getElementById('numLiveHeight');
   if (numH && ae !== numH) numH.value = hm;
 
@@ -2872,10 +3427,16 @@ function syncSimpleToMcuCfg(spd, amp, yawStep, fineStep) {
     for (let i = 0; i < 4; i++) { state.mcuCfg.walk[i][1] = wam; state.mcuCfg.run[i][1] = ram; }
   }
   if (Number.isFinite(yawStep)) {
-    state.mcuCfg.yaw_delta = clamp(Math.round(yawStep) - YAW_DEFAULT, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
+    const yd = clamp(Math.round(yawStep) - YAW_DEFAULT, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
+    state.mcuCfg.yaw_delta = yd;
+    state.mcuCfg.walk_yaw = yd;
+    state.mcuCfg.run_yaw = yd;
   }
   if (Number.isFinite(fineStep)) {
-    state.mcuCfg.fine_step = clamp(Math.round(fineStep), -FINE_MAX, FINE_MAX);
+    const fs = clamp(Math.round(fineStep), -FINE_MAX, FINE_MAX);
+    state.mcuCfg.fine_step = fs;
+    state.mcuCfg.walk_fine = fs;
+    state.mcuCfg.run_fine = fs;
   }
   syncWalkRunTables();
   saveLocalLiveCfg('极简调参');
@@ -3449,10 +4010,17 @@ function getPresets() {
 }
 function getCfgSignature(cfg = state.mcuCfg) {
   const m = cfg.drive_mode === 2 ? (cfg.lastDriveMode ?? 0) : (cfg.drive_mode ?? 0);
+  const ge = cfg.gait_engine ?? 0;
   const w = (cfg.walk || []).map(x => `${x[0]}-${x[1]}`).join(',');
   const r = (cfg.run || []).map(x => `${x[0]}-${x[1]}`).join(',');
+  const wy = cfg.walk_yaw ?? cfg.yaw_delta ?? 0;
+  const wf = cfg.walk_fine ?? cfg.fine_step ?? 0;
+  const ry = cfg.run_yaw ?? cfg.yaw_delta ?? 0;
+  const rf = cfg.run_fine ?? cfg.fine_step ?? 0;
   const pj = (cfg.pose_joint_us || []).join(',');
-  return `${m}|${w}|${r}|${cfg.yaw_delta??0}|${cfg.fine_step??0}|${cfg.body_height_mm??0}|${pj}`;
+  const g2 = cfg.gait2 || G2_DEFAULTS;
+  const g2s = [g2.freq_x10,g2.stride_mm,g2.lift_mm,g2.duty_pct,g2.turn_deg,g2.yaw_trim_x10,g2.icr_x_mm,g2.x_bias_mm,g2.slew_us,g2.dh_mm,g2.fine_step,g2.pitch_mm ?? 6].join(',');
+  return `${ge}|${m}|${w}|${wy},${wf}|${r}|${ry},${rf}|${cfg.body_height_mm??0}|${pj}|${g2s}`;
 }
 function renderSyncBadges() {
   const curSig = getCfgSignature(state.mcuCfg);
@@ -3467,22 +4035,30 @@ function renderSyncBadges() {
   const full = `${webTxt} · ${ramTxt} · ${flashTxt}`;
   const sEl = document.getElementById('fbSaveStatus');
   const pEl = document.getElementById('poseSaveStatus');
+  const gEl = document.getElementById('g2SaveStatus');
   const color = (state.mcuFlashSig && state.mcuFlashSig === curSig) ? 'var(--ok)' : 'var(--warn)';
   if (sEl) { sEl.textContent = full; sEl.style.color = color; }
   if (pEl) { pEl.textContent = `${webTxt} · ${flashTxt}`; pEl.style.color = color; }
+  if (gEl) { gEl.textContent = full; gEl.style.color = color; }
 }
 function saveLocalLiveCfg(reason = '') {
   const ts = new Date().toLocaleTimeString('zh-CN', {hour12:false});
   const payload = {
-    v: 25,
+    v: 26.2,
+    __v26_2: true,
     savedAt: ts,
     reason,
     mcuCfg: {
+      gait_engine: state.mcuCfg.gait_engine ?? 0,
       drive_mode: state.mcuCfg.drive_mode,
       lastDriveMode: state.mcuCfg.lastDriveMode ?? 0,
       cfg_nv_next: state.mcuCfg.cfg_nv_next ?? 0,
       yaw_delta: state.mcuCfg.yaw_delta ?? 0,
       fine_step: state.mcuCfg.fine_step ?? 0,
+      walk_yaw: state.mcuCfg.walk_yaw ?? 0,
+      walk_fine: state.mcuCfg.walk_fine ?? 0,
+      run_yaw: state.mcuCfg.run_yaw ?? 0,
+      run_fine: state.mcuCfg.run_fine ?? 0,
       body_height_mm: state.mcuCfg.body_height_mm ?? 0,
       walk: state.mcuCfg.walk.map(x => x.slice()),
       run: state.mcuCfg.run.map(x => x.slice()),
@@ -3491,6 +4067,7 @@ function saveLocalLiveCfg(reason = '') {
       walkSyncLR: Boolean(state.mcuCfg.walkSyncLR),
       runSyncFB: Boolean(state.mcuCfg.runSyncFB),
       runSyncLR: Boolean(state.mcuCfg.runSyncLR),
+      gait2: Object.assign({}, G2_DEFAULTS, state.mcuCfg.gait2 || {}),
     },
     calXyz: state.calXyz.slice(),
     design: Object.assign({}, state.design),
@@ -3510,10 +4087,17 @@ function loadLocalLiveCfg() {
     if (!obj || typeof obj !== 'object') return false;
     if (obj.mcuCfg) {
       const c = obj.mcuCfg;
+      state.mcuCfg.gait_engine = clamp(c.gait_engine ?? 0, 0, 1);
       state.mcuCfg.drive_mode = clamp(c.drive_mode ?? 0, 0, 2);
       state.mcuCfg.lastDriveMode = clamp(c.lastDriveMode ?? 0, 0, 1);
-      state.mcuCfg.yaw_delta = clamp(c.yaw_delta ?? 0, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
-      state.mcuCfg.fine_step = clamp(c.fine_step ?? 0, -FINE_MAX, FINE_MAX);
+      const legYaw = clamp(c.yaw_delta ?? 0, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
+      const legFine = clamp(c.fine_step ?? 0, -FINE_MAX, FINE_MAX);
+      state.mcuCfg.walk_yaw = clamp(c.walk_yaw ?? legYaw, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
+      state.mcuCfg.walk_fine = clamp(c.walk_fine ?? legFine, -FINE_MAX, FINE_MAX);
+      state.mcuCfg.run_yaw = clamp(c.run_yaw ?? legYaw, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
+      state.mcuCfg.run_fine = clamp(c.run_fine ?? legFine, -FINE_MAX, FINE_MAX);
+      state.mcuCfg.yaw_delta = legYaw;
+      state.mcuCfg.fine_step = legFine;
       state.mcuCfg.body_height_mm = clamp(c.body_height_mm ?? 0, -30, 20);
       if (Array.isArray(c.walk) && c.walk.length === 4) {
         state.mcuCfg.walk = c.walk.map(x => [clamp(+x[0]||100, 50, 130), clamp(+x[1]||100, 50, 100)]);
@@ -3528,11 +4112,21 @@ function loadLocalLiveCfg() {
       if (typeof c.walkSyncLR === 'boolean') state.mcuCfg.walkSyncLR = c.walkSyncLR;
       if (typeof c.runSyncFB === 'boolean') state.mcuCfg.runSyncFB = c.runSyncFB;
       if (typeof c.runSyncLR === 'boolean') state.mcuCfg.runSyncLR = c.runSyncLR;
+      if (obj.__v26_2 && c.gait2 && typeof c.gait2 === 'object') {
+        const g2c = Object.assign({}, G2_DEFAULTS, c.gait2);
+        delete g2c.swing_fwd_mm;
+        g2c.pitch_mm = clamp(+g2c.pitch_mm || 0, -20, 20);
+        state.mcuCfg.gait2 = g2c;
+      } else {
+        state.mcuCfg.gait2 = Object.assign({}, G2_DEFAULTS);
+      }
+      state.live.gait_engine = state.mcuCfg.gait_engine;
       state.live.drive_mode = state.mcuCfg.drive_mode;
-      state.live.yaw_delta = state.mcuCfg.yaw_delta;
-      state.live.fine_step = state.mcuCfg.fine_step;
+      const isR = state.mcuCfg.drive_mode === 1 || (state.mcuCfg.drive_mode === 2 && state.mcuCfg.lastDriveMode === 1);
+      state.live.yaw_delta = state.mcuCfg.gait_engine === 1 ? state.mcuCfg.gait2.yaw_trim_x10 : (isR ? state.mcuCfg.run_yaw : state.mcuCfg.walk_yaw);
+      state.live.fine_step = state.mcuCfg.gait_engine === 1 ? state.mcuCfg.gait2.fine_step : (isR ? state.mcuCfg.run_fine : state.mcuCfg.walk_fine);
       state.live.body_height_mm = state.mcuCfg.body_height_mm;
-      state.simFine = state.mcuCfg.fine_step;
+      state.simFine = state.live.fine_step;
     }
     if (Array.isArray(obj.calXyz) && obj.calXyz.length === 12) {
       state.calXyz = obj.calXyz.map(v => clamp(+v||0, -CAL_RADIUS, CAL_RADIUS));
@@ -3683,7 +4277,7 @@ function updateCalSerialNote() {
 function stopVpad() {
   if (state.vpadTimer) { clearInterval(state.vpadTimer); state.vpadTimer = null; }
   if (state.vpadKey) { sendSerialCmd('$KEY,0000#'); state.vpadKey = null; }
-  document.querySelectorAll('.pad-btn.holding, .mode-pad button.holding').forEach(b => b.classList.remove('holding'));
+  document.querySelectorAll('.pad-btn.holding, .mode-pad button.holding, .g2-pad button.holding').forEach(b => b.classList.remove('holding'));
 }
 
 // ============================================================================
@@ -3713,35 +4307,147 @@ function computeHeightDeltas(bodyDhMm) {
   return out;
 }
 
+// Exact CAD body-plane leveling IK (no RH_DROP_MM=11 hack):
+// HIP_X = ±114.9mm (229.8mm wheelbase), FOOT_Y = ±91.2mm front (182.4mm) / ±100.5mm rear (201.0mm).
+// thetaDeg > 0: nose DOWN (front shortens, rear lengthens); phiDeg > 0: left DOWN (left shortens, right lengthens).
+// Foot stays at STAND[i] => roll servo delta is identically 0.
+function computeCadLevelDeltaUs(thetaDeg, phiDeg) {
+  const hipX = [114.9, 114.9, -114.9, -114.9];
+  const footY = [CAD_FEET[0][1], CAD_FEET[1][1], CAD_FEET[2][1], CAD_FEET[3][1]];
+  const sTh = Math.sin(rad(thetaDeg));
+  const sPh = Math.sin(rad(phiDeg));
+  const du = new Array(12).fill(0);
+  const legH = [];
+  for (let i = 0; i < 4; i++) {
+    const h = hipX[i] * sTh + footY[i] * sPh;
+    if (h < -26.0 || h > 30.0) return null;
+    legH.push(h);
+    const a0 = BASE_CTX.ik(i, STAND[i], 0.0);
+    const a1 = BASE_CTX.ik(i, STAND[i], h);
+    for (let j = 0; j < 3; j++) {
+      if (Number.isNaN(a0[j]) || Number.isNaN(a1[j])) return null;
+      const k = 3 * i + j;
+      du[k] = pyRound(deg(a1[j] - a0[j]) * SIGNS[k] / 0.09);
+    }
+  }
+  return { du, legH };
+}
+
+function imuRotXY(a, b, mc) {
+  let mr, mp;
+  switch (mc & 3) {
+    case 1:  mr = -b; mp =  a; break;
+    case 2:  mr = -a; mp = -b; break;
+    case 3:  mr =  b; mp = -a; break;
+    default: mr =  a; mp =  b; break;
+  }
+  if (mc & 4) mp = -mp;
+  if (mc & 8) mr = -mr;
+  return [mr, mp];
+}
+
+// Given raw Jacobian J = d[rawP, rawR] / d[theta(nose-down), phi(left-down)],
+// find mount_cfg (rot | invP | invR) in 0..15 yielding nose-UP -> +Pitch and right-DOWN -> +Roll.
+function recommendImuMountCfg(j11, j12, j21, j22) {
+  let bestMc = 0, bestScore = -1e9;
+  for (let mc = 0; mc < 16; mc++) {
+    const [mrTh, mpTh] = imuRotXY(j21, j11, mc);
+    const [mrPh, mpPh] = imuRotXY(j22, j12, mc);
+    const score = (-mpTh) + (-mrPh) - Math.abs(mrTh) - Math.abs(mpPh);
+    if (score > bestScore) {
+      bestScore = score;
+      bestMc = mc;
+    }
+  }
+  return { mc: bestMc, score: bestScore };
+}
+
+function getActiveZeroAndLimits() {
+  const custom = Boolean(state.zeroCfg.zero_custom);
+  const baseZero = custom ? state.zeroCfg.zero_us.slice() : V24_MID.slice();
+  const loArr = [], hiArr = [];
+  for (let k = 0; k < 12; k++) {
+    if (!custom) {
+      loArr.push(V24_LOW[k]);
+      hiArr.push(V24_HIGH[k]);
+    } else {
+      let lo = clamp(baseZero[k] + (V24_LOW[k] - V24_MID[k]), 700, 1950);
+      let hi = clamp(baseZero[k] + (V24_HIGH[k] - V24_MID[k]), 1050, 2300);
+      if (lo > baseZero[k] - 30) lo = baseZero[k] - 30;
+      if (hi < baseZero[k] + 30) hi = baseZero[k] + 30;
+      loArr.push(lo);
+      hiArr.push(hi);
+    }
+  }
+  return { baseZero, loArr, hiArr };
+}
+
+const STAND_REF = [0,1,2,3].map(i => BASE_CTX.ik(i, STAND[i], 0));
+function liveFk3d(row, i) {
+  if (!state.zeroCfg.zero_custom && !state.live.zero_custom) {
+    return BASE_CTX.fk3d(row, i);
+  }
+  const ref = STAND_REF[i];
+  const baseZ = state.zeroCfg.zero_us;
+  const k = 3 * i;
+  const r = ref[0] + rad(0.09 * SIGNS[k]     * (row[k]     - baseZ[k]));
+  const a = ref[1] + rad(0.09 * SIGNS[k + 1] * (row[k + 1] - baseZ[k + 1]));
+  const b = ref[2] + rad(0.09 * SIGNS[k + 2] * (row[k + 2] - baseZ[k + 2]));
+  const hipX = i < 2 ? 114.9 : -114.9;
+  const side = i % 2 === 0 ? 1 : -1;
+  const c = CAD_FEET[i][1] - side * 27;
+  const f = LINK_A * Math.cos(a) + LINK_B * Math.cos(a + b);
+  const x = hipX + LINK_A * Math.sin(a) + LINK_B * Math.sin(a + b);
+  const y = c * Math.cos(r) + f * Math.sin(r) + side * 27;
+  const hz0 = i < 2 ? 139.3 : 142.3;
+  const h = hz0 + c * Math.sin(r) - f * Math.cos(r);
+  const fkKnee = LINK_A * Math.cos(a);
+  const kx = hipX + LINK_A * Math.sin(a);
+  const ky = c * Math.cos(r) + fkKnee * Math.sin(r) + side * 27;
+  const kz = hz0 + c * Math.sin(r) - fkKnee * Math.cos(r);
+  const hx = hipX, hy = c * Math.cos(r) + side * 27, hz = hz0 + c * Math.sin(r);
+  return {x, y, z: h, hip:[hx, hy, hz], knee:[kx, ky, kz], rollPiv:[hipX, side * 27, hz0], r, a, b};
+}
+
 function computePostureStand() {
   const cfg = state.mcuCfg;
   const hd = computeHeightDeltas(cfg.body_height_mm);
   const fineArr = BASE_CTX.FINE[clamp(state.live.fine_step, -FINE_MAX, FINE_MAX) + FINE_MAX];
   const trObj = BASE_CTX.makeTrim(state.calXyz);
   const trimArr = trObj.ok ? trObj.trim : new Array(12).fill(0);
+  const { baseZero, loArr, hiArr } = getActiveZeroAndLimits();
   const pose = [];
   for (let k = 0; k < 12; k++) {
-    pose.push(clamp(V24_MID[k] + hd[k] + cfg.pose_joint_us[k] + fineArr[k] + trimArr[k], V24_LOW[k], V24_HIGH[k]));
+    pose.push(clamp(baseZero[k] + hd[k] + cfg.pose_joint_us[k] + fineArr[k] + trimArr[k], loArr[k], hiArr[k]));
   }
-  return {pose, sum: pose.reduce((a, b) => a + b, 0), hd};
+  return {pose, sum: pose.reduce((a, b) => a + b, 0), hd, baseZero, loArr, hiArr};
 }
 
 function applyMcuCfg(cfg) {
+  state.mcuCfg.gait_engine = cfg.gait_engine ?? 0;
   state.mcuCfg.drive_mode = cfg.drive_mode;
   if (cfg.drive_mode !== 2) state.mcuCfg.lastDriveMode = cfg.drive_mode;
   state.mcuCfg.cfg_nv_next = cfg.cfg_nv_next;
-  state.mcuCfg.yaw_delta = cfg.yaw_delta;
-  state.mcuCfg.fine_step = cfg.fine_step;
+  state.mcuCfg.walk_yaw = cfg.walk_yaw ?? cfg.yaw_delta ?? 0;
+  state.mcuCfg.walk_fine = cfg.walk_fine ?? cfg.fine_step ?? 0;
+  state.mcuCfg.run_yaw = cfg.run_yaw ?? cfg.yaw_delta ?? 0;
+  state.mcuCfg.run_fine = cfg.run_fine ?? cfg.fine_step ?? 0;
+  state.mcuCfg.yaw_delta = state.mcuCfg.walk_yaw;
+  state.mcuCfg.fine_step = state.mcuCfg.walk_fine;
   state.mcuCfg.body_height_mm = cfg.body_height_mm;
   state.mcuCfg.walk = cfg.walk.map(x => x.slice());
   state.mcuCfg.run = cfg.run.map(x => x.slice());
   state.mcuCfg.pose_joint_us = cfg.pose_joint_us.slice();
+  if (cfg.gait2) state.mcuCfg.gait2 = Object.assign({}, G2_DEFAULTS, cfg.gait2);
+  state.live.gait_engine = state.mcuCfg.gait_engine;
   state.live.drive_mode = cfg.drive_mode;
   state.live.cfg_nv_next = cfg.cfg_nv_next;
-  state.live.yaw_delta = cfg.yaw_delta;
-  state.live.fine_step = cfg.fine_step;
+  const isR = cfg.drive_mode === 1 || (cfg.drive_mode === 2 && state.mcuCfg.lastDriveMode === 1);
+  state.live.yaw_delta = state.mcuCfg.gait_engine === 1 ? state.mcuCfg.gait2.yaw_trim_x10 : (isR ? state.mcuCfg.run_yaw : state.mcuCfg.walk_yaw);
+  state.live.fine_step = state.mcuCfg.gait_engine === 1 ? state.mcuCfg.gait2.fine_step : (isR ? state.mcuCfg.run_fine : state.mcuCfg.walk_fine);
   state.live.body_height_mm = cfg.body_height_mm;
   syncWalkRunTables();
+  syncGait2UI();
   syncPostureUI();
   renderFeedbackPanel();
   saveLocalLiveCfg('MCU同步');
@@ -3795,17 +4501,31 @@ function readInputsIntoMcuCfg() {
     if (syncFB) state.mcuCfg[mode][1] = state.mcuCfg[mode][0].slice();
     if (syncLR) state.mcuCfg[mode][3] = state.mcuCfg[mode][2].slice();
   }
+  const nwy = document.getElementById('numWalkYaw');
+  if (nwy && ae === nwy && Number.isFinite(parseFloat(nwy.value))) {
+    state.mcuCfg.walk_yaw = clamp(Math.round(clamp(parseFloat(nwy.value), -6, 10) * 2) - YAW_DEFAULT, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
+  }
+  const nwf = document.getElementById('numWalkFine');
+  if (nwf && ae === nwf && Number.isFinite(parseFloat(nwf.value))) {
+    state.mcuCfg.walk_fine = clamp(Math.round(parseFloat(nwf.value)), -FINE_MAX, FINE_MAX);
+  }
   const ny = document.getElementById('numRunYaw');
   if (ny && ae === ny && Number.isFinite(parseFloat(ny.value))) {
-    state.mcuCfg.yaw_delta = clamp(Math.round(clamp(parseFloat(ny.value), -6, 10) * 2) - YAW_DEFAULT, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
+    state.mcuCfg.run_yaw = clamp(Math.round(clamp(parseFloat(ny.value), -6, 10) * 2) - YAW_DEFAULT, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
+  }
+  const nrf = document.getElementById('numRunFine');
+  if (nrf && ae === nrf && Number.isFinite(parseFloat(nrf.value))) {
+    state.mcuCfg.run_fine = clamp(Math.round(parseFloat(nrf.value)), -FINE_MAX, FINE_MAX);
   }
   const ly = document.getElementById('numLiveYaw');
   if (ly && ae === ly && Number.isFinite(parseFloat(ly.value))) {
-    state.mcuCfg.yaw_delta = clamp(Math.round(clamp(parseFloat(ly.value), -6, 10) * 2) - YAW_DEFAULT, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
+    const yd = clamp(Math.round(clamp(parseFloat(ly.value), -6, 10) * 2) - YAW_DEFAULT, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
+    if (activeIsR) state.mcuCfg.run_yaw = yd; else state.mcuCfg.walk_yaw = yd;
   }
   const lf = document.getElementById('numLiveFine');
   if (lf && ae === lf && Number.isFinite(parseFloat(lf.value))) {
-    state.mcuCfg.fine_step = clamp(Math.round(parseFloat(lf.value)), -FINE_MAX, FINE_MAX);
+    const fs = clamp(Math.round(parseFloat(lf.value)), -FINE_MAX, FINE_MAX);
+    if (activeIsR) state.mcuCfg.run_fine = fs; else state.mcuCfg.walk_fine = fs;
   }
   const nh = document.getElementById('numPoseHeight');
   if (nh && ae === nh && Number.isFinite(parseFloat(nh.value))) {
@@ -3890,8 +4610,14 @@ function syncWalkRunTables() {
       if (en) en.textContent = (syncFB && i === 1) ? '同步前进' : (syncLR && i === 3) ? '同步左转' : '可编辑';
     }
   }
+  const nwy = document.getElementById('numWalkYaw');
+  if (nwy && ae !== nwy) nwy.value = ((YAW_DEFAULT + (state.mcuCfg.walk_yaw ?? 0)) * 0.5).toFixed(1);
+  const nwf = document.getElementById('numWalkFine');
+  if (nwf && ae !== nwf) nwf.value = state.mcuCfg.walk_fine ?? 0;
   const ny = document.getElementById('numRunYaw');
-  if (ny && ae !== ny) ny.value = ((YAW_DEFAULT + state.mcuCfg.yaw_delta) * 0.5).toFixed(1);
+  if (ny && ae !== ny) ny.value = ((YAW_DEFAULT + (state.mcuCfg.run_yaw ?? 0)) * 0.5).toFixed(1);
+  const nrf = document.getElementById('numRunFine');
+  if (nrf && ae !== nrf) nrf.value = state.mcuCfg.run_fine ?? 0;
 }
 
 function warnNeedV25(action) {
@@ -3908,6 +4634,7 @@ async function pushWalkToMcu(verbose = true) {
   clearTimeout(state.liveSyncTimer);
   readInputsIntoMcuCfg();
   if (verbose) {
+    state.mcuCfg.gait_engine = 0;
     state.mcuCfg.drive_mode = 0;
     state.mcuCfg.lastDriveMode = 0;
     saveLocalLiveCfg('下发并启用行走');
@@ -3915,20 +4642,31 @@ async function pushWalkToMcu(verbose = true) {
     saveLocalLiveCfg('下发行走');
   }
   if (!state.port) {
-    if (verbose) { state.live.drive_mode = 0; renderFeedbackPanel(); toast('已实时保存至网页并切到行走模式（请先连接串口下发实机）'); }
+    if (verbose) { state.live.gait_engine = 0; state.live.drive_mode = 0; renderFeedbackPanel(); toast('已实时保存至网页并切到步态1行走模式（请先连接串口下发实机）'); }
     return false;
   }
   if (state.fwVersion < 3) { warnNeedV25('下发行走四向参数'); return false; }
   const flat = state.mcuCfg.walk.flat().join(',');
-  const ok = await sendSerialCmd(`$WALKALL,${flat}#`);
+  const wy = clamp(state.mcuCfg.walk_yaw ?? 0, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
+  const wf = clamp(state.mcuCfg.walk_fine ?? 0, -FINE_MAX, FINE_MAX);
+  const cmd = state.fwVersion >= 4 ? `$WALKALL,${flat},${wy},${wf}#` : `$WALKALL,${flat}#`;
+  const ok = await sendSerialCmd(cmd);
   if (ok && verbose) {
+    if (state.fwVersion >= 4) {
+      await new Promise(r => setTimeout(r, 40));
+      await sendSerialCmd('$GMODE,0,0#');
+    }
     await new Promise(r => setTimeout(r, 40));
     await sendSerialCmd('$MODE,0#');
     await new Promise(r => setTimeout(r, 40));
     await sendSerialCmd('$CFG_GET#');
+    state.live.gait_engine = 0;
     state.live.drive_mode = 0;
+    state.live.dir = 0; state.live.pos = 0;
+    state.live.yaw_delta = wy;
+    state.live.fine_step = wf;
     renderFeedbackPanel();
-    toast('已下发行走四向参数并切至行走模式（手柄 ↑↓←→ 与 L1+↑↓←→ 均按本表生效）');
+    toast('已下发步态1行走参数（含独立 Yaw/RH）并切至行走模式');
   }
   return ok;
 }
@@ -3939,6 +4677,7 @@ async function pushRunToMcu(verbose = true) {
   clearTimeout(state.liveSyncTimer);
   readInputsIntoMcuCfg();
   if (verbose) {
+    state.mcuCfg.gait_engine = 0;
     state.mcuCfg.drive_mode = 1;
     state.mcuCfg.lastDriveMode = 1;
     saveLocalLiveCfg('下发并启用奔跑');
@@ -3946,21 +4685,31 @@ async function pushRunToMcu(verbose = true) {
     saveLocalLiveCfg('下发奔跑');
   }
   if (!state.port) {
-    if (verbose) { state.live.drive_mode = 1; renderFeedbackPanel(); toast('已实时保存至网页并切到奔跑模式（请先连接串口下发实机）'); }
+    if (verbose) { state.live.gait_engine = 0; state.live.drive_mode = 1; renderFeedbackPanel(); toast('已实时保存至网页并切到步态1奔跑模式（请先连接串口下发实机）'); }
     return false;
   }
   if (state.fwVersion < 3) { warnNeedV25('下发奔跑四向参数'); return false; }
   const flat = state.mcuCfg.run.flat().join(',');
-  const yd = clamp(state.mcuCfg.yaw_delta, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
-  const ok = await sendSerialCmd(`$RUNALL,${flat},${yd}#`);
+  const ry = clamp(state.mcuCfg.run_yaw ?? 0, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
+  const rf = clamp(state.mcuCfg.run_fine ?? 0, -FINE_MAX, FINE_MAX);
+  const cmd = state.fwVersion >= 4 ? `$RUNALL,${flat},${ry},${rf}#` : `$RUNALL,${flat},${ry}#`;
+  const ok = await sendSerialCmd(cmd);
   if (ok && verbose) {
+    if (state.fwVersion >= 4) {
+      await new Promise(r => setTimeout(r, 40));
+      await sendSerialCmd('$GMODE,0,0#');
+    }
     await new Promise(r => setTimeout(r, 40));
     await sendSerialCmd('$MODE,1#');
     await new Promise(r => setTimeout(r, 40));
     await sendSerialCmd('$CFG_GET#');
+    state.live.gait_engine = 0;
     state.live.drive_mode = 1;
+    state.live.dir = 0; state.live.pos = 0;
+    state.live.yaw_delta = ry;
+    state.live.fine_step = rf;
     renderFeedbackPanel();
-    toast('已下发奔跑四向参数并切至奔跑模式（手柄 ↑↓←→ 与 L1+↑↓←→ 均按本表生效）');
+    toast('已下发步态1奔跑参数（含独立 Yaw/RH）并切至奔跑模式');
   }
   return ok;
 }
@@ -3981,6 +4730,7 @@ async function pushAllCfgToMcu(verbose = true, forSave = false) {
   clearTimeout(state.walkRunLiveTimer);
   clearTimeout(state.topLiveTimer);
   clearTimeout(state.liveSyncTimer);
+  clearTimeout(state.g2LiveTimer);
   readInputsIntoMcuCfg();
   saveLocalLiveCfg('下发同步');
   if (!state.port) { if (verbose) toast('已实时保存至网页（请先连接串口下发实机）'); return false; }
@@ -3989,31 +4739,50 @@ async function pushAllCfgToMcu(verbose = true, forSave = false) {
     ? (state.mcuCfg.drive_mode === 2 ? (state.mcuCfg.lastDriveMode ?? 0) : state.mcuCfg.drive_mode)
     : state.mcuCfg.drive_mode;
   const snap = {
+    gait_engine: state.mcuCfg.gait_engine ?? 0,
     drive_mode: targetMode,
     lastDriveMode: state.mcuCfg.lastDriveMode ?? 0,
     walk: state.mcuCfg.walk.map(x => x.slice()),
     run: state.mcuCfg.run.map(x => x.slice()),
-    yaw_delta: clamp(state.mcuCfg.yaw_delta, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT),
-    fine_step: clamp(state.mcuCfg.fine_step, -FINE_MAX, FINE_MAX),
+    walk_yaw: clamp(state.mcuCfg.walk_yaw ?? 0, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT),
+    walk_fine: clamp(state.mcuCfg.walk_fine ?? 0, -FINE_MAX, FINE_MAX),
+    run_yaw: clamp(state.mcuCfg.run_yaw ?? 0, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT),
+    run_fine: clamp(state.mcuCfg.run_fine ?? 0, -FINE_MAX, FINE_MAX),
+    yaw_delta: clamp(state.mcuCfg.walk_yaw ?? 0, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT),
+    fine_step: clamp(state.mcuCfg.walk_fine ?? 0, -FINE_MAX, FINE_MAX),
     body_height_mm: clamp(state.mcuCfg.body_height_mm, -30, 20),
     pose_joint_us: state.mcuCfg.pose_joint_us.map(v => clamp(v, -120, 120)),
+    gait2: Object.assign({}, G2_DEFAULTS, state.mcuCfg.gait2 || {}),
   };
   state.pushingCfg = true;
   state.pushErrSeen = '';
   try {
-    // 严格从快照顺序发送，且 $MODE 放最后，彻底避免旧 @CFG 覆盖网页参数
-    await sendSerialCmd(`$WALKALL,${snap.walk.flat().join(',')}#`);
-    await new Promise(r => setTimeout(r, 50));
-    await sendSerialCmd(`$RUNALL,${snap.run.flat().join(',')},${snap.yaw_delta}#`);
-    await new Promise(r => setTimeout(r, 50));
-    await sendSerialCmd(`$FINE,${snap.fine_step}#`);
-    await new Promise(r => setTimeout(r, 50));
+    const g2 = snap.gait2;
+    if (state.fwVersion >= 4) {
+      await sendSerialCmd(`$WALKALL,${snap.walk.flat().join(',')},${snap.walk_yaw},${snap.walk_fine}#`);
+      await new Promise(r => setTimeout(r, 45));
+      await sendSerialCmd(`$RUNALL,${snap.run.flat().join(',')},${snap.run_yaw},${snap.run_fine}#`);
+      await new Promise(r => setTimeout(r, 45));
+      await sendSerialCmd(`$G2ALL,${g2.freq_x10},${g2.stride_mm},${g2.lift_mm},${g2.duty_pct},${g2.turn_deg},${g2.yaw_trim_x10},${g2.icr_x_mm},${g2.x_bias_mm},${g2.slew_us},${g2.dh_mm},${g2.fine_step},${g2.pitch_mm ?? 6}#`);
+      await new Promise(r => setTimeout(r, 45));
+    } else {
+      await sendSerialCmd(`$WALKALL,${snap.walk.flat().join(',')}#`);
+      await new Promise(r => setTimeout(r, 45));
+      await sendSerialCmd(`$RUNALL,${snap.run.flat().join(',')},${snap.run_yaw}#`);
+      await new Promise(r => setTimeout(r, 45));
+      await sendSerialCmd(`$FINE,${snap.walk_fine}#`);
+      await new Promise(r => setTimeout(r, 45));
+    }
     await sendSerialCmd(`$HEIGHT,${snap.body_height_mm}#`);
-    await new Promise(r => setTimeout(r, 50));
+    await new Promise(r => setTimeout(r, 45));
     await sendSerialCmd(`$JOINTS,${snap.pose_joint_us.join(',')}#`);
-    await new Promise(r => setTimeout(r, 50));
+    await new Promise(r => setTimeout(r, 45));
     await sendSerialCmd(`$MODE,${snap.drive_mode}#`);
-    await new Promise(r => setTimeout(r, 80));
+    await new Promise(r => setTimeout(r, 45));
+    if (state.fwVersion >= 4) {
+      await sendSerialCmd(`$GMODE,${snap.gait_engine},0#`);
+      await new Promise(r => setTimeout(r, 60));
+    }
   } finally {
     state.pushingCfg = false;
   }
@@ -4026,7 +4795,7 @@ async function pushAllCfgToMcu(verbose = true, forSave = false) {
   if (!forSave) {
     state.verifyPushSnap = snap;
     await sendSerialCmd('$CFG_GET#');
-    if (verbose) toast('已实时保存并下发全部参数，正在回读校验 MCU RAM...');
+    if (verbose) toast('已实时保存并下发全部步态1+步态2+姿态参数，正在回读校验 MCU RAM...');
   }
   return true;
 }
@@ -4067,7 +4836,7 @@ function buildPostureUI() {
       const m = SERVO_META[leg * 3 + j];
       return `<div class="joint-ctrl">
         <div class="joint-ctrl-head">
-          <span><strong>${m.m} ${m.jointCn}</strong> <span class="mono" style="color:var(--muted)">${m.port}/${m.pin}</span></span>
+          <span title="${m.legCn}${m.jointCn} (${m.port}/${m.pin}) · ${m.dirHint}"><strong>${m.m} ${m.code} ${m.jointCn}</strong> <span class="mono" style="color:var(--muted)">${m.port}/${m.pin}</span></span>
           <span class="mono" id="pjCur_${m.ch}">${V24_MID[m.ch]} μs</span>
         </div>
         <div class="joint-ctrl-row">
@@ -4133,11 +4902,11 @@ function syncPostureUI() {
   if (nh && ae !== nh) nh.value = cfg.body_height_mm;
   if (lh) lh.textContent = `${cfg.body_height_mm >= 0 ? '+' : ''}${cfg.body_height_mm} mm`;
 
-  const {pose, sum, hd} = computePostureStand();
+  const {pose, sum, hd, baseZero, loArr, hiArr} = computePostureStand();
   const bl = document.getElementById('poseBudgetLbl');
   if (bl) {
-    bl.textContent = `站姿总脉宽: ${sum} / 19450 μs`;
-    bl.style.color = sum > 19450 ? 'var(--bad)' : sum > 19200 ? 'var(--warn)' : 'var(--brand)';
+    bl.textContent = `站姿总脉宽: ${sum} / 24000 μs`;
+    bl.style.color = sum > 24000 ? 'var(--bad)' : sum > 23200 ? 'var(--warn)' : 'var(--brand)';
   }
   for (let ch = 0; ch < 12; ch++) {
     const r = document.getElementById(`pjRng_${ch}`);
@@ -4146,9 +4915,9 @@ function syncPostureUI() {
     const l = document.getElementById(`pjLim_${ch}`);
     if (r && ae !== r) r.value = cfg.pose_joint_us[ch];
     if (n && ae !== n) n.value = cfg.pose_joint_us[ch];
-    const ang = (pose[ch] - V24_MID[ch]) * SIGNS[ch] * 0.09;
+    const ang = (pose[ch] - baseZero[ch]) * SIGNS[ch] * 0.09;
     if (c) c.textContent = `${pose[ch]} μs (${ang>=0?'+':''}${ang.toFixed(1)}°)`;
-    if (l) l.textContent = `窗 [${V24_LOW[ch]}, ${V24_HIGH[ch]}] · 高度${hd[ch]>=0?'+':''}${hd[ch]} · 关节${cfg.pose_joint_us[ch]>=0?'+':''}${cfg.pose_joint_us[ch]}`;
+    if (l) l.textContent = `窗 [${loArr[ch]}, ${hiArr[ch]}] · 高度${hd[ch]>=0?'+':''}${hd[ch]} · 关节${cfg.pose_joint_us[ch]>=0?'+':''}${cfg.pose_joint_us[ch]}`;
   }
   if (document.getElementById('tab-posture')?.classList.contains('active')) {
     renderPostureCanvas(true);
@@ -4167,9 +4936,9 @@ function renderPostureCanvas(force = false) {
   ctx.fillStyle = '#f8fbfc';
   ctx.fillRect(0, 0, W, H);
 
-  const baseFks = [0,1,2,3].map(i => BASE_CTX.fk3d(V24_MID, i));
-  const {pose} = computePostureStand();
-  const curFks = [0,1,2,3].map(i => BASE_CTX.fk3d(pose, i));
+  const {pose, baseZero} = computePostureStand();
+  const baseFks = [0,1,2,3].map(i => liveFk3d(baseZero, i));
+  const curFks = [0,1,2,3].map(i => liveFk3d(pose, i));
   const px = x => W * 0.5 + x * 1.35;
   const pz = z => H * 0.84 - z * 0.92;
 
@@ -4213,6 +4982,307 @@ function renderPostureCanvas(force = false) {
 }
 
 // ============================================================================
+// 9B. V26 步态 2：实时高速 3D-IK + 摆线 + SE(2) ICR 引擎 & 可视化工作台
+// ============================================================================
+const G2_DEFAULTS = {
+  freq_x10: 12, stride_mm: 56, lift_mm: 28, duty_pct: 62,
+  turn_deg: 20, yaw_trim_x10: 0, icr_x_mm: -20, x_bias_mm: -12,
+  slew_us: 58, dh_mm: 0, fine_step: 0, pitch_mm: 0,
+};
+const G2_PRESETS = {
+  safe:   { freq_x10:10, stride_mm:50, lift_mm:28, duty_pct:64, turn_deg:18, slew_us:50, pitch_mm:0, x_bias_mm:-12, icr_x_mm:-20, dh_mm:0 },
+  cruise: { freq_x10:12, stride_mm:56, lift_mm:28, duty_pct:62, turn_deg:20, slew_us:58, pitch_mm:0, x_bias_mm:-12, icr_x_mm:-20, dh_mm:0 },
+  race:   { freq_x10:15, stride_mm:58, lift_mm:28, duty_pct:58, turn_deg:22, slew_us:66, pitch_mm:0, x_bias_mm:-12, icr_x_mm:-20, dh_mm:-2 },
+  max:    { freq_x10:18, stride_mm:60, lift_mm:26, duty_pct:56, turn_deg:24, slew_us:75, pitch_mm:0, x_bias_mm:-12, icr_x_mm:-20, dh_mm:-4 },
+};
+const G2_PARAM_SPECS = [
+  ['freq_x10',     '步频 Freq (Hz)',       10, 33,  1, v => (v * 0.1).toFixed(1) + ' Hz', 'V28推荐1.0~1.5Hz匹配带载舵机'],
+  ['stride_mm',    '单步跨度 Stride',      30, 100, 1, v => v + ' mm', '默认56mm兼顾步速与零触限'],
+  ['slew_us',      '帧间限幅 Slew',        30, 95,  1, v => v + ' μs/帧', '默认58，触限时自动放慢相位防失步'],
+  ['lift_mm',      '摆线抬腿 Lift',        12, 44,  1, v => v + ' mm', '前脚自动+10%冗余防磕脚'],
+  ['duty_pct',     '支撑占空比 Duty',      45, 68,  1, v => v + ' %', '62%保留充裕双支撑过渡稳态'],
+  ['turn_deg',     'ICR转向角 Turn',       10, 38,  1, v => v + ' °/步', '原地/斜角转向角速度'],
+  ['yaw_trim_x10', '直行偏航微调 (×0.1°)', -150, 150, 2, v => (v >= 0 ? '+' : '') + (v * 0.1).toFixed(1) + '°', '步态2独立纠偏'],
+  ['icr_x_mm',     'ICR 瞬心前偏 X',       -60, 60, 1, v => (v >= 0 ? '+' : '') + v + ' mm', '默认-20贴近质心转向更顺滑'],
+  ['x_bias_mm',    '足端行程偏置 X_bias',  -30, 10, 1, v => (v >= 0 ? '+' : '') + v + ' mm', '默认-12配合swx=0.45h保持中心'],
+  ['pitch_mm',     '前后俯仰调平 Pitch',   -20, 20, 1, v => (v >= 0 ? '+' : '') + v + ' mm', '已调平默认0；正值压前抬后'],
+  ['dh_mm',        '动态高度偏移 dh',      -20, 10, 1, v => (v >= 0 ? '+' : '') + v + ' mm', '负值下蹲降重心 / 正值抬高机身'],
+  ['fine_step',    '步态2独立 RH微调',     -4,  4,  1, v => (v >= 0 ? '+' : '') + v + ' 档', '仅步态2生效'],
+];
+const G2_REF_ANG = [
+  [0.0, -1.0914744, 1.9253557],
+  [0.0, -1.0914744, 1.9253557],
+  [0.0, -1.0719187, 1.8944600],
+  [0.0, -0.9997387, 1.7781822],
+];
+
+function evalGait2Foot(g2, dirIdx, phase01, legIdx) {
+  const hipX = [114.9, 114.9, -114.9, -114.9][legIdx];
+  const standY = [91.2, -91.2, 100.5, -100.5][legIdx];
+  const off = [0.0, 0.5, 0.5, 0.0][legIdx];
+  const sK = [100, -100, 0, 0, 72, 72, -72, -72];
+  const tK = [0, 0, 100, -100, 50, -50, 50, -50];
+  const st = g2.stride_mm, tr = g2.turn_deg, yt = g2.yaw_trim_x10 * 0.1;
+  let S = 0, Y = 0;
+  if (dirIdx >= 0 && dirIdx < 8) {
+    S = st * sK[dirIdx] * 0.01;
+    Y = tr * tK[dirIdx] * 0.01;
+    if (dirIdx === 0 || dirIdx === 4 || dirIdx === 5) Y += yt;
+  }
+  const duty = g2.duty_pct * 0.01, sw = 1.0 - duty;
+  const p = (phase01 + off) % 1.0;
+  let sn, h, swx, wSt;
+  if (p < sw) {
+    const u = p / sw;
+    const u2 = u * u;
+    const om = 1.0 - u;
+    const ul = u < 0.90 ? (u * 1.1111111) : 1.0;
+    const v = 4.0 * ul * (1.0 - ul);
+    sn = u2 * (u * (10.0 - 15.0 * u + 6.0 * u2) + 0.35 * om) - 0.5;
+    h = (legIdx < 2 ? 1.10 * g2.lift_mm : g2.lift_mm) * v * v;
+    swx = 0.45 * h;
+    wSt = 1.0 - 0.80 * v;
+  } else {
+    const u = (p - sw) / duty;
+    sn = 0.5 - u;
+    h = -6.0 * u * (1.0 - u);
+    swx = 0.0;
+    wSt = 1.0;
+  }
+  const qx = hipX + g2.x_bias_mm, qy = standY;
+  let rx, ry, yIcr = null;
+  if (Math.abs(Y) > 0.05) {
+    const theta = Y * Math.PI / 180;
+    yIcr = S / theta;
+    const xIcr = g2.icr_x_mm, alpha = theta * sn;
+    const ca = Math.cos(alpha), sa = Math.sin(alpha);
+    const dx0 = qx - xIcr, dy0 = qy - yIcr;
+    rx = xIcr + dx0 * ca - dy0 * sa + swx;
+    ry = yIcr + dx0 * sa + dy0 * ca;
+  } else {
+    rx = qx + S * sn + swx;
+    ry = qy;
+  }
+  const pitch = g2.pitch_mm ?? 0;
+  const pOff = (legIdx < 2 ? 0.5 : -0.5) * pitch;
+  return { x: rx, y: ry, z: h, hEff: h - g2.dh_mm + pOff, yIcr, xIcr: g2.icr_x_mm, S, Y, wSt };
+}
+
+function evalGait2Frame(g2, dirIdx, phase01) {
+  const out = [];
+  const { baseZero, loArr, hiArr } = getActiveZeroAndLimits();
+  const custom = Boolean(state.zeroCfg.zero_custom || state.live.zero_custom);
+  for (let i = 0; i < 4; i++) {
+    const pt = evalGait2Foot(g2, dirIdx, phase01, i);
+    const symHr = custom && i === 3;
+    const hx = i < 2 ? 114.9 : -114.9;
+    const hy = (i % 2 === 0) ? 27.0 : -27.0;
+    const hz = i < 2 ? 139.3 : 142.3;
+    const c = [64.2, -64.2, 73.5, -73.5][i];
+    const dx = pt.x - hx, dy = pt.y - hy;
+    const z = hz - ((i === 3 && !symHr) ? (pt.hEff - 11.0) : pt.hEff);
+    const disc = Math.max(100.0, z * z + dy * dy - c * c);
+    const f = Math.sqrt(disc);
+    const roll = Math.atan2(dy, z) - Math.atan2(c, f);
+    const ck = clamp((dx * dx + f * f - 29471.24) / 28996.0, -0.9995, 0.9995);
+    const knee = Math.acos(ck);
+    const hip = Math.atan2(dx, f) - Math.atan2(131.8 * Math.sin(knee), 110.0 + 131.8 * Math.cos(knee));
+    const angs = [roll, hip, knee];
+    const ref = symHr ? G2_REF_ANG[2] : G2_REF_ANG[i];
+    for (let j = 0; j < 3; j++) {
+      const k = 3 * i + j;
+      const delta = Math.round((angs[j] - ref[j]) * 636.619772);
+      out.push(clamp(baseZero[k] + SIGNS[k] * delta, loArr[k], hiArr[k]));
+    }
+  }
+  return out;
+}
+
+function analyzeGait2(g2, dirIdx) {
+  const N = Math.max(12, Math.round(50 / (g2.freq_x10 * 0.1)));
+  const { loArr, hiArr } = getActiveZeroAndLimits();
+  const rows = [];
+  let maxSum = 0, minS22 = 9999, hitCount = 0;
+  for (let f = 0; f < N; f++) {
+    const ph = f / N;
+    const r = evalGait2Frame(g2, dirIdx, ph);
+    rows.push(r);
+    const s = r.reduce((a, b) => a + b, 0);
+    if (s > maxSum) maxSum = s;
+    if (r[10] < minS22) minS22 = r[10];
+    for (let k = 0; k < 12; k++) {
+      if (r[k] <= loArr[k] || r[k] >= hiArr[k]) hitCount++;
+    }
+  }
+  let maxJump = 0;
+  for (let f = 0; f < N; f++) {
+    const a = rows[f], b = rows[(f + 1) % N];
+    for (let k = 0; k < 12; k++) maxJump = Math.max(maxJump, Math.abs(b[k] - a[k]));
+  }
+  const f0 = evalGait2Foot(g2, dirIdx, 0, 0);
+  const vLin = Math.abs(f0.S) * (g2.freq_x10 * 0.1);
+  const wDeg = Math.abs(f0.Y) * (g2.freq_x10 * 0.1);
+  return { N, maxSum, maxJump, minS22, hitCount, vLin, wDeg, f0, lo10: loArr[10] };
+}
+
+function buildGait2UI() {
+  const host = document.getElementById('g2ParamGrid');
+  if (!host) return;
+  host.innerHTML = G2_PARAM_SPECS.map(([k, lbl, min, max, step, fmt, tip]) => `
+    <div class="g2-param-card">
+      <div class="param-label"><span><strong>${lbl}</strong></span><span class="val" id="g2Val_${k}">${fmt(state.mcuCfg.gait2[k])}</span></div>
+      <div class="param-input">
+        <input type="range" id="g2Rng_${k}" min="${min}" max="${max}" step="${step}" value="${state.mcuCfg.gait2[k]}">
+        <input type="number" id="g2Num_${k}" min="${min}" max="${max}" step="${step}" value="${state.mcuCfg.gait2[k]}">
+      </div>
+      <div style="font-size:10px;color:var(--muted);margin-top:2px">${tip}</div>
+    </div>`).join('');
+
+  const onEdit = (k, rawVal, pushNow) => {
+    const spec = G2_PARAM_SPECS.find(s => s[0] === k);
+    const v = parseFloat(rawVal);
+    if (!spec || !Number.isFinite(v)) return;
+    const nv = clamp(Math.round(v), spec[2], spec[3]);
+    state.mcuCfg.gait2[k] = nv;
+    state.activeG2Preset = '';
+    syncGait2UI();
+    saveLocalLiveCfg('步态2调参');
+    const chk = document.getElementById('chkG2LiveSync');
+    if (state.port && chk && chk.checked && state.fwVersion >= 4) {
+      clearTimeout(state.g2LiveTimer);
+      if (pushNow) pushGait2ToMcu(false);
+      else state.g2LiveTimer = setTimeout(() => pushGait2ToMcu(false), 220);
+    }
+  };
+  for (const [k] of G2_PARAM_SPECS) {
+    document.getElementById(`g2Rng_${k}`).oninput = e => onEdit(k, e.target.value, false);
+    document.getElementById(`g2Num_${k}`).onchange = e => onEdit(k, e.target.value, true);
+  }
+  syncGait2UI();
+}
+
+function syncGait2UI() {
+  const g2 = state.mcuCfg.gait2 || G2_DEFAULTS;
+  const ae = document.activeElement;
+  for (const [k, , , , , fmt] of G2_PARAM_SPECS) {
+    const r = document.getElementById(`g2Rng_${k}`);
+    const n = document.getElementById(`g2Num_${k}`);
+    const l = document.getElementById(`g2Val_${k}`);
+    if (r && ae !== r) r.value = g2[k];
+    if (n && ae !== n) n.value = g2[k];
+    if (l) l.textContent = fmt(g2[k]);
+  }
+  document.querySelectorAll('#g2PresetGrid .preset-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.g2preset === state.activeG2Preset);
+  });
+  updateGait2Dashboard();
+}
+
+function updateGait2Dashboard() {
+  const g2 = state.mcuCfg.gait2 || G2_DEFAULTS;
+  const dirIdx = state.g2PreviewDir || 0;
+  const a = analyzeGait2(g2, dirIdx);
+  const spdB = document.getElementById('g2SpeedBadge');
+  if (spdB) {
+    spdB.textContent = a.vLin > 1 ? `≈ ${a.vLin.toFixed(0)} mm/s` + (a.wDeg > 1 ? ` · ${a.wDeg.toFixed(0)}°/s` : '') : `原地转向 ≈ ${a.wDeg.toFixed(0)} °/s`;
+  }
+  const hHost = document.getElementById('g2HealthChecks');
+  if (hHost) {
+    const items = [
+      { k:'理论前进速度 / 角速度', v: a.vLin > 1 ? `${a.vLin.toFixed(0)} mm/s` : `${a.wDeg.toFixed(0)} °/s`, s:`周期 ${a.N} 帧 (${(a.N*0.02).toFixed(2)}s)`, lv:'ok' },
+      { k:'峰值 ΣPWM (≤24000 · 4组并行)', v:`${a.maxSum} μs`, s:a.maxSum<=23200?'余量充足，12路独立无串联限制':'偏高，注意电源峰值电流', lv:a.maxSum>24000?'bad':a.maxSum>23200?'warn':'ok' },
+      { k:'峰值帧间跳变 Δμs', v:`${a.maxJump} μs`, s:`限幅设置 ${g2.slew_us} μs/帧`, lv:a.maxJump>g2.slew_us+8?'warn':'ok' },
+      { k:'M11/S22 最低脉宽', v:`${a.minS22} μs`, s:`动态安全下限 ${a.lo10} μs`, lv:a.minS22<a.lo10?'bad':a.minS22<a.lo10+6?'warn':'ok' },
+      { k:'贴限采样点 (自动钳位)', v:`${a.hitCount} 点`, s:a.hitCount===0?'零贴限':'极限已贴合动态安全窗边界', lv:a.hitCount>25?'warn':'ok' },
+      { k:'R1 Turbo 加速后', v:`${Math.min(3.3, g2.freq_x10*0.115).toFixed(2)} Hz`, s:`≈ ${Math.round(Math.abs(a.f0.S)*Math.min(3.3, g2.freq_x10*0.115))} mm/s`, lv:'ok' },
+    ];
+    hHost.innerHTML = items.map(c => `<div class="check-item ${c.lv}"><div class="k">${c.k}</div><div class="v">${c.v}</div><div class="s">${c.s}</div></div>`).join('');
+  }
+  drawGait2Canvases(g2, dirIdx, a);
+}
+
+function drawGait2Canvases(g2, dirIdx, a) {
+  const cvXZ = document.getElementById('cvG2XZ');
+  if (cvXZ) {
+    const ctx = cvXZ.getContext('2d'), W = cvXZ.width, H = cvXZ.height;
+    ctx.clearRect(0,0,W,H); ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+    const mx = x => W*0.5 + x * 3.1;
+    const mz = z => H - 24 - z * 3.4;
+    ctx.strokeStyle='#e5edf0'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(16,mz(0)); ctx.lineTo(W-16,mz(0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(mx(0),14); ctx.lineTo(mx(0),H-14); ctx.stroke();
+    for (const i of [0, 2]) {
+      const hx = i < 2 ? 114.9 : -114.9;
+      ctx.strokeStyle = LEG_COLORS[i]; ctx.lineWidth = 2.4; ctx.beginPath();
+      for (let j = 0; j <= 48; j++) {
+        const pt = evalGait2Foot(g2, dirIdx, j / 48, i);
+        const px = mx(pt.x - hx), pz = mz(pt.z);
+        j ? ctx.lineTo(px, pz) : ctx.moveTo(px, pz);
+      }
+      ctx.closePath(); ctx.stroke();
+    }
+    ctx.fillStyle='#4e6670'; ctx.font='11px var(--mono)';
+    ctx.fillText(`X_bias=${g2.x_bias_mm}mm  Pitch=${(g2.pitch_mm??6)>=0?'+':''}${g2.pitch_mm??6}mm  H=${g2.lift_mm}mm`, 10, 15);
+  }
+  const cvXY = document.getElementById('cvG2XY');
+  if (cvXY) {
+    const ctx = cvXY.getContext('2d'), W = cvXY.width, H = cvXY.height;
+    ctx.clearRect(0,0,W,H); ctx.fillStyle='#fff'; ctx.fillRect(0,0,W,H);
+    const mx = x => W*0.5 + x * 1.15;
+    const my = y => H*0.5 - y * 0.85;
+    ctx.fillStyle='rgba(16,47,56,0.08)'; ctx.strokeStyle='#102f38';
+    ctx.fillRect(mx(-114.9), my(27), mx(114.9)-mx(-114.9), my(-27)-my(27));
+    ctx.strokeRect(mx(-114.9), my(27), mx(114.9)-mx(-114.9), my(-27)-my(27));
+    for (let i = 0; i < 4; i++) {
+      ctx.strokeStyle = LEG_COLORS[i]; ctx.lineWidth = 2.4; ctx.beginPath();
+      for (let j = 0; j <= 48; j++) {
+        const pt = evalGait2Foot(g2, dirIdx, j / 48, i);
+        const px = mx(pt.x), py = my(pt.y);
+        j ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+      }
+      ctx.closePath(); ctx.stroke();
+    }
+    if (a.f0.yIcr !== null && Math.abs(a.f0.yIcr) < 220) {
+      const ix = mx(a.f0.xIcr), iy = my(a.f0.yIcr);
+      ctx.fillStyle='#b83e54'; ctx.beginPath(); ctx.arc(ix, iy, 5, 0, Math.PI*2); ctx.fill();
+      ctx.fillText(`ICR(${a.f0.xIcr},${a.f0.yIcr.toFixed(0)})`, ix+7, iy+4);
+    }
+    ctx.fillStyle='#4e6670'; ctx.font='11px var(--mono)';
+    ctx.fillText(Math.abs(a.f0.Y)>0.05 ? `SE(2) Y=${a.f0.Y.toFixed(1)}°/步` : '直线摆线 (ICR→∞)', 10, 15);
+  }
+}
+
+async function pushGait2ToMcu(verbose = true, switchToG2 = false) {
+  clearTimeout(state.g2LiveTimer);
+  saveLocalLiveCfg('下发步态2');
+  if (!state.port) {
+    if (switchToG2) { state.mcuCfg.gait_engine = 1; state.live.gait_engine = 1; renderFeedbackPanel(); }
+    if (verbose) toast('已实时保存步态2参数至网页（连接串口后可下发实机）');
+    return false;
+  }
+  if (state.fwVersion < 4) {
+    const msg = '步态2高速 3D-IK 引擎需要 V26 固件！请先断开舵机电源并烧录最新 CoursePS2_TrotV24_Telemetry.hex。';
+    logTerm(`[提示] ${msg}`); toast(msg); return false;
+  }
+  const g2 = state.mcuCfg.gait2;
+  const ok = await sendSerialCmd(`$G2ALL,${g2.freq_x10},${g2.stride_mm},${g2.lift_mm},${g2.duty_pct},${g2.turn_deg},${g2.yaw_trim_x10},${g2.icr_x_mm},${g2.x_bias_mm},${g2.slew_us},${g2.dh_mm},${g2.fine_step},${g2.pitch_mm ?? 6}#`);
+  if (ok && switchToG2) {
+    stopVpad();
+    state.mcuCfg.gait_engine = 1; state.live.gait_engine = 1;
+    state.live.dir = 0; state.live.pos = 0;
+    await new Promise(r => setTimeout(r, 40));
+    await sendSerialCmd('$GMODE,1,1#');
+    renderFeedbackPanel();
+  }
+  if (ok && verbose) {
+    await new Promise(r => setTimeout(r, 40));
+    await sendSerialCmd('$CFG_GET#');
+    toast(switchToG2 ? '⚡ 已下发步态2参数并切换至步态2引擎！' : '已下发步态2参数');
+  }
+  return ok;
+}
+
+// ============================================================================
 // 10. 初始化与事件绑定
 // ============================================================================
 function init() {
@@ -4242,6 +5312,8 @@ function init() {
   buildSimpleSliders();
   buildDesignUI();
   buildWalkRunTables();
+  buildGait2UI();
+  buildZeroAndImuUI();
   buildPostureUI();
   buildCalPanels();
   buildNudgeGrid();
@@ -4260,6 +5332,7 @@ function init() {
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === `tab-${btn.dataset.tab}`));
       if (btn.dataset.tab === 'monitor') { renderStatusAndMatrix(); }
       if (btn.dataset.tab === 'designer') { updateDesignDashboard(); syncWalkRunTables(); renderFeedbackPanel(); }
+      if (btn.dataset.tab === 'gait2') { syncGait2UI(); renderFeedbackPanel(); }
       if (btn.dataset.tab === 'posture') { syncPostureUI(); renderFeedbackPanel(); renderPostureCanvas(true); }
     };
   });
@@ -4294,7 +5367,13 @@ function init() {
   };
 
   // Simulation controls
-  document.getElementById('simGait').onchange = e => { state.simGaitIdx = +e.target.value; state.simFrame = 0; state.trail = [[],[],[],[]]; };
+  document.getElementById('simGait').onchange = e => {
+    if (e.target.value === 'g2') {
+      state.simUseGait2 = true; state.simFrame = 0; state.trail = [[],[],[],[]];
+    } else {
+      state.simUseGait2 = false; state.simGaitIdx = +e.target.value; state.simFrame = 0; state.trail = [[],[],[],[]];
+    }
+  };
   document.getElementById('simYaw').onchange = e => { state.simYawStep = +e.target.value; };
   document.getElementById('simFine').onchange = e => { state.simFine = +e.target.value; };
   document.getElementById('simUseCal').onchange = e => { state.simUseCal = e.target.checked; };
@@ -4406,12 +5485,16 @@ function init() {
   };
   document.getElementById('btnBoardGaitReset').onclick = async () => {
     if (!state.port) {
+      state.mcuCfg.gait_engine = 0;
       state.mcuCfg.walk = [[100,100],[100,100],[100,100],[100,100]];
       state.mcuCfg.run  = [[115,100],[115,100],[110,100],[110,100]];
+      state.mcuCfg.walk_yaw = 0; state.mcuCfg.walk_fine = 0;
+      state.mcuCfg.run_yaw = 0; state.mcuCfg.run_fine = 0;
       state.mcuCfg.yaw_delta = 0; state.mcuCfg.fine_step = 0; state.mcuCfg.body_height_mm = 0;
       state.mcuCfg.pose_joint_us = new Array(12).fill(0);
-      syncWalkRunTables(); syncPostureUI(); renderFeedbackPanel(); saveLocalLiveCfg('恢复默认');
-      return toast('离线模式：已重置行走/奔跑/高度/关节参数');
+      state.mcuCfg.gait2 = Object.assign({}, G2_DEFAULTS);
+      syncWalkRunTables(); syncGait2UI(); syncPostureUI(); renderFeedbackPanel(); saveLocalLiveCfg('恢复默认');
+      return toast('离线模式：已重置步态1/步态2/高度/关节参数');
     }
     if (state.fwVersion < 3) {
       await sendSerialCmd('$YAW,0#');
@@ -4422,6 +5505,98 @@ function init() {
     await sendSerialCmd('$CFG_RST#');
     toast('已发送 $CFG_RST# 恢复出厂参数（固化需再点独立存入 Flash）');
   };
+
+  // 步态引擎切换 (Gait 1 / Gait 2)
+  const setGaitEngine = async eng => {
+    stopVpad();
+    state.mcuCfg.gait_engine = eng;
+    saveLocalLiveCfg(eng ? '切到步态2' : '切到步态1');
+    if (state.port) {
+      if (state.fwVersion < 4) {
+        const msg = '切换步态2高速 3D-IK 引擎需要 V26.2 固件！请先烧录最新 CoursePS2_TrotV24_Telemetry.hex。';
+        logTerm(`[提示] ${msg}`); toast(msg); return;
+      }
+      await sendSerialCmd(`$GMODE,${eng},1#`);
+      state.live.gait_engine = eng;
+      state.live.dir = 0; state.live.pos = 0;
+    } else {
+      state.live.gait_engine = eng;
+      state.live.dir = 0; state.live.pos = 0;
+      const isR = state.mcuCfg.drive_mode === 1 || (state.mcuCfg.drive_mode === 2 && state.mcuCfg.lastDriveMode === 1);
+      state.live.yaw_delta = eng ? state.mcuCfg.gait2.yaw_trim_x10 : (isR ? state.mcuCfg.run_yaw : state.mcuCfg.walk_yaw);
+      state.live.fine_step = eng ? state.mcuCfg.gait2.fine_step : (isR ? state.mcuCfg.run_fine : state.mcuCfg.walk_fine);
+    }
+    syncGait2UI(); renderFeedbackPanel();
+    toast(eng ? '⚡ 已切换至步态 2 并回到初始站姿' : '已切换至步态 1 并回到 START 初始站姿');
+  };
+  document.getElementById('btnEngine1').onclick = () => setGaitEngine(0);
+  document.getElementById('btnEngine2').onclick = () => {
+    setGaitEngine(1);
+    document.querySelector('[data-tab="gait2"]')?.click();
+  };
+  document.getElementById('btnG2Enable').onclick = () => pushGait2ToMcu(true, true);
+  document.getElementById('btnG2BackTo1').onclick = () => setGaitEngine(0);
+  document.getElementById('btnG2Push').onclick = () => pushGait2ToMcu(true, false);
+  document.getElementById('btnG2SaveFlash').onclick = () => saveAllCfgToMcu();
+  document.getElementById('btnG2Reset').onclick = async () => {
+    state.mcuCfg.gait2 = Object.assign({}, G2_DEFAULTS);
+    state.activeG2Preset = 'cruise';
+    syncGait2UI(); saveLocalLiveCfg('步态2默认');
+    if (state.port && state.fwVersion >= 4) await sendSerialCmd('$G2RST#');
+    toast('已恢复步态 2 默认极速巡航参数');
+  };
+  document.getElementById('btnG2Preview3D').onclick = () => {
+    state.simUseGait2 = true;
+    document.getElementById('simGait').value = 'g2';
+    state.simFrame = 0; state.trail = [[],[],[],[]];
+    setSource('sim');
+    document.querySelector('[data-tab="monitor"]')?.click();
+    toast('已将步态 2 (3D-IK 摆线 ICR) 送到 3D 监控仿真！');
+  };
+  document.getElementById('g2PreviewDir').onchange = e => {
+    state.g2PreviewDir = +e.target.value;
+    updateGait2Dashboard();
+  };
+  document.querySelectorAll('#g2PresetGrid .preset-btn').forEach(btn => {
+    btn.onclick = () => {
+      const pr = G2_PRESETS[btn.dataset.g2preset];
+      if (!pr) return;
+      state.mcuCfg.gait2 = Object.assign({}, state.mcuCfg.gait2, pr);
+      state.activeG2Preset = btn.dataset.g2preset;
+      syncGait2UI(); saveLocalLiveCfg('步态2预设');
+      if (state.port && document.getElementById('chkG2LiveSync').checked && state.fwVersion >= 4) {
+        pushGait2ToMcu(false, false);
+      }
+      toast(`已应用步态 2 预设「${btn.querySelector('strong').textContent}」`);
+    };
+  });
+  // 步态 2 独立架空测试手柄
+  const g2Pad = document.getElementById('g2Pad');
+  if (g2Pad) {
+    g2Pad.querySelectorAll('button[data-g2key]').forEach(btn => {
+      const startHold = async e => {
+        e.preventDefault();
+        if (!state.port) return toast('请先连接串口并确保机身架空！');
+        if (state.fwVersion < 4) return toast('步态 2 需要先烧录 V26 版 CoursePS2_TrotV24_Telemetry.hex！');
+        stopVpad();
+        if (state.live.gait_engine !== 1) {
+          state.mcuCfg.gait_engine = 1; state.live.gait_engine = 1;
+          await sendSerialCmd('$GMODE,1#');
+          await new Promise(r => setTimeout(r, 25));
+        }
+        const k = btn.dataset.g2key;
+        state.vpadKey = k;
+        btn.classList.add('holding');
+        sendSerialCmd(`$KEY,${k}#`);
+        state.vpadTimer = setInterval(() => sendSerialCmd(`$KEY,${k}#`), 100);
+      };
+      btn.onpointerdown = startHold;
+      btn.onpointerup = stopVpad;
+      btn.onpointerleave = stopVpad;
+      btn.onpointercancel = stopVpad;
+    });
+    document.getElementById('btnG2PadStop').onclick = () => { stopVpad(); sendSerialCmd('$STOP#'); };
+  }
 
   // 模式切换 (WALK / RUN / POSTURE)
   const setDriveMode = async m => {
@@ -4469,13 +5644,38 @@ function init() {
     if (e.target.checked) state.mcuCfg.run[3] = state.mcuCfg.run[2].slice();
     syncWalkRunTables(); saveLocalLiveCfg('奔跑联动');
   };
+  document.getElementById('numWalkYaw').onchange = async e => {
+    const degVal = clamp(parseFloat(e.target.value) || 0, -6, 10);
+    const yd = Math.round(degVal * 2) - YAW_DEFAULT;
+    state.mcuCfg.walk_yaw = yd;
+    if (state.mcuCfg.drive_mode !== 1) state.live.yaw_delta = yd;
+    saveLocalLiveCfg('行走偏航');
+    if (state.port) await sendSerialCmd(state.fwVersion >= 4 ? `$WYAW,${yd}#` : `$YAW,${yd}#`);
+    syncWalkRunTables(); renderFeedbackPanel();
+  };
+  document.getElementById('numWalkFine').onchange = async e => {
+    const fs = clamp(Math.round(parseFloat(e.target.value) || 0), -FINE_MAX, FINE_MAX);
+    state.mcuCfg.walk_fine = fs;
+    if (state.mcuCfg.drive_mode !== 1) state.live.fine_step = fs;
+    saveLocalLiveCfg('行走RH微调');
+    if (state.port) await sendSerialCmd(state.fwVersion >= 4 ? `$WFINE,${fs}#` : `$FINE,${fs}#`);
+    syncWalkRunTables(); renderFeedbackPanel();
+  };
   document.getElementById('numRunYaw').onchange = async e => {
     const degVal = clamp(parseFloat(e.target.value) || 0, -6, 10);
-    const step = Math.round(degVal * 2);
-    const yd = step - YAW_DEFAULT;
-    state.mcuCfg.yaw_delta = yd;
-    saveLocalLiveCfg('偏航调节');
-    if (state.port) await sendSerialCmd(`$YAW,${yd}#`); else state.live.yaw_delta = yd;
+    const yd = Math.round(degVal * 2) - YAW_DEFAULT;
+    state.mcuCfg.run_yaw = yd;
+    if (state.mcuCfg.drive_mode === 1) state.live.yaw_delta = yd;
+    saveLocalLiveCfg('奔跑偏航');
+    if (state.port) await sendSerialCmd(state.fwVersion >= 4 ? `$RYAW,${yd}#` : `$YAW,${yd}#`);
+    syncWalkRunTables(); renderFeedbackPanel();
+  };
+  document.getElementById('numRunFine').onchange = async e => {
+    const fs = clamp(Math.round(parseFloat(e.target.value) || 0), -FINE_MAX, FINE_MAX);
+    state.mcuCfg.run_fine = fs;
+    if (state.mcuCfg.drive_mode === 1) state.live.fine_step = fs;
+    saveLocalLiveCfg('奔跑RH微调');
+    if (state.port) await sendSerialCmd(state.fwVersion >= 4 ? `$RFINE,${fs}#` : `$FINE,${fs}#`);
     syncWalkRunTables(); renderFeedbackPanel();
   };
 
@@ -4547,6 +5747,56 @@ function init() {
     }
     toast('已将机身高度与 12 路关节偏移归零');
   };
+  // 机械改装 · 1500 μs 舵机调零与静态俯仰快速调平工具（V27 兼容走 $ZCAL）
+  document.getElementById('btnZero1500On').onclick = async () => {
+    if (!confirm('确认已架空机身或拆下舵盘？\n点击后全部 12 路舵机将平滑输出纯 1500 μs 中位并临时放宽安全窗至 [1000,2000] μs。')) return;
+    stopVpad();
+    if (!state.port) return toast('请先连接串口并烧录 V27 固件');
+    if (state.fwVersion < 5) return toast('软件调零模式需要 V27 固件，请先重新烧录最新 HEX');
+    await sendSerialCmd('$ZCAL,1#');
+    toast('已进入 1500 μs 软件调零模式（请在上方 12 路卡片逐个微调）');
+  };
+  document.getElementById('btnZero1500Off').onclick = async () => {
+    stopVpad();
+    if (!state.port) return toast('请先连接串口');
+    if (state.fwVersion < 5) return toast('需要 V27 固件');
+    await sendSerialCmd('$ZCAL,0#');
+    toast('已退出软件调零模式，平滑回到站姿');
+  };
+  document.getElementById('btnZeroClearOld').onclick = async () => {
+    if (!confirm('确认清空当前高度、12 路关节偏移及四脚 XYZ 标定？\n（仅清空当前运行值，固化断电保存需再点“独立存入 MCU Flash”）')) return;
+    state.mcuCfg.body_height_mm = 0;
+    state.mcuCfg.pose_joint_us = new Array(12).fill(0);
+    state.calXyz = new Array(12).fill(0);
+    syncPostureUI(); renderNudgeValues(); renderFeedbackPanel(); saveLocalLiveCfg('清空旧偏置');
+    if (state.port) {
+      if (state.fwVersion >= 3) { await sendSerialCmd('$POSERST#'); await new Promise(r => setTimeout(r, 40)); }
+      await sendSerialCmd('$ZERO#');
+    }
+    toast('已清空高度、12 关节与 XYZ 旧偏置');
+  };
+  const stepStaticPitch = async dirSign => {
+    // dirSign > 0: 压前抬后 +2mm (前腿 -2mm, 后腿 +2mm)；精确取自 height_table.h ±2mm 行
+    const delta = dirSign > 0
+      ? [0, 8, 13, 0, -8, -13, 0, -8, -13, 0, 8, 14]
+      : [0, -8, -13, 0, 8, 13, 0, 8, 13, 0, -8, -14];
+    const prev = state.mcuCfg.pose_joint_us.slice();
+    const next = prev.map((v, i) => clamp(v + delta[i], -120, 120));
+    state.mcuCfg.pose_joint_us = next;
+    const { sum } = computePostureStand();
+    if (sum > 24000) {
+      state.mcuCfg.pose_joint_us = prev;
+      return toast(`站姿总脉宽 ${sum} μs 将超出 24000 μs 上限`);
+    }
+    syncPostureUI(); renderFeedbackPanel(); saveLocalLiveCfg('俯仰微调');
+    const live = document.getElementById('chkPoseLive');
+    if (state.port && live && live.checked && state.fwVersion >= 3) {
+      await sendSerialCmd(`$JOINTS,${next.join(',')}#`);
+    }
+    toast(dirSign > 0 ? '已压前抬后 +2mm（修正前高后低）' : '已抬前压后 -2mm');
+  };
+  document.getElementById('btnPosePitchUp').onclick = () => stepStaticPitch(1);
+  document.getElementById('btnPosePitchDown').onclick = () => stepStaticPitch(-1);
 
   // Tab 2 顶部数字输入框直接下发
   const warnOldFwLive = () => {
@@ -4605,18 +5855,22 @@ function init() {
     }
   };
   const applyLiveYaw = async degVal => {
+    const isRun = getActiveIsRun();
     const d = clamp(degVal, -6, 10);
     const nd = Math.round(d * 2) - YAW_DEFAULT;
+    if (isRun) state.mcuCfg.run_yaw = nd; else state.mcuCfg.walk_yaw = nd;
     state.mcuCfg.yaw_delta = nd; state.live.yaw_delta = nd;
-    saveLocalLiveCfg('偏航调节'); syncWalkRunTables(); renderFeedbackPanel();
-    if (state.port) await sendSerialCmd(`$YAW,${nd}#`);
+    saveLocalLiveCfg(isRun ? '奔跑偏航' : '行走偏航'); syncWalkRunTables(); renderFeedbackPanel();
+    if (state.port) await sendSerialCmd(state.fwVersion >= 4 ? `${isRun ? '$RYAW' : '$WYAW'},${nd}#` : `$YAW,${nd}#`);
   };
   const applyLiveFine = async v => {
+    const isRun = getActiveIsRun();
     const nf = clamp(Math.round(v), -FINE_MAX, FINE_MAX);
+    if (isRun) state.mcuCfg.run_fine = nf; else state.mcuCfg.walk_fine = nf;
     state.mcuCfg.fine_step = nf; state.live.fine_step = nf;
     if (!state.port) state.simFine = nf;
-    saveLocalLiveCfg('微调调节'); renderFeedbackPanel();
-    if (state.port) await sendSerialCmd(`$FINE,${nf}#`);
+    saveLocalLiveCfg(isRun ? '奔跑RH微调' : '行走RH微调'); syncWalkRunTables(); renderFeedbackPanel();
+    if (state.port) await sendSerialCmd(state.fwVersion >= 4 ? `${isRun ? '$RFINE' : '$WFINE'},${nf}#` : `$FINE,${nf}#`);
   };
   const bindTopLiveInput = (id, loFn, hiFn, fn) => {
     const el = document.getElementById(id);
@@ -4667,11 +5921,23 @@ function init() {
     applyLiveAmp(cur + 5);
   };
   document.getElementById('btnLiveAmpRst').onclick = () => applyLiveAmp(100);
-  document.getElementById('btnLiveYawDec').onclick = () => applyLiveYaw((YAW_DEFAULT + (state.mcuCfg.yaw_delta ?? 0) - 1) * 0.5);
-  document.getElementById('btnLiveYawInc').onclick = () => applyLiveYaw((YAW_DEFAULT + (state.mcuCfg.yaw_delta ?? 0) + 1) * 0.5);
+  document.getElementById('btnLiveYawDec').onclick = () => {
+    const curY = getActiveIsRun() ? (state.mcuCfg.run_yaw ?? 0) : (state.mcuCfg.walk_yaw ?? 0);
+    applyLiveYaw((YAW_DEFAULT + curY - 1) * 0.5);
+  };
+  document.getElementById('btnLiveYawInc').onclick = () => {
+    const curY = getActiveIsRun() ? (state.mcuCfg.run_yaw ?? 0) : (state.mcuCfg.walk_yaw ?? 0);
+    applyLiveYaw((YAW_DEFAULT + curY + 1) * 0.5);
+  };
   document.getElementById('btnLiveYawRst').onclick = () => applyLiveYaw(9.0);
-  document.getElementById('btnLiveFineDec').onclick = () => applyLiveFine((state.mcuCfg.fine_step ?? 0) - 1);
-  document.getElementById('btnLiveFineInc').onclick = () => applyLiveFine((state.mcuCfg.fine_step ?? 0) + 1);
+  document.getElementById('btnLiveFineDec').onclick = () => {
+    const curF = getActiveIsRun() ? (state.mcuCfg.run_fine ?? 0) : (state.mcuCfg.walk_fine ?? 0);
+    applyLiveFine(curF - 1);
+  };
+  document.getElementById('btnLiveFineInc').onclick = () => {
+    const curF = getActiveIsRun() ? (state.mcuCfg.run_fine ?? 0) : (state.mcuCfg.walk_fine ?? 0);
+    applyLiveFine(curF + 1);
+  };
   document.getElementById('btnLiveFineRst').onclick = () => applyLiveFine(0);
   document.getElementById('btnLiveHeightDec').onclick = () => applyHeight((state.mcuCfg.body_height_mm ?? 0) - 2);
   document.getElementById('btnLiveHeightInc').onclick = () => applyHeight((state.mcuCfg.body_height_mm ?? 0) + 2);
@@ -4722,13 +5988,20 @@ function init() {
     toast('已将设计步态送到 3D 监控仿真！');
   };
   const buildPresetBundle = () => ({
+    __v26_2: true,
+    __v26: true,
     __v25: true,
     design: Object.assign({}, state.design),
     mcuCfg: {
+      gait_engine: state.mcuCfg.gait_engine ?? 0,
       drive_mode: state.mcuCfg.drive_mode === 2 ? (state.mcuCfg.lastDriveMode ?? 0) : state.mcuCfg.drive_mode,
       lastDriveMode: state.mcuCfg.lastDriveMode ?? 0,
-      yaw_delta: state.mcuCfg.yaw_delta ?? 0,
-      fine_step: state.mcuCfg.fine_step ?? 0,
+      yaw_delta: state.mcuCfg.walk_yaw ?? 0,
+      fine_step: state.mcuCfg.walk_fine ?? 0,
+      walk_yaw: state.mcuCfg.walk_yaw ?? 0,
+      walk_fine: state.mcuCfg.walk_fine ?? 0,
+      run_yaw: state.mcuCfg.run_yaw ?? 0,
+      run_fine: state.mcuCfg.run_fine ?? 0,
       body_height_mm: state.mcuCfg.body_height_mm ?? 0,
       walk: state.mcuCfg.walk.map(x => x.slice()),
       run: state.mcuCfg.run.map(x => x.slice()),
@@ -4737,6 +6010,7 @@ function init() {
       walkSyncLR: Boolean(state.mcuCfg.walkSyncLR),
       runSyncFB: Boolean(state.mcuCfg.runSyncFB),
       runSyncLR: Boolean(state.mcuCfg.runSyncLR),
+      gait2: Object.assign({}, G2_DEFAULTS, state.mcuCfg.gait2 || {}),
     },
     calXyz: state.calXyz.slice(),
   });
@@ -4745,10 +6019,15 @@ function init() {
       state.design = Object.assign({}, V24_DEFAULTS, obj.design || {});
       if (obj.mcuCfg) {
         const c = obj.mcuCfg;
+        state.mcuCfg.gait_engine = clamp(c.gait_engine ?? 0, 0, 1);
         state.mcuCfg.drive_mode = clamp(c.drive_mode ?? 0, 0, 1);
         state.mcuCfg.lastDriveMode = clamp(c.lastDriveMode ?? state.mcuCfg.drive_mode, 0, 1);
-        state.mcuCfg.yaw_delta = clamp(c.yaw_delta ?? 0, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
-        state.mcuCfg.fine_step = clamp(c.fine_step ?? 0, -FINE_MAX, FINE_MAX);
+        const ly = clamp(c.yaw_delta ?? 0, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
+        const lf = clamp(c.fine_step ?? 0, -FINE_MAX, FINE_MAX);
+        state.mcuCfg.walk_yaw = clamp(c.walk_yaw ?? ly, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
+        state.mcuCfg.walk_fine = clamp(c.walk_fine ?? lf, -FINE_MAX, FINE_MAX);
+        state.mcuCfg.run_yaw = clamp(c.run_yaw ?? ly, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
+        state.mcuCfg.run_fine = clamp(c.run_fine ?? lf, -FINE_MAX, FINE_MAX);
         state.mcuCfg.body_height_mm = clamp(c.body_height_mm ?? 0, -30, 20);
         if (Array.isArray(c.walk) && c.walk.length === 4) state.mcuCfg.walk = c.walk.map(x => [clamp(+x[0]||100,50,130), clamp(+x[1]||100,50,100)]);
         if (Array.isArray(c.run) && c.run.length === 4) state.mcuCfg.run = c.run.map(x => [clamp(+x[0]||115,50,160), clamp(+x[1]||100,50,115)]);
@@ -4757,9 +6036,15 @@ function init() {
         if (typeof c.walkSyncLR === 'boolean') state.mcuCfg.walkSyncLR = c.walkSyncLR;
         if (typeof c.runSyncFB === 'boolean') state.mcuCfg.runSyncFB = c.runSyncFB;
         if (typeof c.runSyncLR === 'boolean') state.mcuCfg.runSyncLR = c.runSyncLR;
+        if (c.gait2 && typeof c.gait2 === 'object') {
+          const g2c = Object.assign({}, G2_DEFAULTS, c.gait2);
+          delete g2c.swing_fwd_mm;
+          g2c.pitch_mm = clamp(+g2c.pitch_mm || 0, -20, 20);
+          state.mcuCfg.gait2 = g2c;
+        }
       }
       if (Array.isArray(obj.calXyz) && obj.calXyz.length === 12) state.calXyz = obj.calXyz.map(v => clamp(+v||0, -CAL_RADIUS, CAL_RADIUS));
-      syncWalkRunTables(); syncPostureUI(); renderNudgeValues(); syncDesignInputs(); updateDesignDashboard();
+      syncWalkRunTables(); syncGait2UI(); syncPostureUI(); renderNudgeValues(); syncDesignInputs(); updateDesignDashboard();
       saveLocalLiveCfg('加载方案');
       if (state.port && state.fwVersion >= 3) {
         await pushAllCfgToMcu(false);
@@ -4903,7 +6188,7 @@ function init() {
   document.getElementById('btnEstop').onclick = () => {
     if (state.vpadTimer) { clearInterval(state.vpadTimer); state.vpadTimer = null; }
     state.vpadKey = null;
-    document.querySelectorAll('.pad-btn.holding, .mode-pad button.holding').forEach(b => b.classList.remove('holding'));
+    document.querySelectorAll('.pad-btn.holding, .mode-pad button.holding, .g2-pad button.holding').forEach(b => b.classList.remove('holding'));
     sendSerialCmd('$ESTOP#');
     state.live.fault = 1;
     state.live.mask = 0;
@@ -4994,6 +6279,7 @@ function init() {
     } else if (document.getElementById('tab-posture').classList.contains('active')) {
       renderStatusAndMatrix();
       renderPostureCanvas();
+      renderImuLevelCanvas();
     } else {
       renderStatusAndMatrix();
     }
@@ -5003,6 +6289,745 @@ function init() {
 }
 
 window.addEventListener('DOMContentLoaded', init);
+
+// ============================================================================
+// V27: 3 步纯软件调零（zero_us[12]）与 6 轴 IMU 电子水平仪/闭环控制 UI
+// ============================================================================
+function buildZeroAndImuUI() {
+  const setAutoLbl = (txt, tone = 'muted') => {
+    const el = document.getElementById('imuAutoLevelStatus');
+    if (!el) return;
+    el.textContent = txt;
+    el.style.color = tone === 'bad' ? 'var(--bad)' : tone === 'ok' ? 'var(--ok)' : tone === 'brand' ? 'var(--brand)' : 'var(--muted)';
+  };
+  const stopImuAutoLevel = (msg, isWarn = false) => {
+    const al = state.imuAutoLevel;
+    al.token++;
+    al.running = false;
+    const btn = document.getElementById('btnImuAutoLevel');
+    if (btn) { btn.textContent = '🤖 开始地面 IMU 自动粗调平'; btn.className = 'primary'; }
+    const undo = document.getElementById('btnImuAutoUndo');
+    if (undo) undo.disabled = !al.lastUndoUs;
+    if (msg) setAutoLbl(msg, isWarn ? 'bad' : 'ok');
+  };
+  const host = document.getElementById('zeroCalGrid');
+  if (host) {
+    host.innerHTML = SERVO_META.map((m, ch) => `
+      <div class="joint-card">
+        <div class="jc-head"><span style="font-weight:700" title="${m.legCn}${m.jointCn} (${m.port}/${m.pin}) · ${m.dirHint}"><span style="color:${m.color}">${m.m} · ${m.code}</span> ${m.legCn}${m.jointCn}</span><span class="mono" id="zcVal_${ch}" style="color:var(--brand)">1500 μs</span></div>
+        <div class="mono" id="zcNote_${ch}" style="font-size:10px;color:var(--muted);margin:2px 0 4px">${m.port}/${m.pin} · ${m.dirHint}</div>
+        <div class="param-input">
+          <input type="range" id="zcRng_${ch}" min="1000" max="2000" step="1" value="1500">
+          <input type="number" id="zcNum_${ch}" min="1000" max="2000" step="1" value="1500" style="width:66px;font-family:var(--mono);text-align:center">
+        </div>
+        <div class="nudge-btns" style="margin-top:4px;gap:2px;flex-wrap:wrap">
+          ${[-10,-5,-1,0,1,5,10].map(d => `<button data-zc="${ch}" data-zd="${d}" style="padding:2px 5px;font-size:10px">${d===0?'1500':(d>0?'+'+d:d)}</button>`).join('')}
+        </div>
+      </div>`).join('');
+
+    const ikBar = document.getElementById('zeroIkBar');
+    if (ikBar) {
+      ikBar.innerHTML = `<span style="font-size:11px;font-weight:700;color:var(--brand)">单腿垂直 IK 微调(Roll不变):</span>` +
+        ['FL 左前','FR 右前','HL 左后','HR 右后'].map((nm, i) =>
+          `<span style="display:inline-flex;align-items:center;gap:2px;font-size:11px"><strong>${nm}</strong><button data-zik-leg="${i}" data-zik-dh="2" style="padding:2px 5px;font-size:10px">缩2mm</button><button data-zik-leg="${i}" data-zik-dh="-2" style="padding:2px 5px;font-size:10px">伸2mm</button></span>`
+        ).join('') +
+        `<button data-zik-warp="1" style="padding:2px 6px;font-size:10px" title="FL+HR伸1mm / FR+HL缩1mm（保持俯仰/横滚/平均高度不变）">消翘脚: FL+HR伸/FR+HL缩 1mm</button>` +
+        `<button data-zik-warp="-1" style="padding:2px 6px;font-size:10px" title="FR+HL伸1mm / FL+HR缩1mm（保持俯仰/横滚/平均高度不变）">消翘脚: FR+HL伸/FL+HR缩 1mm</button>`;
+      const applyLegDh = async (legDh, label) => {
+        if (state.imuAutoLevel.running) stopImuAutoLevel('已因手动操作停止自动粗调');
+        if (!state.zeroCfg.zero_cal_mode && !state.live.zero_cal_mode) {
+          return toast('请先点击【从当前零点继续微调 ($ZCAL,2)】或【① 全部归 1500 μs】进入调零模式！');
+        }
+        const cur = state.zeroCfg.zero_cal_us.slice();
+        const next = cur.slice();
+        for (let i = 0; i < 4; i++) {
+          const dh = legDh[i] || 0;
+          if (!dh) continue;
+          const a0 = BASE_CTX.ik(i, STAND[i], 0.0);
+          const a1 = BASE_CTX.ik(i, STAND[i], dh);
+          for (let j = 0; j < 3; j++) {
+            if (Number.isNaN(a0[j]) || Number.isNaN(a1[j])) return toast('IK 超出几何可达行程');
+            const k = 3 * i + j;
+            next[k] = clamp(cur[k] + pyRound(deg(a1[j] - a0[j]) * SIGNS[k] / 0.09), 1000, 2000);
+          }
+        }
+        const sum = next.reduce((a, b) => a + b, 0);
+        if (sum > 24000) return toast(`总脉宽 ${sum} μs 超出 24000 μs 上限`);
+        state.zeroCfg.zero_cal_us = next;
+        syncZeroAndImuUI();
+        if (state.port && state.fwVersion >= 5) await sendSerialCmd(`$ZALL,${next.join(',')}#`);
+        toast(label);
+      };
+      ikBar.onclick = e => {
+        const bl = e.target.closest('button[data-zik-leg]');
+        if (bl) {
+          const leg = +bl.dataset.zikLeg, dh = +bl.dataset.zikDh;
+          const arr = [0, 0, 0, 0]; arr[leg] = dh;
+          applyLegDh(arr, `${['FL','FR','HL','HR'][leg]} 已垂直${dh > 0 ? '缩短' : '伸长'} ${Math.abs(dh)}mm`);
+          return;
+        }
+        const bw = e.target.closest('button[data-zik-warp]');
+        if (bw) {
+          const s = +bw.dataset.zikWarp;
+          applyLegDh([-s, s, s, -s], s > 0 ? '已消翘脚: FL+HR伸 / FR+HL缩 1mm' : '已消翘脚: FR+HL伸 / FL+HR缩 1mm');
+        }
+      };
+    }
+
+    const sleepMs = ms => new Promise(r => setTimeout(r, ms));
+    const getAutoMaxSteps = () => clamp(parseInt(document.getElementById('numImuAutoMaxSteps')?.value, 10) || 50, 5, 500);
+    const getAutoTol = () => clamp(parseFloat(document.getElementById('selImuAutoTol')?.value) || 0.5, 0.2, 2.0);
+    const trimmedMean = arr => {
+      const s = arr.slice().sort((a, b) => a - b);
+      const cut = s.length >= 5 ? 1 : 0;
+      const mid = s.slice(cut, s.length - cut);
+      return mid.reduce((a, b) => a + b, 0) / mid.length;
+    };
+
+    const startImuAutoLevel = async () => {
+      const al = state.imuAutoLevel;
+      if (al.running) {
+        stopImuAutoLevel('已手动停止粗调，可直接微调各路舵机');
+        return;
+      }
+      if (!state.port || state.fwVersion < 5) return toast('请先连接 V27/V27.1 固件串口');
+      if (state.live.fault) return toast('MCU 处于保护锁定(FAULT)，请先排除故障并复位');
+      if (!state.live.imu_online) return toast('IMU 未在线，请先确认串口3数据正常');
+      if (!confirm('将基于本机 CAD 几何模型 (229.8×182.4/201.0 mm) 执行：\n① 双极探针 (±3.0°) 自动辨识安装方向/轴映射与实际增益；\n② 等待 IDLE→CENTER→READY 与稳态 5 帧截尾均值，阻尼 LM (带三角切换局部重探针) 收敛。\n\n请确认机器狗已平稳放在平整地面且四腿处于正常站姿（非 1500 劈叉态）。')) return;
+      stopVpad();
+      const tok = ++al.token;
+      al.running = true;
+      const aborted = () => !al.running || al.token !== tok || !state.port || state.live.fault || !state.live.imu_online || (!state.zeroCfg.zero_cal_mode && !state.live.zero_cal_mode);
+      const btn = document.getElementById('btnImuAutoLevel');
+      if (btn) { btn.textContent = '⏹ 停止粗调平'; btn.className = 'danger'; }
+      const undo = document.getElementById('btnImuAutoUndo');
+      if (undo) undo.disabled = false;
+
+      if (!state.zeroCfg.zero_cal_mode && !state.live.zero_cal_mode) {
+        state.zeroCfg.zero_cal_mode = 1;
+        state.zeroCfg.zero_cal_us = state.zeroCfg.zero_us.slice();
+        syncZeroAndImuUI();
+        await sendSerialCmd('$ZCAL,2#');
+        setAutoLbl('正在从当前零点进入调零模式 (等待 IDLE→CENTER→READY)...', 'brand');
+        const tEnter = Date.now();
+        while (Date.now() - tEnter < 4500) {
+          if (!al.running || al.token !== tok) return;
+          if (state.live.phase === 2 && state.live.mask === 4095 && state.live.zero_cal_mode === 1) break;
+          await sleepMs(60);
+        }
+        await sleepMs(300);
+      }
+      if (!al.running || al.token !== tok) return;
+
+      al.baseUs = state.zeroCfg.zero_cal_us.slice();
+      al.lastUndoUs = al.baseUs.slice();
+      al.bestUs = al.baseUs.slice();
+      al.bestErr = Infinity;
+
+      const sendUs = async us => {
+        state.zeroCfg.zero_cal_us = us.slice();
+        syncZeroAndImuUI();
+        await sendSerialCmd(`$ZALL,${us.join(',')}#`);
+      };
+      const applyCadPose = async (thDeg, phDeg) => {
+        const res = computeCadLevelDeltaUs(thDeg, phDeg);
+        if (!res) return { ok: false, reason: 'IK 超出本机几何可达行程' };
+        const us = al.baseUs.map((u, k) => clamp(u + res.du[k], 1000, 2000));
+        const sum = us.reduce((a, b) => a + b, 0);
+        if (sum > 24000) {
+          return { ok: false, reason: `总脉宽 ${sum} μs 超出 24000 μs 上限`, sum };
+        }
+        await sendUs(us);
+        return { ok: true, us, sum, legH: res.legH };
+      };
+      const waitSettledImu = async (targetUs, settleMs = 450, samples = 5) => {
+        await sleepMs(120);
+        const tMove0 = Date.now();
+        while (Date.now() - tMove0 < 1600) {
+          if (aborted()) return null;
+          let ready = state.live.phase === 2;
+          if (ready && targetUs) {
+            let maxD = 0;
+            for (let k = 0; k < 12; k++) maxD = Math.max(maxD, Math.abs(state.live.next_us[k] - targetUs[k]));
+            ready = maxD <= 3;
+          }
+          if (ready) break;
+          await sleepMs(50);
+        }
+        if (aborted()) return null;
+        await sleepMs(settleMs);
+        const pArr = [], rArr = [];
+        let lastF = -1;
+        const tSamp0 = Date.now();
+        while (pArr.length < samples && Date.now() - tSamp0 < 1500) {
+          if (aborted()) return null;
+          if (state.live.frame !== lastF) {
+            lastF = state.live.frame;
+            pArr.push((state.live.imu_pitch_x10 || 0) * 0.1);
+            rArr.push((state.live.imu_roll_x10 || 0) * 0.1);
+          }
+          await sleepMs(40);
+        }
+        if (aborted() || pArr.length === 0) return null;
+        const pitch = trimmedMean(pArr);
+        const roll = trimmedMean(rArr);
+        return { pitch, roll, err: Math.hypot(pitch, roll) };
+      };
+      const finishAtBest = async (msg, isWarn = false) => {
+        if (al.bestUs && state.port && (state.zeroCfg.zero_cal_mode || state.live.zero_cal_mode)) {
+          await sendUs(al.bestUs);
+        }
+        stopImuAutoLevel(msg, isWarn);
+        toast(msg);
+        logTerm(`[IMU模型调平] ${msg}`);
+      };
+
+      // Stage 0: Baseline
+      setAutoLbl('阶段0: 采集初始稳态姿态 (5帧截尾均值)...', 'brand');
+      const y0 = await waitSettledImu(null, 250, 5);
+      if (!y0) { if (al.running && al.token === tok) stopImuAutoLevel('连接断开 / IMU离线，已自动停止', true); return; }
+      al.bestErr = y0.err;
+      al.bestUs = al.baseUs.slice();
+      let bestTh = 0, bestPh = 0;
+      const tol0 = getAutoTol();
+      logTerm(`[IMU模型调平] 基线 P0=${y0.pitch.toFixed(2)}° R0=${y0.roll.toFixed(2)}° (|e|=${y0.err.toFixed(2)}°)`);
+      if (Math.abs(y0.pitch) <= tol0 && Math.abs(y0.roll) <= tol0) {
+        stopImuAutoLevel(`当前已水平 (P=${y0.pitch.toFixed(2)}° R=${y0.roll.toFixed(2)}° ≤ ±${tol0}°)，可直接精调或固化`, false);
+        return;
+      }
+
+      // Stage 1: Bipolar High-SNR (±3.0°) 2-Probe CAD-Model 2x2 Jacobian Identification
+      const probeAxis = async (isPitch, baseY, curTh, curPh, amp = 3.0) => {
+        let d = amp;
+        let res = await applyCadPose(isPitch ? curTh + d : curTh, isPitch ? curPh : curPh + d);
+        if (!res.ok) { d = -amp; res = await applyCadPose(isPitch ? curTh + d : curTh, isPitch ? curPh : curPh + d); }
+        if (!res.ok) return { ok: false, reason: res.reason };
+        const yA = await waitSettledImu(res.us, 450, 5);
+        if (!yA) return { ok: false, aborted: true };
+        if (yA.err < al.bestErr) {
+          al.bestErr = yA.err; al.bestUs = res.us.slice();
+          bestTh = isPitch ? curTh + d : curTh; bestPh = isPitch ? curPh : curPh + d;
+        }
+        let colP = (yA.pitch - baseY.pitch) / d;
+        let colR = (yA.roll  - baseY.roll)  / d;
+        let endTh = isPitch ? curTh + d : curTh, endPh = isPitch ? curPh : curPh + d, endY = yA;
+        if (Math.hypot(yA.pitch - baseY.pitch, yA.roll - baseY.roll) < 0.8) {
+          const d2 = -d;
+          const resB = await applyCadPose(isPitch ? curTh + d2 : curTh, isPitch ? curPh : curPh + d2);
+          if (resB.ok) {
+            const yB = await waitSettledImu(resB.us, 450, 5);
+            if (!yB) return { ok: false, aborted: true };
+            colP = (yA.pitch - yB.pitch) / (d - d2);
+            colR = (yA.roll  - yB.roll)  / (d - d2);
+            if (yB.err < al.bestErr) {
+              al.bestErr = yB.err; al.bestUs = resB.us.slice();
+              bestTh = isPitch ? curTh + d2 : curTh; bestPh = isPitch ? curPh : curPh + d2;
+            }
+            endTh = isPitch ? curTh + d2 : curTh; endPh = isPitch ? curPh : curPh + d2; endY = yB;
+          }
+        }
+        return { ok: true, colP, colR, d, endTh, endPh, endY };
+      };
+
+      setAutoLbl('阶段1/2: Pitch 双极探针 (±3.0° CAD 平面俯仰) 辨识方向与增益...', 'brand');
+      const pr1 = await probeAxis(true, y0, 0, 0, 3.0);
+      if (!pr1.ok) {
+        if (pr1.aborted) { if (al.running && al.token === tok) stopImuAutoLevel('探针阶段中断，请检查连接与 IMU', true); return; }
+        await finishAtBest(`Pitch 探针失败：${pr1.reason}`, true); return;
+      }
+      let j11 = pr1.colP, j21 = pr1.colR;
+
+      setAutoLbl('阶段1/2: Roll 双极探针 (±3.0° 182.4/201.0mm 等比横滚)...', 'brand');
+      const pr2 = await probeAxis(false, y0, 0, 0, 3.0);
+      if (!pr2.ok) {
+        if (pr2.aborted) { if (al.running && al.token === tok) stopImuAutoLevel('探针阶段中断，请检查连接与 IMU', true); return; }
+        await finishAtBest(`Roll 探针失败：${pr2.reason}`, true); return;
+      }
+      let j12 = pr2.colP, j22 = pr2.colR;
+
+      let det = j11 * j22 - j12 * j21;
+      if (Math.abs(det) < 0.08) {
+        await finishAtBest(`⚠️ 探针辨识失败 (|det|=${Math.abs(det).toFixed(2)})：舵机动作后机身倾角未明显变化，请确认四脚已落平地面而非架空`, true);
+        return;
+      }
+      const axisHint = [];
+      if (Math.abs(j12) + Math.abs(j21) > Math.abs(j11) + Math.abs(j22)) axisHint.push('轴可能旋转90°/270°');
+      if (j11 > 0 || j22 > 0) axisHint.push('含反向轴');
+      const recMc = recommendImuMountCfg(j11, j12, j21, j22);
+      logTerm(`[IMU模型调平] J=[[${j11.toFixed(2)},${j12.toFixed(2)}],[${j21.toFixed(2)},${j22.toFixed(2)}]] det=${det.toFixed(2)}${axisHint.length ? ' (已自动补偿: '+axisHint.join(',')+')' : ''}`);
+      logTerm(`[IMU极性建议] 基于本次雅可比矩阵，若此前 mount=0，建议在 Tab 3 设置: 旋转=${(recMc.mc&3)*90}° Pitch反向=${(recMc.mc&4)?1:0} Roll反向=${(recMc.mc&8)?1:0} (mount=${recMc.mc}, 得分=${recMc.score.toFixed(2)})`);
+
+      // Stage 2: Regularized 2x2 Levenberg-Marquardt + One-Time Tripod-Switch Re-Probe
+      let th = pr2.endTh, ph = pr2.endPh, yCur = pr2.endY;
+      let lam = 0.05, worsenStreak = 0, reprobed = false;
+      let step = 0;
+      while (true) {
+        if (aborted()) { if (al.running && al.token === tok) stopImuAutoLevel('连接断开 / IMU离线，已自动停止', true); return; }
+        const tol = getAutoTol();
+        const maxSteps = getAutoMaxSteps();
+        if (yCur.err < al.bestErr) { al.bestErr = yCur.err; al.bestUs = state.zeroCfg.zero_cal_us.slice(); bestTh = th; bestPh = ph; }
+        if (Math.abs(yCur.pitch) <= tol && Math.abs(yCur.roll) <= tol) {
+          const legInfo = computeCadLevelDeltaUs(th, ph);
+          const hStr = legInfo ? legInfo.legH.map((h, i) => `${['FL','FR','HL','HR'][i]}${h >= 0 ? '-' : '+'}${Math.abs(h).toFixed(1)}`).join(' ') : '';
+          const msg = `✅ 收敛完成 (${step}步) P=${yCur.pitch.toFixed(2)}° R=${yCur.roll.toFixed(2)}° | 平面 θ=${th.toFixed(2)}° φ=${ph.toFixed(2)}° | ${hStr}mm；请手按机身消翘脚后点 ③ 固化`;
+          stopImuAutoLevel(msg, false);
+          toast(msg);
+          logTerm(`[IMU模型调平] ${msg}`);
+          return;
+        }
+        if (step >= maxSteps) {
+          await finishAtBest(`已达 ${maxSteps} 步上限，已回至最优姿态 (θ=${bestTh.toFixed(2)}° φ=${bestPh.toFixed(2)}°, 误差 ${al.bestErr.toFixed(2)}°)，可继续精调`, true);
+          return;
+        }
+        const a11 = j11 * j11 + j21 * j21 + lam;
+        const a12 = j11 * j12 + j21 * j22;
+        const a22 = j12 * j12 + j22 * j22 + lam;
+        const g1  = j11 * yCur.pitch + j21 * yCur.roll;
+        const g2  = j12 * yCur.pitch + j22 * yCur.roll;
+        const adet = a11 * a22 - a12 * a12;
+        const rawDth = -( a22 * g1 - a12 * g2) / adet;
+        const rawDph = -(-a12 * g1 + a11 * g2) / adet;
+        const baseAlpha = yCur.err > 3.0 ? 0.85 : (yCur.err > 1.0 ? 0.72 : 0.60);
+        const maxStepDeg = yCur.err > 3.0 ? 4.0 : (yCur.err > 1.0 ? 2.5 : 1.0);
+        let dth = clamp(rawDth * baseAlpha, -maxStepDeg, maxStepDeg);
+        let dph = clamp(rawDph * baseAlpha, -maxStepDeg, maxStepDeg);
+        let nextTh = clamp(th + dth, -15, 15);
+        let nextPh = clamp(ph + dph, -15, 15);
+        if (Math.hypot(nextTh - th, nextPh - ph) < 0.05) {
+          await finishAtBest(`已达平面行程边界，已回至最优姿态 (误差 ${al.bestErr.toFixed(2)}°)，请手动调整舵盘或逐路微调`, true);
+          return;
+        }
+        let res = await applyCadPose(nextTh, nextPh);
+        if (!res.ok) {
+          nextTh = clamp(th + 0.5 * (nextTh - th), -15, 15);
+          nextPh = clamp(ph + 0.5 * (nextPh - ph), -15, 15);
+          res = await applyCadPose(nextTh, nextPh);
+          if (!res.ok) {
+            await finishAtBest(`${res.reason}；已回至最优姿态 (误差 ${al.bestErr.toFixed(2)}°)`, true);
+            return;
+          }
+        }
+        step++;
+        setAutoLbl(`阶段2/2 步 ${step}/${maxSteps} | P=${yCur.pitch.toFixed(2)}° R=${yCur.roll.toFixed(2)}° → θ=${nextTh.toFixed(2)}° φ=${nextPh.toFixed(2)}° | λ=${lam.toFixed(2)} | Σ=${res.sum}μs`, 'brand');
+        const yNext = await waitSettledImu(res.us, 450, 5);
+        if (!yNext) { if (al.running && al.token === tok) stopImuAutoLevel('连接断开 / IMU离线，已自动停止', true); return; }
+
+        const actDth = nextTh - th, actDph = nextPh - ph;
+        const norm2 = actDth * actDth + actDph * actDph;
+        if (norm2 >= 0.64) {
+          const beta = 0.35;
+          const errP = (yNext.pitch - yCur.pitch) - (j11 * actDth + j12 * actDph);
+          const errR = (yNext.roll  - yCur.roll)  - (j21 * actDth + j22 * actDph);
+          const nj11 = j11 + beta * errP * actDth / norm2;
+          const nj12 = j12 + beta * errP * actDph / norm2;
+          const nj21 = j21 + beta * errR * actDth / norm2;
+          const nj22 = j22 + beta * errR * actDph / norm2;
+          const ndet = nj11 * nj22 - nj12 * nj21;
+          if (Math.abs(ndet) >= 0.08) {
+            j11 = nj11; j12 = nj12; j21 = nj21; j22 = nj22; det = ndet;
+          }
+        }
+
+        if (yNext.err < al.bestErr) { al.bestErr = yNext.err; al.bestUs = res.us.slice(); bestTh = nextTh; bestPh = nextPh; }
+        if (yNext.err > yCur.err + 0.20) {
+          worsenStreak++;
+          lam = Math.min(1.5, lam * 2.5);
+          if (worsenStreak >= 2 && !reprobed) {
+            reprobed = true;
+            worsenStreak = 0;
+            setAutoLbl('检测到接触三角切换，正在局部重探针 (±2.0°)...', 'brand');
+            const rp1 = await probeAxis(true, yNext, nextTh, nextPh, 2.0);
+            const rp2 = rp1.ok ? await probeAxis(false, yNext, nextTh, nextPh, 2.0) : rp1;
+            if (rp1.ok && rp2.ok) {
+              const rdet = rp1.colP * rp2.colR - rp2.colP * rp1.colR;
+              if (Math.abs(rdet) >= 0.08) {
+                j11 = rp1.colP; j21 = rp1.colR; j12 = rp2.colP; j22 = rp2.colR; det = rdet;
+                lam = 0.08;
+                th = rp2.endTh; ph = rp2.endPh; yCur = rp2.endY;
+                logTerm(`[IMU模型调平] 局部重探针更新 J=[[${j11.toFixed(2)},${j12.toFixed(2)}],[${j21.toFixed(2)},${j22.toFixed(2)}]] det=${det.toFixed(2)}`);
+                continue;
+              }
+            } else if (rp1.aborted || rp2.aborted) {
+              if (al.running && al.token === tok) stopImuAutoLevel('连接断开 / IMU离线，已自动停止', true);
+              return;
+            }
+          }
+          if (worsenStreak >= 2 || yNext.err > al.bestErr + 3.0) {
+            await finishAtBest(`已收敛至最优姿态 (θ=${bestTh.toFixed(2)}° φ=${bestPh.toFixed(2)}°, 误差 ${al.bestErr.toFixed(2)}°)，可继续手动逐路精调或用消翘脚按钮`, false);
+            return;
+          }
+        } else {
+          worsenStreak = 0;
+          lam = Math.max(0.03, lam * 0.7);
+        }
+        th = nextTh; ph = nextPh; yCur = yNext;
+      }
+    };
+
+    const applyZ = (ch, val, pushNow) => {
+      if (state.imuAutoLevel.running) stopImuAutoLevel('已因手动操作停止自动粗调');
+      const nv = clamp(Math.round(val), 1000, 2000);
+      const arr = state.zeroCfg.zero_cal_mode ? state.zeroCfg.zero_cal_us : state.zeroCfg.zero_us;
+      arr[ch] = nv;
+      syncZeroAndImuUI();
+      if (!state.port) return;
+      if (state.fwVersion < 5) return toast('请先烧录 V27 固件！');
+      if (!state.zeroCfg.zero_cal_mode && !state.live.zero_cal_mode) {
+        return toast('请先点击【① 全部归 1500 μs 开始调零】进入调零模式！');
+      }
+      clearTimeout(state.zeroLiveTimer);
+      if (pushNow) sendSerialCmd(`$ZSET,${ch},${nv}#`);
+      else state.zeroLiveTimer = setTimeout(() => sendSerialCmd(`$ZSET,${ch},${nv}#`), 100);
+    };
+    for (let ch = 0; ch < 12; ch++) {
+      document.getElementById(`zcRng_${ch}`).oninput = e => applyZ(ch, parseFloat(e.target.value), false);
+      document.getElementById(`zcNum_${ch}`).onchange = e => applyZ(ch, parseFloat(e.target.value) || 1500, true);
+    }
+    host.querySelectorAll('button[data-zc]').forEach(btn => {
+      btn.onclick = () => {
+        const ch = +btn.dataset.zc, d = +btn.dataset.zd;
+        const arr = state.zeroCfg.zero_cal_mode ? state.zeroCfg.zero_cal_us : state.zeroCfg.zero_us;
+        applyZ(ch, d === 0 ? 1500 : arr[ch] + d, true);
+      };
+    });
+    document.getElementById('btnImuAutoLevel').onclick = startImuAutoLevel;
+    document.getElementById('btnImuAutoUndo').onclick = async () => {
+      const al = state.imuAutoLevel;
+      if (al.running) stopImuAutoLevel('已停止并准备撤销粗调');
+      if (!al.lastUndoUs) return toast('暂无可撤销的粗调快照');
+      state.zeroCfg.zero_cal_us = al.lastUndoUs.slice();
+      syncZeroAndImuUI();
+      if (state.port && state.fwVersion >= 5 && (state.zeroCfg.zero_cal_mode || state.live.zero_cal_mode)) {
+        await sendSerialCmd(`$ZALL,${al.lastUndoUs.join(',')}#`);
+      }
+      setAutoLbl('已撤销 IMU 粗调，恢复粗调前 12 路脉宽', 'muted');
+      logTerm('[IMU粗调] 已撤销并恢复粗调前 12 路脉宽');
+      toast('已撤销 IMU 粗调，恢复粗调前 12 路脉宽');
+    };
+  }
+
+  document.getElementById('btnZCal1500').onclick = async () => {
+    if (state.imuAutoLevel.running) stopImuAutoLevel('已因手动操作停止自动粗调');
+    if (!confirm('确认机身已架空（或四足在平桌上准备调零）？\n点击后全部 12 路平滑归 1500 μs，并临时放宽安全窗至 [1000, 2000] μs。')) return;
+    stopVpad();
+    state.zeroCfg.zero_cal_mode = 1;
+    state.zeroCfg.zero_cal_us = new Array(12).fill(1500);
+    syncZeroAndImuUI();
+    if (!state.port) return toast('离线预览：已切换 1500 μs 调零基准');
+    if (state.fwVersion < 5) return toast('软件调零需要 V27 固件，请先烧录最新 CoursePS2_TrotV24_Telemetry.hex');
+    await sendSerialCmd('$ZCAL,1#');
+    toast('① 已进入 1500 μs 软件调零模式，请逐路微调至四足共面');
+  };
+  document.getElementById('btnZCalFromCur').onclick = async () => {
+    if (state.imuAutoLevel.running) stopImuAutoLevel('已因手动操作停止自动粗调');
+    stopVpad();
+    state.zeroCfg.zero_cal_mode = 1;
+    state.zeroCfg.zero_cal_us = state.zeroCfg.zero_us.slice();
+    syncZeroAndImuUI();
+    if (!state.port) return toast('离线预览：已载入当前零点');
+    if (state.fwVersion < 5) return toast('需要 V27 固件');
+    await sendSerialCmd('$ZCAL,2#');
+    toast('已从当前零点进入二次微调模式');
+  };
+  document.getElementById('btnZCalExit').onclick = async () => {
+    if (state.imuAutoLevel.running) stopImuAutoLevel('已因手动操作停止自动粗调');
+    stopVpad();
+    state.zeroCfg.zero_cal_mode = 0;
+    syncZeroAndImuUI();
+    if (state.port && state.fwVersion >= 5) await sendSerialCmd('$ZCAL,0#');
+    toast('已取消调零并平滑回站');
+  };
+  document.getElementById('btnZSaveFlash').onclick = async () => {
+    if (state.imuAutoLevel.running) stopImuAutoLevel('已因手动操作停止自动粗调');
+    const arr = state.zeroCfg.zero_cal_mode ? state.zeroCfg.zero_cal_us : state.zeroCfg.zero_us;
+    const sum = arr.reduce((a, b) => a + b, 0);
+    if (sum > 24000) return toast(`总脉宽 ${sum} μs 超过 24000 μs 上限！`);
+    if (!confirm(`确认将当前 12 路脉宽（Σ=${sum} μs）与 IMU 配置永久写入 MCU Flash (0x26C3) 作为新零点？`)) return;
+    if (!state.port) { state.zeroCfg.zero_us = arr.slice(); state.zeroCfg.zero_cal_mode = 0; syncZeroAndImuUI(); return toast('离线模式：已记录新零点'); }
+    if (state.fwVersion < 5) return toast('需要 V27 固件');
+    await sendSerialCmd('$ZSAVE#');
+    toast('正在写入新零点与 IMU 配置到 Flash (约 0.6s)...');
+  };
+  document.getElementById('btnZRestoreV24').onclick = async () => {
+    if (state.imuAutoLevel.running) stopImuAutoLevel('已因手动操作停止自动粗调');
+    if (!confirm('确认恢复原版 V24 出厂零点 midpose 与原始限位窗？')) return;
+    state.zeroCfg.zero_us = V24_MID.slice();
+    state.zeroCfg.zero_custom = 0;
+    state.zeroCfg.zero_cal_mode = 0;
+    syncZeroAndImuUI();
+    if (state.port && state.fwVersion >= 5) await sendSerialCmd('$ZRST#');
+    toast('已恢复原版 V24 出厂零点');
+  };
+
+  // IMU 闭环参数与按钮
+  const pushImuCfg = async () => {
+    const en =
+      (document.getElementById('chkImuStand').checked ? 1 : 0) |
+      (document.getElementById('chkImuG2Pitch').checked ? 2 : 0) |
+      (document.getElementById('chkImuG2Roll').checked ? 4 : 0) |
+      (document.getElementById('chkImuG2Yaw').checked ? 8 : 0);
+    const rot = parseInt(document.getElementById('selImuRot').value, 10) || 0;
+    const mc = rot |
+      (document.getElementById('chkImuInvP').checked ? 4 : 0) |
+      (document.getElementById('chkImuInvR').checked ? 8 : 0) |
+      (document.getElementById('chkImuInvY').checked ? 16 : 0);
+    const kpp = clamp(parseInt(document.getElementById('rngImuKpP').value, 10) || 0, 0, 100);
+    const kpr = clamp(parseInt(document.getElementById('rngImuKpR').value, 10) || 0, 0, 100);
+    const kpy = clamp(parseInt(document.getElementById('rngImuKpY').value, 10) || 0, 0, 100);
+    const bp = clamp(parseInt(document.getElementById('selImuBaud').value, 10) || 0, 0, 2);
+    Object.assign(state.zeroCfg, { imu_en_mask: en, imu_mount_cfg: mc, imu_kp_pitch: kpp, imu_kp_roll: kpr, imu_kp_yaw: kpy, imu_baud_pref: bp });
+    if (!state.port) return toast('已更新本地 IMU 参数（连接串口后下发）');
+    if (state.fwVersion < 5) return toast('需要 V27 固件');
+    await sendSerialCmd(`$IMU,${en},${mc},${kpp},${kpr},${kpy},${bp}#`);
+    toast('已下发 IMU 闭环与安装朝向设置');
+  };
+  ['rngImuKpP','rngImuKpR','rngImuKpY'].forEach(id => {
+    document.getElementById(id).oninput = e => {
+      const lbl = id.replace('rng', 'lbl');
+      document.getElementById(lbl).textContent = e.target.value;
+    };
+  });
+  document.getElementById('btnImuPush').onclick = pushImuCfg;
+  document.getElementById('btnImuAutoOrient').onclick = async () => {
+    const hint = document.getElementById('imuOrientHint');
+    const setHint = (msg, tone = 'muted') => {
+      if (hint) {
+        hint.textContent = msg;
+        hint.style.color = tone === 'bad' ? 'var(--bad)' : tone === 'ok' ? 'var(--ok)' : tone === 'brand' ? 'var(--brand)' : 'var(--muted)';
+      }
+    };
+    if (!state.port || state.fwVersion < 5) return toast('请先连接 V28/V27 固件串口');
+    if (!state.live.imu_online) return toast('IMU 未在线，请先确认串口3数据正常');
+    if (state.live.fault) return toast('MCU 处于保护锁定(FAULT)，请先复位');
+    if (state.live.phase !== 2 || state.live.mask !== 4095) return toast('请先按 START 使机器狗进入 READY 站姿再辨识极性');
+    if (!confirm('将在 READY 站姿下临时关闭 IMU 闭环并置 mount=0，通过 $JOINTS 依次施加温和的：\n① 物理抬头 +2.5°\n② 物理右倾 +2.5°\n采集 5 帧截尾均值后立即还原关节，自动解算唯一正确的 (旋转, Pitch反向, Roll反向)。\n请确认机器狗已平稳置于地面！')) return;
+
+    const sleepMs = ms => new Promise(r => setTimeout(r, ms));
+    const trimmed = arr => {
+      const s = arr.slice().sort((a, b) => a - b);
+      const cut = s.length >= 5 ? 1 : 0;
+      const mid = s.slice(cut, s.length - cut);
+      return mid.reduce((a, b) => a + b, 0) / mid.length;
+    };
+    const samplePR = async (waitMs = 550) => {
+      await sleepMs(waitMs);
+      const pA = [], rA = [];
+      let lf = -1;
+      const t0 = Date.now();
+      while (pA.length < 5 && Date.now() - t0 < 1500) {
+        if (!state.port || !state.live.imu_online || state.live.fault) return null;
+        if (state.live.frame !== lf) {
+          lf = state.live.frame;
+          pA.push((state.live.imu_pitch_x10 || 0) * 0.1);
+          rA.push((state.live.imu_roll_x10 || 0) * 0.1);
+        }
+        await sleepMs(40);
+      }
+      if (!pA.length) return null;
+      return { p: trimmed(pA), r: trimmed(rA) };
+    };
+
+    const origJoints = (state.mcuCfg.pose_joint_us || new Array(12).fill(0)).slice();
+    const origEn = state.zeroCfg.imu_en_mask || 0;
+    const origMc = state.zeroCfg.imu_mount_cfg || 0;
+    const origGzInv = origMc & 16;
+    const kpp = clamp(parseInt(document.getElementById('rngImuKpP').value, 10) || 45, 0, 100);
+    const kpr = clamp(parseInt(document.getElementById('rngImuKpR').value, 10) || 40, 0, 100);
+    const kpy = clamp(parseInt(document.getElementById('rngImuKpY').value, 10) || 35, 0, 100);
+    const bp = clamp(parseInt(document.getElementById('selImuBaud').value, 10) || 0, 0, 2);
+
+    const upCad = computeCadLevelDeltaUs(-2.5, 0);
+    const rtCad = computeCadLevelDeltaUs(0, -2.5);
+    if (!upCad || !rtCad) return toast('探针 IK 超出可达范围');
+    const upJ = origJoints.map((v, k) => clamp(v + upCad.du[k], -120, 120));
+    const rtJ = origJoints.map((v, k) => clamp(v + rtCad.du[k], -120, 120));
+
+    try {
+      setHint('阶段1/3: 临时关闭闭环并采样基线姿态...', 'brand');
+      await sendSerialCmd(`$IMU,0,${origGzInv},${kpp},${kpr},${kpy},${bp}#`);
+      const y0 = await samplePR(400);
+      if (!y0) throw new Error('基线采样中断');
+
+      setHint('阶段2/3: 施加物理抬头 +2.5° 探针...', 'brand');
+      await sendSerialCmd(`$JOINTS,${upJ.join(',')}#`);
+      const yUp = await samplePR(650);
+      if (!yUp) throw new Error('抬头探针采样中断');
+
+      setHint('阶段3/3: 施加物理右倾 +2.5° 探针...', 'brand');
+      await sendSerialCmd(`$JOINTS,${rtJ.join(',')}#`);
+      const yRt = await samplePR(650);
+      if (!yRt) throw new Error('右倾探针采样中断');
+
+      // d/d(theta): nose UP = theta = -2.5 deg; d/d(phi): right DOWN = phi = -2.5 deg
+      const j11 = (yUp.p - y0.p) / -2.5;
+      const j21 = (yUp.r - y0.r) / -2.5;
+      const j12 = (yRt.p - y0.p) / -2.5;
+      const j22 = (yRt.r - y0.r) / -2.5;
+      const det = j11 * j22 - j12 * j21;
+      if (Math.abs(det) < 0.08) {
+        await sendSerialCmd(`$JOINTS,${origJoints.join(',')}#`);
+        await sendSerialCmd(`$IMU,${origEn},${origMc},${kpp},${kpr},${kpy},${bp}#`);
+        const msg = `辨识失败 (|det|=${Math.abs(det).toFixed(2)})：请确认四脚已落平地面且未顶到限位`;
+        setHint(msg, 'bad');
+        return toast(msg);
+      }
+
+      const best = recommendImuMountCfg(j11, j12, j21, j22);
+      const newMc = best.mc | origGzInv;
+      state.zeroCfg.imu_mount_cfg = newMc;
+      state.imuOrientChecked = true;
+      syncZeroAndImuUI();
+
+      await sendSerialCmd(`$JOINTS,${origJoints.join(',')}#`);
+      await sleepMs(120);
+      await sendSerialCmd(`$IMU,${origEn},${newMc},${kpp},${kpr},${kpy},${bp}#`);
+      await sleepMs(150);
+      const msg = `✅ 已辨识极性: 旋转=${(newMc&3)*90}° · Pitch反向=${(newMc&4)?'是':'否'} · Roll反向=${(newMc&8)?'是':'否'} (mount=${newMc})；手转机身验证 Gz 反向后可点「一键启用步态2推荐 IMU 闭环」并固化`;
+      setHint(msg, 'ok');
+      logTerm(`[IMU极性辨识] J=[[${j11.toFixed(2)},${j12.toFixed(2)}],[${j21.toFixed(2)},${j22.toFixed(2)}]] -> ${msg}`);
+      toast('IMU 极性辨识完成并已下发！');
+    } catch (err) {
+      await sendSerialCmd(`$JOINTS,${origJoints.join(',')}#`);
+      await sendSerialCmd(`$IMU,${origEn},${origMc},${kpp},${kpr},${kpy},${bp}#`);
+      setHint(`辨识中断并已还原原设置: ${err.message}`, 'bad');
+      toast('辨识中断，已还原');
+    }
+  };
+  document.getElementById('btnImuG2Preset').onclick = async () => {
+    if (!state.imuOrientChecked && state.port && state.live.imu_online) {
+      if (!confirm('尚未执行「一键自动辨识 IMU 极性」！\n亚博 6 轴 IMU 默认为 ROS FLU 坐标系（抬头 Pitch 为负），若未正确勾选 Pitch反向 会形成正反馈。\n是否仍要直接启用推荐闭环？（点「取消」可先点极性辨识）')) return;
+    }
+    const en = 0x0E; // bit1=g2_pitch | bit2=g2_roll | bit3=g2_yaw
+    const mc = (parseInt(document.getElementById('selImuRot').value, 10) || 0) |
+      (document.getElementById('chkImuInvP').checked ? 4 : 0) |
+      (document.getElementById('chkImuInvR').checked ? 8 : 0) |
+      (document.getElementById('chkImuInvY').checked ? 16 : 0);
+    const kpp = 45, kpr = 40, kpy = 35;
+    const bp = clamp(parseInt(document.getElementById('selImuBaud').value, 10) || 0, 0, 2);
+    Object.assign(state.zeroCfg, { imu_en_mask: en, imu_mount_cfg: mc, imu_kp_pitch: kpp, imu_kp_roll: kpr, imu_kp_yaw: kpy, imu_baud_pref: bp });
+    syncZeroAndImuUI();
+    if (state.port && state.fwVersion >= 5) {
+      await sendSerialCmd(`$IMU,${en},${mc},${kpp},${kpr},${kpy},${bp}#`);
+      await new Promise(r => setTimeout(r, 40));
+      await pushGait2ToMcu(false, false);
+      toast('⚡ 已启用步态 2 全闭环 (PD+I俯仰 / PD横滚 / 航向锁死) 并下发！');
+    } else {
+      toast('已勾选步态 2 推荐 IMU 闭环参数（连接串口后下发）');
+    }
+  };
+  document.getElementById('btnImuZero').onclick = async () => {
+    if (!state.port || state.fwVersion < 5) return toast('请先连接 V27 固件串口');
+    await sendSerialCmd('$IMU_ZERO#');
+    toast('已标定当前姿态为 IMU 水平零点');
+  };
+  const sendImuDbg = async () => {
+    if (!state.port || state.fwVersion < 5) return toast('请先连接 V27.1 固件串口');
+    await sendSerialCmd('$IMU_DBG#');
+  };
+  document.getElementById('btnImuDbg').onclick = sendImuDbg;
+  document.getElementById('btnImuLevelDbg').onclick = sendImuDbg;
+  document.getElementById('btnImuSave').onclick = () => document.getElementById('btnZSaveFlash').click();
+  document.getElementById('btnImuLevelZero').onclick = () => document.getElementById('btnImuZero').click();
+  document.getElementById('btnImuLevelSync').onclick = async () => {
+    if (!state.port || state.fwVersion < 5) return toast('请先连接 V27 固件串口');
+    await sendSerialCmd('$ZGET#');
+    toast('已请求刷新零点与 IMU 配置 ($ZGET)');
+  };
+  syncZeroAndImuUI();
+}
+
+function syncZeroAndImuUI() {
+  const z = state.zeroCfg;
+  const calOn = Boolean(z.zero_cal_mode || state.live.zero_cal_mode);
+  const arr = calOn ? z.zero_cal_us : z.zero_us;
+  const ae = document.activeElement;
+  let sum = 0;
+  for (let ch = 0; ch < 12; ch++) {
+    const v = clamp(arr[ch] ?? 1500, 1000, 2000);
+    sum += v;
+    const r = document.getElementById(`zcRng_${ch}`);
+    const n = document.getElementById(`zcNum_${ch}`);
+    const l = document.getElementById(`zcVal_${ch}`);
+    const note = document.getElementById(`zcNote_${ch}`);
+    if (r && ae !== r) r.value = v;
+    if (n && ae !== n) n.value = v;
+    if (l) l.textContent = `${v} μs`;
+    if (note) {
+      const m = SERVO_META[ch];
+      const d1500 = v - 1500;
+      const s1500 = `${d1500 >= 0 ? '+' : ''}${d1500}`;
+      if (!calOn) {
+        note.textContent = `${m.port}/${m.pin} · 逻辑0°基准(距1500 ${s1500}) · ${m.dirHint}`;
+      } else {
+        const dz = v - (z.zero_us[ch] ?? 1500);
+        const sdz = `${dz >= 0 ? '+' : ''}${dz}`;
+        note.textContent = `${m.port}/${m.pin} · 相对已存零点 ${sdz}μs(距1500 ${s1500}) · ${m.dirHint}`;
+      }
+    }
+  }
+  const pill = document.getElementById('zeroCalStatePill');
+  if (pill) {
+    pill.textContent = calOn ? '调零中 [1000..2000μs]' : (z.zero_custom ? '已启用自定义新零点' : '原版 V24 零点');
+    pill.className = 'pill ' + (calOn ? 'bad' : (z.zero_custom ? 'ok' : 'warn'));
+  }
+  const bLbl = document.getElementById('zeroCalBudgetLbl');
+  if (bLbl) {
+    bLbl.textContent = `新零点总脉宽: ${sum} / 24000 μs (4组并行无19500限幅)`;
+    bLbl.style.color = sum > 24000 ? 'var(--bad)' : sum > 23200 ? 'var(--warn)' : 'var(--brand)';
+  }
+  const setChk = (id, on) => { const el = document.getElementById(id); if (el) el.checked = Boolean(on); };
+  setChk('chkImuStand',   z.imu_en_mask & 1);
+  setChk('chkImuG2Pitch', z.imu_en_mask & 2);
+  setChk('chkImuG2Roll',  z.imu_en_mask & 4);
+  setChk('chkImuG2Yaw',   z.imu_en_mask & 8);
+  setChk('chkImuInvP',    z.imu_mount_cfg & 4);
+  setChk('chkImuInvR',    z.imu_mount_cfg & 8);
+  setChk('chkImuInvY',    z.imu_mount_cfg & 16);
+  const rot = document.getElementById('selImuRot'); if (rot) rot.value = String(z.imu_mount_cfg & 3);
+  const bp = document.getElementById('selImuBaud'); if (bp) bp.value = String(z.imu_baud_pref ?? 0);
+  [['rngImuKpP','lblImuKpP',z.imu_kp_pitch],['rngImuKpR','lblImuKpR',z.imu_kp_roll],['rngImuKpY','lblImuKpY',z.imu_kp_yaw]].forEach(([ri,li,val]) => {
+    const r = document.getElementById(ri), l = document.getElementById(li);
+    if (r) r.value = val;
+    if (l) l.textContent = String(val);
+  });
+}
+
+function renderImuLevelCanvas() {
+  const cv = document.getElementById('cvImuLevel');
+  if (!cv) return;
+  const ctx = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const lv = state.live;
+  const st = document.getElementById('imuLevelStatus');
+  const ro = document.getElementById('imuLevelReadout');
+  const roll = (lv.imu_roll_x10 || 0) * 0.1;
+  const pitch = (lv.imu_pitch_x10 || 0) * 0.1;
+  const yaw = (lv.imu_yaw_x10 || 0) * 0.1;
+  const gz = (lv.imu_gz_x10 || 0) * 0.1;
+  if (st) {
+    st.textContent = lv.imu_online ? `在线 · ${lv.imu_baud115k ? '115200' : '9600'} bps` : '未接入 (USART3)';
+    st.style.color = lv.imu_online ? 'var(--ok)' : 'var(--muted)';
+  }
+  if (ro) {
+    ro.textContent = lv.imu_online
+      ? `Roll: ${roll>=0?'+':''}${roll.toFixed(1)}° · Pitch: ${pitch>=0?'+':''}${pitch.toFixed(1)}° · Yaw: ${yaw>=0?'+':''}${yaw.toFixed(1)}° · Gz: ${gz>=0?'+':''}${gz.toFixed(1)}°/s`
+      : 'Roll: --° · Pitch: --° · Yaw: --° · Gz: --°/s';
+  }
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  const cx = W * 0.5, cy = H * 0.5, R = Math.min(W, H) * 0.42;
+  ctx.strokeStyle = '#d8e3e8'; ctx.lineWidth = 1.5;
+  [1, 0.66, 0.33].forEach(k => { ctx.beginPath(); ctx.arc(cx, cy, R * k, 0, Math.PI * 2); ctx.stroke(); });
+  ctx.beginPath(); ctx.moveTo(cx - R - 10, cy); ctx.lineTo(cx + R + 10, cy); ctx.moveTo(cx, cy - R - 10); ctx.lineTo(cx, cy + R + 10); ctx.stroke();
+  const dx = clamp(roll / 15, -1, 1) * R;
+  const dy = clamp(pitch / 15, -1, 1) * R;
+  const levelOk = lv.imu_online && Math.abs(roll) < 1.0 && Math.abs(pitch) < 1.0;
+  ctx.fillStyle = !lv.imu_online ? '#a4b4bc' : (levelOk ? '#1f9d6b' : '#b83e54');
+  ctx.beginPath(); ctx.arc(cx + dx, cy + dy, 10, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#4e6670'; ctx.font = '10px var(--mono)';
+  ctx.fillText('前 (+Pitch)', cx - 30, cy - R - 14);
+  ctx.fillText('左', cx - R - 20, cy + 4);
+  ctx.fillText('右', cx + R + 8, cy + 4);
+}
 </script>
 </body>
 </html>

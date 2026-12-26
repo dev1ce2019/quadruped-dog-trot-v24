@@ -54,10 +54,25 @@ void TIM1_Int_Init(u16 arr,u16 psc)
 }
 
 #include "limits_pwm.h"
+#include "telemetry_cfg.h"
+#if ENABLE_WEB_TELEMETRY && defined(__ARMCC_VERSION)
+#pragma push
+#pragma O2
+#pragma Ospace
+#endif
+#if ENABLE_WEB_TELEMETRY
+volatile u16 dyn_low[12]  = {1271,1294,1411,1301,1493,1205,1414,1395,1267,1461,1379,1284};
+volatile u16 dyn_high[12] = {1643,1618,1826,1673,1817,1621,1774,1696,1689,1796,1698,1765};
+#endif
 extern void calibration_gap(void);
 int servo_clamp(int k,int pulse){
+#if ENABLE_WEB_TELEMETRY
+    if(pulse<(int)dyn_low[k])return (int)dyn_low[k];
+    if(pulse>(int)dyn_high[k])return (int)dyn_high[k];
+#else
     if(pulse<low_us[k])return low_us[k];
     if(pulse>high_us[k])return high_us[k];
+#endif
     return pulse;
 }
 #define PIN(n) {Servo_J##n##_PORT,Servo_J##n##_PIN}
@@ -70,6 +85,91 @@ volatile u32 frame;
 volatile u8 fault;
 void TIM1_UP_IRQHandler(void)
 {
+#if ENABLE_WEB_TELEMETRY
+    static u8 grp=4, rem=0;
+    static u16 active,us[12],total,t_cur=0;
+    static u32 last;
+    extern volatile u32 heartbeat;
+    u8 i, base;
+    u16 nxt;
+    TIM1->SR=(u16)~TIM_IT_Update;
+    if(fault){
+        for(i=0;i<12;i++) motor[i].port->BRR=motor[i].pin;
+        TIM1->ARR=1999u;
+        grp=4; rem=0; t_cur=0;
+        frame++;
+        return;
+    }
+    if(grp<4u && t_cur>0u && t_cur<3000u){
+        base=(u8)(grp*3u);
+        nxt=3000u;
+        for(i=0;i<3u;i++){
+            if(rem & (1u<<i)){
+                u16 w=us[base+i];
+                if(w<=t_cur+4u){
+                    motor[base+i].port->BRR=motor[base+i].pin;
+                    rem&=(u8)~(1u<<i);
+                }else if(w<nxt){
+                    nxt=w;
+                }
+            }
+        }
+        if(!rem){
+            TIM1->ARR=(u16)(3000u-t_cur-1u);
+            t_cur=3000u;
+        }else{
+            TIM1->ARR=(u16)(nxt-t_cur-1u);
+            t_cur=nxt;
+        }
+        return;
+    }
+    if(grp<4u && t_cur>=3000u){
+        t_cur=0;
+        grp++;
+    }
+    if(grp<4u){
+        base=(u8)(grp*3u);
+        rem=0;
+        nxt=3000u;
+        for(i=0;i<3u;i++){
+            if(active & (1u<<(base+i))){
+                u16 w=us[base+i];
+                motor[base+i].port->BSRR=motor[base+i].pin;
+                rem|=(u8)(1u<<i);
+                if(w<nxt) nxt=w;
+            }
+        }
+        if(!rem){
+            TIM1->ARR=2999u;
+            t_cur=3000u;
+        }else{
+            TIM1->ARR=(u16)(nxt-1u);
+            t_cur=nxt;
+        }
+        return;
+    }
+    /* Frame latch: 4 banks x 3000 us + 8000 us quiet gap = 20000 us (50.000 Hz) */
+    if(frame-last>3u) fault=1;
+    last=heartbeat;
+    total=0;
+    for(i=0;i<12u;i++){
+        us[i]=next_us[i];
+        if(us[i]<600u || us[i]>2400u || us[i]<dyn_low[i] || us[i]>dyn_high[i]) fault=1;
+        total=(u16)(total+us[i]);
+    }
+    if(fault){
+        for(i=0;i<12u;i++) motor[i].port->BRR=motor[i].pin;
+        TIM1->ARR=1999u;
+        grp=4; rem=0; t_cur=0;
+        frame++;
+        return;
+    }
+    active=mask & 0x0FFFu;
+    TIM1->ARR=7999u;
+    grp=0; rem=0; t_cur=0;
+    frame++;
+    calibration_gap();
+#else
     static u8 slot=12;
     static u16 active,us[12],total;
     static u32 last;
@@ -98,4 +198,9 @@ void TIM1_UP_IRQHandler(void)
         TIM1->ARR=fault?1499:us[slot]-1;
         slot++;
     }
+#endif
 }
+
+#if ENABLE_WEB_TELEMETRY && defined(__ARMCC_VERSION)
+#pragma pop
+#endif
