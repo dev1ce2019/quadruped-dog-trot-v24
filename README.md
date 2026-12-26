@@ -104,9 +104,7 @@ cd quadruped-dog-trot-v24
 │   ├── studio_server.py / .mjs
 │   └── read_servo_status.py
 └── CoursePS2_TrotV24/DogPS2/
-    ├── CoursePS2_TrotV24_Telemetry.hex    # ✅ 当前最终 V28 烧录固件
-    ├── CoursePS2_TrotV24.hex              # 原版 V24 基准镜像（保留未改）
-    ├── 先看这里.txt / V24_标定助手.html
+    ├── CoursePS2_TrotV24_Telemetry.hex    # 当前 V28 烧录固件
     ├── 验证/                               # 历史验证日志
     └── CoursePS2/
         ├── BSP/bsp_timer.c                # V27.2 4 组并行 TIM1 PWM 驱动
