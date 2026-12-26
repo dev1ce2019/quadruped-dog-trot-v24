@@ -96,8 +96,6 @@ cd quadruped-dog-trot-v24
 ```text
 .
 ├── README.md                              # 完整技术与协议文档（V28）
-├── mini_v1_0.md                           # 本从零搭建与教学指南（V28）
-├── 视频生成.md                             # 教学视频分幕剧本与 RSL-RL PPO 展望
 ├── V24_步态调试上位机.html                 # 单文件离线网页上位机
 ├── 启动步态调试上位机.bat                  # Windows 一键启动脚本（自动解锁 Web Serial）
 ├── tools/                                 # 本地零依赖桥接服务与串口读取脚本
