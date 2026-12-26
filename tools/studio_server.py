@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import mimetypes
 import sys
+import urllib.request
 import webbrowser
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -110,10 +111,8 @@ class Handler(SimpleHTTPRequestHandler):
             })
             return
 
-        if path == "/" or path == "":
-            self.path = "/" + DEFAULT_PAGE
-            # Ensure UTF-8 header for HTML / JS / PY
-        target = (ROOT / self.path.lstrip("/").split("?")[0]).resolve()
+        rel = DEFAULT_PAGE if path in ("", "/") else path.lstrip("/")
+        target = (ROOT / rel).resolve()
         try:
             target.relative_to(ROOT)
         except ValueError:
@@ -130,7 +129,23 @@ class Handler(SimpleHTTPRequestHandler):
             self.wfile.write(data)
             return
 
+        if path in ("", "/"):
+            self.path = "/" + DEFAULT_PAGE
+        else:
+            self.path = "/" + rel
         super().do_GET()
+
+
+class ReusableThreadingHTTPServer(ThreadingHTTPServer):
+    allow_reuse_address = True
+
+
+def _is_already_running(url: str) -> bool:
+    try:
+        with urllib.request.urlopen(url + "api/project-status", timeout=1.5) as resp:
+            return resp.status == 200
+    except Exception:
+        return False
 
 
 def main():
@@ -139,8 +154,20 @@ def main():
     for arg in sys.argv[1:]:
         if arg.isdigit():
             port = int(arg)
-    server = ThreadingHTTPServer((HOST, port), Handler)
     url = f"http://{HOST}:{port}/"
+    try:
+        server = ReusableThreadingHTTPServer((HOST, port), Handler)
+    except OSError as exc:
+        if _is_already_running(url):
+            print(f"[V24 Studio] 本地服务已在运行: {url}")
+            if not no_open:
+                try:
+                    webbrowser.open(url)
+                except Exception:
+                    pass
+            return
+        print(f"[V24 Studio] 端口 {port} 绑定失败: {exc}", file=sys.stderr)
+        sys.exit(1)
     print(f"[V24 Studio] 本地服务已启动: {url}")
     print(f"[V24 Studio] 工作区根目录: {ROOT}")
     print("[V24 Studio] 按 Ctrl+C 退出服务。")

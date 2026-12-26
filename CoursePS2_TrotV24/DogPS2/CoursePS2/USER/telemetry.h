@@ -12,12 +12,18 @@
 #ifndef __TELEMETRY_H__
 #define __TELEMETRY_H__
 
+#ifdef __ARMCC_VERSION
+#pragma push
+#pragma O2
+#pragma Ospace
+#endif
+
 #define TELEM_RX_SZ 128
 #define TELEM_TX_SZ 384
 #define TELEM_CMD_SZ 96
 #define TELEM_KEY_TIMEOUT_FRAMES 15 /* 15 * 20ms = 300ms 看门狗超时自动松键 */
 
-static u8 telem_rx_buf[TELEM_RX_SZ];
+static volatile u8 telem_rx_buf[TELEM_RX_SZ];
 static char telem_tx_buf[TELEM_TX_SZ];
 static char telem_cmd_buf[TELEM_CMD_SZ];
 static u16 telem_rx_pos;
@@ -26,10 +32,12 @@ static u8 telem_cmd_in;
 static u8 telem_div = TELEM_DIV;
 static u8 telem_cnt;
 static u8 telem_force_stat;
+static u8 telem_force_cfg;
 static u8 telem_reply_pending;
 static u8 telem_tx_active;
 static u8 telem_last_nv_state;
 static u8 telem_save_watch;
+static u8 telem_cfg_watch;
 static u16 telem_vkey;
 static u8 telem_vkey_ttl;
 static u8 telem_vkey_arm;
@@ -159,7 +167,7 @@ static u8 t_tx_ready(void){
 }
 
 static void t_tx_start(u16 len){
-    if(len == 0 || nv_state == NV_WRITING) return;
+    if(len == 0 || nv_state == NV_WRITING || cfg_nv_state == CFG_NV_WRITING) return;
     DMA_ClearFlag(DMA1_FLAG_TC4);
     DMA_Cmd(DMA1_Channel4, DISABLE);
     DMA1_Channel4->CMAR = (uint32_t)telem_tx_buf;
@@ -182,9 +190,9 @@ static void telem_init(void){
     gpio.GPIO_Speed = GPIO_Speed_50MHz;
     GPIO_Init(GPIOA, &gpio);
 
-    /* PA10: USART1_RX */
+    /* PA10: USART1_RX (上拉输入，避免 USB 未连接/空闲时浮空毛刺干扰) */
     gpio.GPIO_Pin = GPIO_Pin_10;
-    gpio.GPIO_Mode = GPIO_Mode_IN_FLOATING;
+    gpio.GPIO_Mode = GPIO_Mode_IPU;
     GPIO_Init(GPIOA, &gpio);
 
     /* USART1: 115200 8N1, 不使能任何中断（避免与 bsp_usart.c 中 USART1_IRQHandler 冲突） */
@@ -242,14 +250,20 @@ static void telem_init(void){
     telem_div = TELEM_DIV;
     telem_cnt = 0;
     telem_force_stat = 0;
+    telem_force_cfg = 0;
     telem_reply_pending = 0;
     telem_tx_active = 0;
     telem_last_nv_state = NV_IDLE;
     telem_save_watch = 0;
+    telem_cfg_watch = 0;
     telem_vkey = 0;
     telem_vkey_ttl = 0;
     telem_vkey_arm = 0;
     telem_vkey_post = 0;
+}
+
+static void telem_apply_idle_centers(void){
+    if(phase == IDLE && mask == 0) init_centers();
 }
 
 static void telem_exec_cmd(const char *cmd){
@@ -272,6 +286,7 @@ static void telem_exec_cmd(const char *cmd){
         telem_vkey_ttl = 0;
         telem_vkey_arm = 0;
         telem_vkey_post = 0;
+        USART_DMACmd(USART1, USART_DMAReq_Tx, DISABLE);
         DMA_Cmd(DMA1_Channel4, DISABLE);
         telem_tx_active = 0;
         for(i = 0; estop_msg[i]; i++){
@@ -283,7 +298,11 @@ static void telem_exec_cmd(const char *cmd){
     }
 
     if(t_streq(op, "PING")){
-        t_queue_reply("@PONG,V24_TELEM", 0, 0);
+        t_queue_reply("@PONG,V24_TELEM3", 0, 0);
+        return;
+    }
+    if(t_streq(op, "CFG_GET")){
+        telem_force_cfg = 1;
         return;
     }
     if(t_streq(op, "STAT")){
@@ -348,14 +367,321 @@ static void telem_exec_cmd(const char *cmd){
         return;
     }
 
+    if(t_streq(op, "MODE")){
+        int m;
+        if(!t_parse_int(&p, &m) || m < 0 || m > 2){
+            t_queue_reply("@ERR,MODE", 0, 0);
+            return;
+        }
+        if(phase != IDLE && phase != READY && phase != ADJUSTING){
+            t_queue_reply("@ERR,BUSY", 0, 0);
+            return;
+        }
+        if(m != DRIVE_POSTURE) prev_drive_mode = (u8)m;
+        drive_mode = (u8)m;
+        t_queue_reply("@OK,MODE", 1, (u32)drive_mode);
+        return;
+    }
+
+    if(t_streq(op, "WALK")){
+        int di, sp, am;
+        if(!t_parse_int(&p, &di) || *p++ != ',' ||
+           !t_parse_int(&p, &sp) || *p++ != ',' ||
+           !t_parse_int(&p, &am) ||
+           di < 0 || di > 3 ||
+           sp < WALK_SPD_MIN || sp > WALK_SPD_MAX ||
+           am < WALK_AMP_MIN || am > WALK_AMP_MAX){
+            t_queue_reply("@ERR,WALK", 0, 0);
+            return;
+        }
+        cfg_walk_spd[di] = (u8)sp;
+        cfg_walk_amp[di] = (u8)am;
+        t_queue_reply("@OK,WALK", 1, (u32)di);
+        return;
+    }
+
+    if(t_streq(op, "WALKALL")){
+        int i, sp, am;
+        u8 ts[4], ta[4];
+        for(i = 0; i < 4; i++){
+            if(!t_parse_int(&p, &sp) || *p++ != ',' ||
+               !t_parse_int(&p, &am) ||
+               sp < WALK_SPD_MIN || sp > WALK_SPD_MAX ||
+               am < WALK_AMP_MIN || am > WALK_AMP_MAX){
+                t_queue_reply("@ERR,WALKALL", 0, 0);
+                return;
+            }
+            if(i < 3 && *p++ != ','){
+                t_queue_reply("@ERR,WALKALL", 0, 0);
+                return;
+            }
+            ts[i] = (u8)sp;
+            ta[i] = (u8)am;
+        }
+        for(i = 0; i < 4; i++){ cfg_walk_spd[i] = ts[i]; cfg_walk_amp[i] = ta[i]; }
+        t_queue_reply("@OK,WALKALL", 0, 0);
+        return;
+    }
+
+    if(t_streq(op, "RUN")){
+        int di, sp, am;
+        if(!t_parse_int(&p, &di) || *p++ != ',' ||
+           !t_parse_int(&p, &sp) || *p++ != ',' ||
+           !t_parse_int(&p, &am) ||
+           di < 0 || di > 3 ||
+           sp < RUN_SPD_MIN || sp > RUN_SPD_MAX ||
+           am < RUN_AMP_MIN || am > RUN_AMP_MAX){
+            t_queue_reply("@ERR,RUN", 0, 0);
+            return;
+        }
+        cfg_run_spd[di] = (u8)sp;
+        cfg_run_amp[di] = (u8)am;
+        t_queue_reply("@OK,RUN", 1, (u32)di);
+        return;
+    }
+
+    if(t_streq(op, "RUNALL")){
+        int i, sp, am, yd;
+        u8 ts[4], ta[4];
+        for(i = 0; i < 4; i++){
+            if(!t_parse_int(&p, &sp) || *p++ != ',' ||
+               !t_parse_int(&p, &am) || *p++ != ',' ||
+               sp < RUN_SPD_MIN || sp > RUN_SPD_MAX ||
+               am < RUN_AMP_MIN || am > RUN_AMP_MAX){
+                t_queue_reply("@ERR,RUNALL", 0, 0);
+                return;
+            }
+            ts[i] = (u8)sp;
+            ta[i] = (u8)am;
+        }
+        if(!t_parse_int(&p, &yd) || YAW_DEFAULT + yd < YAW_MIN || YAW_DEFAULT + yd > YAW_MAX){
+            t_queue_reply("@ERR,RUNALL", 0, 0);
+            return;
+        }
+        for(i = 0; i < 4; i++){ cfg_run_spd[i] = ts[i]; cfg_run_amp[i] = ta[i]; }
+        yaw_delta = yd;
+        t_queue_reply("@OK,RUNALL", 0, 0);
+        return;
+    }
+
+    if(t_streq(op, "HEIGHT")){
+        int h;
+        if(phase != IDLE && phase != READY && phase != ADJUSTING){
+            t_queue_reply("@ERR,BUSY", 0, 0);
+            return;
+        }
+        if(!t_parse_int(&p, &h) || h < HEIGHT_MIN_MM || h > HEIGHT_MAX_MM){
+            t_queue_reply("@ERR,HEIGHT", 0, 0);
+            return;
+        }
+        if(!pose_check_budget((signed char)h, pose_joint_us, fine_step)){
+            t_queue_reply("@ERR,POSE", 0, 0);
+            return;
+        }
+        body_height_mm = (signed char)h;
+        if(phase == READY) phase = ADJUSTING;
+        else telem_apply_idle_centers();
+        t_queue_reply("@OK,HEIGHT", 0, 0);
+        return;
+    }
+
+    if(t_streq(op, "JOINT")){
+        int ch, val;
+        signed char tmp[12];
+        if(phase != IDLE && phase != READY && phase != ADJUSTING){
+            t_queue_reply("@ERR,BUSY", 0, 0);
+            return;
+        }
+        if(!t_parse_int(&p, &ch) || ch < 0 || ch > 11 || *p++ != ',' ||
+           !t_parse_int(&p, &val) || val < -JOINT_OFF_MAX || val > JOINT_OFF_MAX){
+            t_queue_reply("@ERR,JOINT", 0, 0);
+            return;
+        }
+        memcpy(tmp, pose_joint_us, 12);
+        tmp[ch] = (signed char)val;
+        if(!pose_check_budget(body_height_mm, tmp, fine_step)){
+            t_queue_reply("@ERR,POSE", 0, 0);
+            return;
+        }
+        pose_joint_us[ch] = (signed char)val;
+        if(phase == READY) phase = ADJUSTING;
+        else telem_apply_idle_centers();
+        t_queue_reply("@OK,JOINT", 1, (u32)ch);
+        return;
+    }
+
+    if(t_streq(op, "JOINTS")){
+        int i, val;
+        signed char tmp[12];
+        if(phase != IDLE && phase != READY && phase != ADJUSTING){
+            t_queue_reply("@ERR,BUSY", 0, 0);
+            return;
+        }
+        for(i = 0; i < 12; i++){
+            if(!t_parse_int(&p, &val) || val < -JOINT_OFF_MAX || val > JOINT_OFF_MAX){
+                t_queue_reply("@ERR,JOINTS", 0, 0);
+                return;
+            }
+            if(i < 11 && *p++ != ','){
+                t_queue_reply("@ERR,JOINTS", 0, 0);
+                return;
+            }
+            tmp[i] = (signed char)val;
+        }
+        if(!pose_check_budget(body_height_mm, tmp, fine_step)){
+            t_queue_reply("@ERR,POSE", 0, 0);
+            return;
+        }
+        memcpy(pose_joint_us, tmp, 12);
+        if(phase == READY) phase = ADJUSTING;
+        else telem_apply_idle_centers();
+        t_queue_reply("@OK,JOINTS", 0, 0);
+        return;
+    }
+
+    if(t_streq(op, "POSERST")){
+        if(phase != IDLE && phase != READY && phase != ADJUSTING){
+            t_queue_reply("@ERR,BUSY", 0, 0);
+            return;
+        }
+        body_height_mm = 0;
+        memset(pose_joint_us, 0, 12);
+        if(phase == READY) phase = ADJUSTING;
+        else telem_apply_idle_centers();
+        t_queue_reply("@OK,POSERST", 0, 0);
+        return;
+    }
+
+    if(t_streq(op, "CFG_SAVE")){
+        if((phase == IDLE || phase == READY || phase == ADJUSTING) &&
+           nv_state == NV_IDLE && cfg_nv_state == CFG_NV_IDLE){
+            if(cfg_nv_next >= CFG_NV_COUNT && (phase != IDLE || mask != 0)){
+                t_queue_reply("@ERR,CFG_FULL", 0, 0);
+                return;
+            }
+            cfg_save_start();
+            if(cfg_nv_state == CFG_NV_WRITING){
+                telem_cfg_watch = 1;
+                t_queue_reply("@INFO,CFG_SAVING", 0, 0);
+            }else{
+                t_queue_reply("@ERR,CFG_SAVE", 0, 0);
+            }
+        }else{
+            t_queue_reply("@ERR,BUSY", 0, 0);
+        }
+        return;
+    }
+
+    if(t_streq(op, "CFG_RST")){
+        if(phase != IDLE && phase != READY && phase != ADJUSTING){
+            t_queue_reply("@ERR,BUSY", 0, 0);
+            return;
+        }
+        cfg_defaults();
+        fine_step = 0;
+        if(phase == READY) phase = ADJUSTING;
+        else telem_apply_idle_centers();
+        telem_force_cfg = 1;
+        t_queue_reply("@OK,CFG_RST", 0, 0);
+        return;
+    }
+
+    if(t_streq(op, "SPEED")){
+        int sp;
+        u8 is_run = (drive_mode == DRIVE_RUN);
+        if(!t_parse_int(&p, &sp) ||
+           sp < (is_run ? RUN_SPD_MIN : WALK_SPD_MIN) ||
+           sp > (is_run ? RUN_SPD_MAX : WALK_SPD_MAX)){
+            t_queue_reply("@ERR,SPEED", 0, 0);
+            return;
+        }
+        if(is_run){ cfg_run_spd[0] = cfg_run_spd[1] = (u8)sp; }
+        else      { cfg_walk_spd[0] = cfg_walk_spd[1] = (u8)sp; }
+        t_queue_reply("@OK,SPEED", 1, (u32)sp);
+        return;
+    }
+
+    if(t_streq(op, "AMP")){
+        int am;
+        u8 is_run = (drive_mode == DRIVE_RUN);
+        if(!t_parse_int(&p, &am) ||
+           am < (is_run ? RUN_AMP_MIN : WALK_AMP_MIN) ||
+           am > (is_run ? RUN_AMP_MAX : WALK_AMP_MAX)){
+            t_queue_reply("@ERR,AMP", 0, 0);
+            return;
+        }
+        if(is_run){ cfg_run_amp[0] = cfg_run_amp[1] = (u8)am; }
+        else      { cfg_walk_amp[0] = cfg_walk_amp[1] = (u8)am; }
+        t_queue_reply("@OK,AMP", 1, (u32)am);
+        return;
+    }
+
+    if(t_streq(op, "GAIT")){
+        int sp, am, yd, fs, i;
+        u8 wsp, wam;
+        if(!t_parse_int(&p, &sp) || *p++ != ',' ||
+           !t_parse_int(&p, &am) || *p++ != ',' ||
+           !t_parse_int(&p, &yd) || *p++ != ',' ||
+           !t_parse_int(&p, &fs) ||
+           sp < WALK_SPD_MIN || sp > RUN_SPD_MAX ||
+           am < WALK_AMP_MIN || am > RUN_AMP_MAX ||
+           YAW_DEFAULT + yd < YAW_MIN || YAW_DEFAULT + yd > YAW_MAX ||
+           fs < -FINE_MAX || fs > FINE_MAX){
+            t_queue_reply("@ERR,GAIT", 0, 0);
+            return;
+        }
+        if(fs != fine_step && phase != IDLE && phase != READY && phase != ADJUSTING){
+            t_queue_reply("@ERR,BUSY", 0, 0);
+            return;
+        }
+        wsp = (u8)(sp > WALK_SPD_MAX ? WALK_SPD_MAX : sp);
+        wam = (u8)(am > WALK_AMP_MAX ? WALK_AMP_MAX : am);
+        for(i = 0; i < 4; i++){
+            cfg_walk_spd[i] = wsp;
+            cfg_walk_amp[i] = wam;
+            cfg_run_spd[i]  = (u8)sp;
+            cfg_run_amp[i]  = (u8)am;
+        }
+        yaw_delta = yd;
+        if(fs != fine_step){
+            fine_step = fs;
+            if(phase == READY) phase = ADJUSTING;
+            else telem_apply_idle_centers();
+        }
+        t_queue_reply("@OK,GAIT", 0, 0);
+        return;
+    }
+
+    if(t_streq(op, "GAITRST")){
+        u8 is_run = (drive_mode == DRIVE_RUN);
+        int i;
+        for(i = 0; i < 4; i++){
+            if(is_run){ cfg_run_spd[i] = (i < 2) ? 115 : 110; cfg_run_amp[i] = 100; }
+            else      { cfg_walk_spd[i] = 100; cfg_walk_amp[i] = 100; }
+        }
+        yaw_delta = 0;
+        if(fine_step != 0 && (phase == IDLE || phase == READY || phase == ADJUSTING)){
+            fine_step = 0;
+            if(phase == READY) phase = ADJUSTING;
+            else telem_apply_idle_centers();
+        }
+        t_queue_reply("@OK,GAITRST", 0, 0);
+        return;
+    }
+
     if(t_streq(op, "FINE")){
         int s;
+        if(phase != IDLE && phase != READY && phase != ADJUSTING){
+            t_queue_reply("@ERR,BUSY", 0, 0);
+            return;
+        }
         if(!t_parse_int(&p, &s) || s < -FINE_MAX || s > FINE_MAX){
             t_queue_reply("@ERR,FINE", 0, 0);
             return;
         }
         fine_step = s;
         if(phase == READY) phase = ADJUSTING;
+        else telem_apply_idle_centers();
         t_queue_reply("@OK,FINE", 0, 0);
         return;
     }
@@ -363,6 +689,10 @@ static void telem_exec_cmd(const char *cmd){
     if(t_streq(op, "XYZ")){
         int leg, dx, dy, dz;
         mm_t tmp[12];
+        if(phase != IDLE && phase != READY && phase != ADJUSTING && phase != CALIBRATING){
+            t_queue_reply("@ERR,BUSY", 0, 0);
+            return;
+        }
         if(!t_parse_int(&p, &leg) || leg < 0 || leg > 3 || *p++ != ',' ||
            !t_parse_int(&p, &dx)  || *p++ != ',' ||
            !t_parse_int(&p, &dy)  || *p++ != ',' ||
@@ -383,6 +713,7 @@ static void telem_exec_cmd(const char *cmd){
         }
         memcpy(xyz_mm, tmp, 12);
         if(phase == READY) phase = ADJUSTING;
+        else telem_apply_idle_centers();
         t_queue_reply("@OK,XYZ", 0, 0);
         return;
     }
@@ -390,6 +721,10 @@ static void telem_exec_cmd(const char *cmd){
     if(t_streq(op, "XYZALL")){
         int i, v;
         mm_t tmp[12];
+        if(phase != IDLE && phase != READY && phase != ADJUSTING && phase != CALIBRATING){
+            t_queue_reply("@ERR,BUSY", 0, 0);
+            return;
+        }
         for(i = 0; i < 12; i++){
             if(!t_parse_int(&p, &v) || v < -CAL_RADIUS || v > CAL_RADIUS){
                 t_queue_reply("@ERR,XYZALL", 0, 0);
@@ -407,23 +742,33 @@ static void telem_exec_cmd(const char *cmd){
         }
         memcpy(xyz_mm, tmp, 12);
         if(phase == READY) phase = ADJUSTING;
+        else telem_apply_idle_centers();
         t_queue_reply("@OK,XYZALL", 0, 0);
         return;
     }
 
     if(t_streq(op, "REVERT")){
+        if(phase != IDLE && phase != READY && phase != ADJUSTING && phase != CALIBRATING){
+            t_queue_reply("@ERR,BUSY", 0, 0);
+            return;
+        }
         if(!make_trim(saved_mm, joint_trim)){
             t_queue_reply("@ERR,REVERT", 0, 0);
             return;
         }
         memcpy(xyz_mm, saved_mm, 12);
         if(phase == READY) phase = ADJUSTING;
+        else telem_apply_idle_centers();
         t_queue_reply("@OK,REVERT", 0, 0);
         return;
     }
 
     if(t_streq(op, "ZERO")){
         mm_t tmp[12];
+        if(phase != IDLE && phase != READY && phase != ADJUSTING && phase != CALIBRATING){
+            t_queue_reply("@ERR,BUSY", 0, 0);
+            return;
+        }
         memset(tmp, 0, 12);
         if(!make_trim(tmp, joint_trim)){
             t_queue_reply("@ERR,ZERO", 0, 0);
@@ -431,6 +776,7 @@ static void telem_exec_cmd(const char *cmd){
         }
         memcpy(xyz_mm, tmp, 12);
         if(phase == READY) phase = ADJUSTING;
+        else telem_apply_idle_centers();
         t_queue_reply("@OK,ZERO", 0, 0);
         return;
     }
@@ -564,8 +910,76 @@ static u16 telem_build_frame(void){
     }
     p = t_put_ch(telem_tx_buf, p, TELEM_TX_SZ, ',');
     p = t_put_hex16(telem_tx_buf, p, TELEM_TX_SZ, telem_key);
+    p = t_put_ch(telem_tx_buf, p, TELEM_TX_SZ, ',');
+    {
+        u8 use_run = (drive_mode == DRIVE_RUN || (drive_mode == DRIVE_POSTURE && prev_drive_mode == DRIVE_RUN));
+        u8 di = 0;
+        u8 cur_spd, cur_amp;
+        if(phase == RUN && telem_dir >= 1 && telem_dir <= 4){
+            di = (u8)(telem_dir - 1);
+        }else if(phase == RUN && telem_dir >= 5 && telem_dir <= 8){
+            di = (u8)(telem_dir - 5);
+        }
+        cur_spd = use_run ? cfg_run_spd[di] : cfg_walk_spd[di];
+        cur_amp = use_run ? cfg_run_amp[di] : cfg_walk_amp[di];
+        p = t_put_u32(telem_tx_buf, p, TELEM_TX_SZ, cur_spd);
+        p = t_put_ch(telem_tx_buf, p, TELEM_TX_SZ, ',');
+        p = t_put_u32(telem_tx_buf, p, TELEM_TX_SZ, cur_amp);
+    }
+    p = t_put_ch(telem_tx_buf, p, TELEM_TX_SZ, ',');
+    p = t_put_u32(telem_tx_buf, p, TELEM_TX_SZ, drive_mode);
+    p = t_put_ch(telem_tx_buf, p, TELEM_TX_SZ, ',');
+    p = t_put_int(telem_tx_buf, p, TELEM_TX_SZ, (int)body_height_mm);
+    p = t_put_ch(telem_tx_buf, p, TELEM_TX_SZ, ',');
+    p = t_put_u32(telem_tx_buf, p, TELEM_TX_SZ, cfg_nv_next);
     p = t_put_str(telem_tx_buf, p, TELEM_TX_SZ, "\r\n");
     return p;
+}
+
+static u16 telem_build_cfg_frame(void){
+    u16 p = 0;
+    int i;
+    p = t_put_str(telem_tx_buf, p, TELEM_TX_SZ, "@CFG,");
+    p = t_put_u32(telem_tx_buf, p, TELEM_TX_SZ, drive_mode);
+    p = t_put_ch(telem_tx_buf, p, TELEM_TX_SZ, ',');
+    p = t_put_u32(telem_tx_buf, p, TELEM_TX_SZ, cfg_nv_next);
+    p = t_put_ch(telem_tx_buf, p, TELEM_TX_SZ, ',');
+    p = t_put_int(telem_tx_buf, p, TELEM_TX_SZ, yaw_delta);
+    p = t_put_ch(telem_tx_buf, p, TELEM_TX_SZ, ',');
+    p = t_put_int(telem_tx_buf, p, TELEM_TX_SZ, fine_step);
+    p = t_put_ch(telem_tx_buf, p, TELEM_TX_SZ, ',');
+    p = t_put_int(telem_tx_buf, p, TELEM_TX_SZ, (int)body_height_mm);
+    for(i = 0; i < 4; i++){
+        p = t_put_ch(telem_tx_buf, p, TELEM_TX_SZ, ',');
+        p = t_put_u32(telem_tx_buf, p, TELEM_TX_SZ, cfg_walk_spd[i]);
+        p = t_put_ch(telem_tx_buf, p, TELEM_TX_SZ, ',');
+        p = t_put_u32(telem_tx_buf, p, TELEM_TX_SZ, cfg_walk_amp[i]);
+    }
+    for(i = 0; i < 4; i++){
+        p = t_put_ch(telem_tx_buf, p, TELEM_TX_SZ, ',');
+        p = t_put_u32(telem_tx_buf, p, TELEM_TX_SZ, cfg_run_spd[i]);
+        p = t_put_ch(telem_tx_buf, p, TELEM_TX_SZ, ',');
+        p = t_put_u32(telem_tx_buf, p, TELEM_TX_SZ, cfg_run_amp[i]);
+    }
+    for(i = 0; i < 12; i++){
+        p = t_put_ch(telem_tx_buf, p, TELEM_TX_SZ, ',');
+        p = t_put_int(telem_tx_buf, p, TELEM_TX_SZ, (int)pose_joint_us[i]);
+    }
+    p = t_put_str(telem_tx_buf, p, TELEM_TX_SZ, "\r\n");
+    return p;
+}
+
+static void telem_send_fault_frame(void){
+    u16 len, i;
+    USART_DMACmd(USART1, USART_DMAReq_Tx, DISABLE);
+    DMA_Cmd(DMA1_Channel4, DISABLE);
+    telem_tx_active = 0;
+    len = telem_build_frame();
+    for(i = 0; i < len; i++){
+        while(USART_GetFlagStatus(USART1, USART_FLAG_TXE) == RESET){}
+        USART_SendData(USART1, (uint8_t)telem_tx_buf[i]);
+    }
+    while(USART_GetFlagStatus(USART1, USART_FLAG_TC) == RESET){}
 }
 
 static void telem_step(void){
@@ -584,8 +998,8 @@ static void telem_step(void){
             nv_state = NV_IDLE;
         }
     }
-    /* 在标定模式保存完成后也汇报结果 */
-    if(telem_last_nv_state == NV_WRITING && nv_state == NV_IDLE && !telem_save_watch){
+    /* 在标定模式保存完成后也汇报结果（避免与上面异步写入完成分支同帧重复触发） */
+    else if(telem_last_nv_state == NV_WRITING && nv_state == NV_IDLE){
         if(memcmp(saved_mm, xyz_mm, 12) == 0){
             t_queue_reply("@OK,SAVE", 1, nv_next);
         }else{
@@ -594,12 +1008,36 @@ static void telem_step(void){
     }
     telem_last_nv_state = nv_state;
 
-    if(nv_state == NV_WRITING || !t_tx_ready()) return;
+    if(telem_cfg_watch && cfg_nv_state != CFG_NV_WRITING){
+        telem_cfg_watch = 0;
+        if(cfg_nv_state == CFG_NV_DONE && cfg_nv_valid((int)cfg_nv_next)){
+            cfg_nv_next++;
+            if(drive_mode == DRIVE_POSTURE){
+                drive_mode = (prev_drive_mode == DRIVE_RUN) ? DRIVE_RUN : DRIVE_WALK;
+            }
+            acknowledge(14);
+            t_queue_reply("@OK,CFG_SAVE", 1, cfg_nv_next);
+            telem_force_cfg = 1;
+        }else{
+            if(cfg_nv_next < CFG_NV_COUNT && !cfg_nv_empty(CFG_NV_ROW(cfg_nv_next))) cfg_nv_next++;
+            acknowledge(25);
+            t_queue_reply("@ERR,CFG_SAVE", 0, 0);
+        }
+        cfg_nv_state = CFG_NV_IDLE;
+    }
+
+    if(nv_state == NV_WRITING || cfg_nv_state == CFG_NV_WRITING || !t_tx_ready()) return;
 
     if(telem_reply_pending){
         telem_reply_pending = 0;
         memcpy(telem_tx_buf, telem_reply_buf, telem_reply_len);
         t_tx_start(telem_reply_len);
+        return;
+    }
+
+    if(telem_force_cfg){
+        telem_force_cfg = 0;
+        t_tx_start(telem_build_cfg_frame());
         return;
     }
 
@@ -614,5 +1052,9 @@ static void telem_step(void){
         t_tx_start(telem_build_frame());
     }
 }
+
+#ifdef __ARMCC_VERSION
+#pragma pop
+#endif
 
 #endif /* __TELEMETRY_H__ */

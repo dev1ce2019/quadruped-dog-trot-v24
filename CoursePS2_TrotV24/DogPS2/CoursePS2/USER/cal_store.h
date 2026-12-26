@@ -94,11 +94,19 @@ static void nv_start(void){
 }
 /* Called only by TIM1 after the last falling edge. F103xC datasheet:
    70 us max per halfword. Do not program if there is not a clear idle gap. */
+#if ENABLE_WEB_TELEMETRY
+static void cfg_gap(void);
+#endif
 void calibration_gap(void){
     volatile u16 *dest;
     u16 value;
     u32 sr;
-    if(nv_state!=NV_WRITING)return;
+    if(nv_state!=NV_WRITING){
+#if ENABLE_WEB_TELEMETRY
+        cfg_gap();
+#endif
+        return;
+    }
     if(nv_index>=16 || nv_next>=NV_COUNT || fault || mask!=4095 ||
        !(RCC->CR&RCC_CR_HSIRDY) || (FLASH->SR&FLASH_SR_BSY) ||
        TIM1->CNT+300u>=TIM1->ARR || (TIM1->SR&TIM_SR_UIF)){

@@ -216,6 +216,65 @@ tr.highlight{background:#f0faf8}
   box-shadow:0 6px 20px rgba(0,0,0,.22);opacity:0;pointer-events:none;transition:opacity .2s;
 }
 .toast.show{opacity:1}
+
+/* Simplified Gait Tuner & PS2 Live Feedback Loop */
+.fb-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.fb-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+@media(max-width:1000px){.fb-tiles{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.fb-tiles{grid-template-columns:1fr}}
+.fb-tile{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.fb-tile-top{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted)}
+.fb-tile-val{font-family:var(--mono);font-size:17px;font-weight:700;color:var(--brand);margin:3px 0}
+.fb-tile-btns{display:flex;gap:4px}
+.fb-tile-btns button{flex:1;padding:3px 6px;font-size:12px;font-family:var(--mono);font-weight:700}
+.fb-tile-hint{font-size:11px;color:var(--muted);margin-top:4px;font-family:var(--mono)}
+.fb-split{display:grid;grid-template-columns:1fr 1.15fr;gap:10px;margin-top:8px}
+@media(max-width:1000px){.fb-split{grid-template-columns:1fr}}
+.fb-box{background:var(--panel-2);border:1px solid #d9e4e8;border-radius:8px;padding:9px 10px;font-size:12px}
+.fb-box h3{margin:0 0 6px;font-size:13px;color:var(--ink);display:flex;justify-content:space-between;align-items:center;gap:6px}
+.symptom-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+@media(max-width:520px){.symptom-grid{grid-template-columns:1fr}}
+.symptom-grid button{text-align:left;padding:6px 8px;font-size:12px;font-weight:600}
+.preset-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:10px}
+.preset-btn{padding:7px 8px;text-align:left;font-size:12px;border-radius:8px;background:var(--panel-2)}
+.preset-btn strong{display:block;font-size:13px;color:var(--ink)}
+.preset-btn span{font-size:11px;color:var(--muted)}
+.preset-btn.active{background:var(--brand-soft);border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.expert-box{border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin:8px 0;background:#fafcfd}
+.expert-box summary{cursor:pointer;font-weight:700;font-size:12px;color:var(--brand);padding:2px 0;user-select:none}
+.expert-box[open] summary{margin-bottom:8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.run-stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:6px 0}
+.run-stat{background:#fff;border:1px solid #dde6ea;border-radius:6px;padding:4px 6px;text-align:center}
+.run-stat .rk{font-size:10px;color:var(--muted)}
+.run-stat .rv{font-family:var(--mono);font-weight:700;font-size:12px;margin-top:1px}
+/* V25: Numeric closed-loop, Walk/Run split & Independent Height/Joint tab */
+.fb-num-row{display:flex;gap:4px;align-items:center;margin:4px 0}
+.fb-num-row input[type=number]{flex:1;min-width:0;font-family:var(--mono);font-size:15px;font-weight:700;text-align:center;color:var(--brand);padding:4px 6px}
+.mode-switch{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.mode-switch button{font-weight:700;padding:6px 12px}
+.mode-switch button.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+.mode-panel{background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:10px}
+.mode-panel.active-mode{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);background:#f1faf9}
+.mode-active-tag{font-size:11px;padding:1px 6px;border-radius:99px;font-weight:700;background:#e4edf0;color:var(--muted)}
+.mode-panel.active-mode .mode-active-tag{background:var(--brand);color:#fff}
+.mode-panel h3{margin:0 0 6px;font-size:14px;color:var(--ink);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.mode-sync-bar{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin-bottom:8px;color:var(--muted)}
+.mode-sync-bar label{display:inline-flex;gap:5px;align-items:center;cursor:pointer;color:var(--ink)}
+.mode-table input[type=number]{width:74px;font-family:var(--mono);font-weight:700;text-align:center;padding:3px 4px}
+.mode-pad{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.mode-pad button{flex:1;min-width:72px;padding:6px 8px;font-weight:700;user-select:none}
+.mode-pad button.holding{background:var(--accent);color:#102f38;border-color:#c67c19}
+.save-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0;padding:8px 10px;background:#eef6f5;border:1px solid #b6d8d4;border-radius:8px}
+.joint-ctrl{background:#fff;border:1px solid #dce6ea;border-radius:7px;padding:7px 8px;margin-bottom:7px}
+.joint-ctrl:last-child{margin-bottom:0}
+.joint-ctrl-head{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;margin-bottom:4px}
+.joint-ctrl-row{display:flex;gap:5px;align-items:center}
+.joint-ctrl-row input[type=number]{width:66px;font-family:var(--mono);font-weight:700;text-align:center;padding:2px 4px}
+.joint-ctrl-row input[type=range]{flex:1;min-width:60px}
+.joint-mini-btns{display:flex;gap:4px;margin-top:4px}
+.joint-mini-btns button{flex:1;padding:2px 4px;font-size:11px;font-family:var(--mono)}
+.h-quick{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.h-quick button{padding:4px 9px;font-family:var(--mono);font-size:12px}
 </style>
 </head>
 <body>
@@ -239,6 +298,7 @@ tr.highlight{background:#f0faf8}
         <option value="9600">9600 bps</option>
       </select>
       <button id="btnSerial" class="primary">连接串口</button>
+      <button id="btnResetMcu" disabled title="通过 CH340 DTR/RTS 复位 MCU 并尝试退出 STM32 ISP/BootLoader 模式">复位运行</button>
       <button id="btnKeilPoll">追踪 Keil 日志</button>
       <button id="btnEstop" class="danger" title="立即发送 $ESTOP# 切断所有舵机输出">急停 ESTOP</button>
     </div>
@@ -258,16 +318,22 @@ tr.highlight{background:#f0faf8}
     <span class="badge ok" id="bdFault">FAULT: 0</span>
     <span class="badge" id="bdYaw">YAW: +9.0° (18)</span>
     <span class="badge" id="bdFine">RH FINE: 0</span>
-    <span class="badge" id="bdNv">NV: 0/1024</span>
+    <span class="badge" id="bdMode">MODE: WALK</span>
+    <span class="badge" id="bdHeight">H: +0mm</span>
+    <span class="badge" id="bdSpeedAmp">SPD: 100% · AMP: 100%</span>
+    <span class="badge" id="bdPs2Key">PS2: 无按键</span>
+    <span class="badge" id="bdNv">XYZ: 0/1024</span>
+    <span class="badge" id="bdCfgNv">CFG: 0/64</span>
     <span class="badge" id="bdRxHz">RX: -- Hz</span>
   </div>
 </header>
 
 <nav class="tabs" aria-label="功能页">
   <button data-tab="monitor" class="active">1. 实时舵机监控 &amp; 3D姿态</button>
-  <button data-tab="designer">2. 步态辅助设计 &amp; 体检</button>
-  <button data-tab="cal">3. 四脚 XYZ 标定 &amp; 在线微调</button>
-  <button data-tab="keil">4. Keil4/5 Debug &amp; 内存解析</button>
+  <button data-tab="designer">2. 行走 / 奔跑调参 &amp; 数字闭环</button>
+  <button data-tab="posture">3. 高度 &amp; 关节独立调节</button>
+  <button data-tab="cal">4. 四脚 XYZ 标定 &amp; 虚拟手柄</button>
+  <button data-tab="keil">5. Keil4/5 Debug &amp; 内存解析</button>
 </nav>
 
 <main>
@@ -370,16 +436,213 @@ tr.highlight{background:#f0faf8}
   </div>
 </section>
 
-<!-- ==================== TAB 2: 步态辅助设计 ==================== -->
+<!-- ==================== TAB 2: 行走 / 奔跑调参 & 数字闭环 ==================== -->
 <section id="tab-designer" class="tab-pane">
+  <!-- 顶部通栏卡片: 遥控现实反馈 & 数字调参闭环 -->
+  <div class="card">
+    <div class="fb-head">
+      <div>
+        <h2 style="margin:0">
+          <span>🎮 遥控现实反馈 &amp; 数字调参闭环</span>
+          <span class="pill warn" id="fbConnPill">离线仿真模式</span>
+          <span class="badge" id="fbCfgSlotBadge" style="background:var(--brand-soft);color:var(--brand)">MCU 配置槽: 0 / 64</span>
+        </h2>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">
+          实时按键：<span class="mono" id="fbPs2State" style="color:var(--ink);font-weight:700">无按键</span>
+          &nbsp;|&nbsp;
+          <label style="cursor:pointer"><input type="checkbox" id="chkLiveSync" checked> 修改数值/现象修正时实时联动下发实机</label>
+        </div>
+      </div>
+      <div class="mode-switch" style="margin:0">
+        <button id="btnModeWalk" class="active" title="普通方向键执行行走模式">🚶 行走模式 (WALK)</button>
+        <button id="btnModeRun" title="普通方向键直接执行奔跑模式，无需按住L1">🏃 奔跑模式 (RUN)</button>
+        <button id="btnModePosture" title="锁定站立，进入高度与12关节独立调节">🐕 高度/关节模式</button>
+      </div>
+    </div>
+
+    <!-- 5 路直接数字输入模块（输入数值即可回车/失焦下发） -->
+    <div class="fb-tiles" style="grid-template-columns:repeat(5,1fr)">
+      <div class="fb-tile">
+        <div class="fb-tile-top"><span>当前模式直行步速</span><span id="fbSpeedRangeLbl">50..130%</span></div>
+        <div class="fb-num-row">
+          <button id="btnLiveSpdDec" style="padding:3px 7px">-10</button>
+          <input type="number" id="numLiveSpeed" min="50" max="160" step="1" value="100">
+          <button id="btnLiveSpdInc" style="padding:3px 7px">+10</button>
+        </div>
+        <div class="fb-tile-hint">实机: <span id="fbSpeedVal">100%</span> · 网页单向</div>
+      </div>
+      <div class="fb-tile">
+        <div class="fb-tile-top"><span>当前模式直行步幅</span><span id="fbAmpRangeLbl">50..100%</span></div>
+        <div class="fb-num-row">
+          <button id="btnLiveAmpDec" style="padding:3px 7px">-5</button>
+          <input type="number" id="numLiveAmp" min="50" max="115" step="1" value="100">
+          <button id="btnLiveAmpInc" style="padding:3px 7px">+5</button>
+        </div>
+        <div class="fb-tile-hint">实机: <span id="fbAmpVal">100%</span> · 网页单向</div>
+      </div>
+      <div class="fb-tile">
+        <div class="fb-tile-top"><span>直行偏航 (°)</span><span id="fbYawStepLbl">step 18</span></div>
+        <div class="fb-num-row">
+          <button id="btnLiveYawDec" style="padding:3px 7px">-0.5</button>
+          <input type="number" id="numLiveYaw" min="-6" max="10" step="0.5" value="9.0">
+          <button id="btnLiveYawInc" style="padding:3px 7px">+0.5</button>
+        </div>
+        <div class="fb-tile-hint">实机: <span id="fbYawVal">+9.0°</span> · 网页单向</div>
+      </div>
+      <div class="fb-tile">
+        <div class="fb-tile-top"><span>右后微调 (档)</span><span>-4..+4</span></div>
+        <div class="fb-num-row">
+          <button id="btnLiveFineDec" style="padding:3px 7px">-1</button>
+          <input type="number" id="numLiveFine" min="-4" max="4" step="1" value="0">
+          <button id="btnLiveFineInc" style="padding:3px 7px">+1</button>
+        </div>
+        <div class="fb-tile-hint">实机: <span id="fbFineVal">0</span> · 网页单向</div>
+      </div>
+      <div class="fb-tile">
+        <div class="fb-tile-top"><span>机身高度 (mm)</span><span>-30..+20</span></div>
+        <div class="fb-num-row">
+          <button id="btnLiveHeightDec" style="padding:3px 7px">-2</button>
+          <input type="number" id="numLiveHeight" min="-30" max="20" step="1" value="0">
+          <button id="btnLiveHeightInc" style="padding:3px 7px">+2</button>
+        </div>
+        <div class="fb-tile-hint">实机: <span id="fbHeightVal">+0mm</span> · 独立姿态</div>
+      </div>
+    </div>
+
+    <!-- 一键导入并保存到 MCU Flash -->
+    <div class="save-bar">
+      <button id="btnPushAllToMcu" class="primary">📤 实时保存并下发到 MCU (遥控器同步)</button>
+      <button id="btnSaveAllToMcu" class="danger" title="先实时保存并下发当前全部参数到 MCU，再独立写入 Flash 0x08037000 并 CRC 回读校验，断电重启保持">💾 独立存入 MCU Flash (断电重启保持)</button>
+      <button id="btnReadMcuCfg">📥 从 MCU 读取 ($CFG_GET)</button>
+      <button id="btnPullFromBoard">↔ 导回下方设计台预览</button>
+      <button id="btnBoardGaitReset" class="warn">🔄 恢复默认 ($CFG_RST)</button>
+      <span class="mono" id="fbSaveStatus" style="margin-left:auto;font-size:11px;color:var(--muted)">Flash 分区: 0x08037000 (4KiB)</span>
+    </div>
+
+    <!-- 隐藏保留旧 button ID 兼容 -->
+    <span class="hidden"><button id="btnPushToBoard"></button><button id="btnLiveSpdRst"></button><button id="btnLiveAmpRst"></button><button id="btnLiveYawRst"></button><button id="btnLiveFineRst"></button></span>
+
+    <div class="fb-split">
+      <div class="fb-box">
+        <h3>
+          <span>最近一次遥控试走自动体检</span>
+          <span style="display:flex;gap:4px">
+            <button id="btnRunCapture" style="padding:2px 7px;font-size:11px">手动记录</button>
+            <button id="btnRunClear" style="padding:2px 7px;font-size:11px">清空</button>
+          </span>
+        </h3>
+        <div id="ps2RunSummary">
+          <div style="color:var(--muted)">连接串口后，只要按手柄开始行走/奔跑（进入 <code>RUN</code> 状态），上位机就会自动记录峰值脉宽、帧间跳变与触限通道，并给出调节建议。</div>
+        </div>
+      </div>
+
+      <div class="fb-box">
+        <h3>
+          <span>看现象一键修正（闭环调参）</span>
+          <button id="btnDesignUndo" style="padding:2px 8px;font-size:11px" disabled>↩ 撤销上一步</button>
+        </h3>
+        <div class="symptom-grid">
+          <button data-symptom="driftLeft">↖️ 走直往左偏 <span class="mono" style="color:var(--muted)">(偏航-0.5°)</span></button>
+          <button data-symptom="driftRight">↗️ 走直往右偏 <span class="mono" style="color:var(--muted)">(偏航+0.5°)</span></button>
+          <button data-symptom="rearDrag">🦶 后脚/右后脚拖地</button>
+          <button data-symptom="frontDrag">🐾 前脚蹭地/绊倒</button>
+          <button data-symptom="tooFast">💨 太快/起步打滑</button>
+          <button data-symptom="tooSlow">🐢 太慢/迈步太小</button>
+          <button data-symptom="jitter">📳 发抖/舵机太冲</button>
+          <button data-symptom="resetDefault" class="warn">↩️ 一键回 V24 标准</button>
+        </div>
+        <div id="fbLastFixLog" style="margin-top:6px;color:var(--brand);font-family:var(--mono);font-size:11px">
+          提示：可直接修改上方数字或点现象按钮试走，满意后点“一键导入并保存到 MCU (Flash)”掉电保存。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 双栏卡片: 行走模式 (WALK) 与 奔跑模式 (RUN) 独立四向参数 -->
+  <div class="card">
+    <h2>
+      <span>行走模式 &amp; 奔跑模式 · 独立四向参数设置</span>
+      <span style="font-size:12px;font-weight:400;color:var(--muted)">单向控制：仅网页端调参与保存；PS2 手柄已禁用所有调参/标定/保存，仅用于运动与 <code>SELECT+L1</code> 切行走/奔跑</span>
+    </h2>
+    <div class="grid-2">
+      <!-- WALK PANEL -->
+      <div class="mode-panel active-mode" id="panelWalk">
+        <h3>
+          <span>🚶 行走模式 (WALK) <span class="mode-active-tag" id="walkModeTag">● 当前生效</span></span>
+          <span style="display:flex;gap:5px">
+            <button id="btnUseWalkMode">切到行走模式</button>
+            <button id="btnApplyWalk" class="primary">下发并启用行走</button>
+          </span>
+        </h3>
+        <div style="font-size:11px;color:var(--muted);margin:-2px 0 6px">行走档下 <code>↑↓←→</code> 与 <code>L1+↑↓←→</code> 均用本表参数</div>
+        <div class="mode-sync-bar">
+          <label><input type="checkbox" id="chkWalkSyncFB" checked> 前进/后退参数一致</label>
+          <label><input type="checkbox" id="chkWalkSyncLR" checked> 左转/右转参数一致</label>
+        </div>
+        <table class="mode-table">
+          <thead><tr><th>方向</th><th>速度 (50..130%)</th><th>步幅 (50..100%)</th><th>备注</th></tr></thead>
+          <tbody id="walkParamBody"></tbody>
+        </table>
+        <div class="mode-pad" id="walkPad">
+          <button data-wkey="0010">↑ 按住前进</button>
+          <button data-wkey="0410">L1+↑ Trot行走前</button>
+          <button data-wkey="0040">↓ 按住后退</button>
+          <button data-wkey="0080">← 按住左转</button>
+          <button data-wkey="0020">→ 按住右转</button>
+        </div>
+      </div>
+
+      <!-- RUN PANEL -->
+      <div class="mode-panel" id="panelRun">
+        <h3>
+          <span>🏃 奔跑模式 (RUN) <span class="mode-active-tag" id="runModeTag">未激活</span></span>
+          <span style="display:flex;gap:5px">
+            <button id="btnUseRunMode">切到奔跑模式</button>
+            <button id="btnApplyRun" class="primary">下发并启用奔跑</button>
+          </span>
+        </h3>
+        <div style="font-size:11px;color:var(--muted);margin:-2px 0 6px">奔跑档下 <code>↑↓←→</code> 与 <code>L1+↑↓←→</code> 均用本表参数</div>
+        <div class="mode-sync-bar">
+          <label><input type="checkbox" id="chkRunSyncFB" checked> 前进/后退参数一致</label>
+          <label><input type="checkbox" id="chkRunSyncLR" checked> 左转/右转参数一致</label>
+          <label>直行偏航: <input type="number" id="numRunYaw" min="-6" max="10" step="0.5" value="9.0" style="width:62px;font-family:var(--mono);font-weight:700"> °</label>
+        </div>
+        <table class="mode-table">
+          <thead><tr><th>方向</th><th>速度 (50..160%)</th><th>步幅 (50..115%)</th><th>备注</th></tr></thead>
+          <tbody id="runParamBody"></tbody>
+        </table>
+        <div class="mode-pad" id="runPad">
+          <button data-wkey="0410">↑ 按住奔跑前进</button>
+          <button data-wkey="0440">↓ 按住奔跑后退</button>
+          <button data-wkey="0480">← 按住奔跑左转</button>
+          <button data-wkey="0420">→ 按住奔跑右转</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="grid-design">
     <div class="card">
       <h2>
-        <span>步态参数调参台</span>
+        <span>极简步态调节台</span>
         <button id="btnResetDesign" class="warn">还原 V24 默认</button>
       </h2>
-      <div class="param-row">
-        <div class="param-label"><span>目标对比/编辑步态</span></div>
+      <h3>1. 一键预设风格（已全部通过 6 项安全体检）</h3>
+      <div class="preset-grid" id="simplePresetGrid">
+        <button class="preset-btn" data-preset="stable"><strong>🐢 稳健防滑</strong><span>慢速稳重 · 适合初次落地</span></button>
+        <button class="preset-btn active" data-preset="standard"><strong>⚖️ V24 标准</strong><span>原版 1.5s 周期 · 默认基准</span></button>
+        <button class="preset-btn" data-preset="gentle"><strong>🦵 小步防拖</strong><span>短步高抬 · 防滑防绊</span></button>
+        <button class="preset-btn" data-preset="brisk"><strong>🏃 轻快步态</strong><span>提速轻盈 · 响应更快</span></button>
+      </div>
+
+      <h3>2. 核心 4 项极简滑块（免懂运动学）</h3>
+      <div id="simpleSliders" class="param-group"></div>
+      <div style="font-size:11px;color:var(--muted);margin:-4px 0 8px">
+        注：<strong>速度 / 步幅 / 偏航</strong> 可免重刷实时下发遥测版固件；<strong>抬腿高度</strong> 需点击右侧“生成并下载 generate.py”重编译生效。
+      </div>
+
+      <div class="param-row" style="margin-bottom:8px">
+        <div class="param-label"><span>右侧图表/体检预览步态</span></div>
         <select id="desGait" style="width:100%">
           <option value="long" selected>L1+↑ 前进 Trot (主力步态)</option>
           <option value="back">L1+↓ 后退 Trot (逆序镜像)</option>
@@ -392,24 +655,29 @@ tr.highlight{background:#f0faf8}
           <option value="walkR">→ 右转 Walk</option>
         </select>
       </div>
-      <div id="desParams"></div>
-      <div class="param-group">
-        <div class="param-group-title"><span>预设方案管理 (localStorage)</span></div>
-        <div style="display:flex;gap:5px;margin-bottom:6px">
-          <input type="text" id="presetName" placeholder="方案名，如 稳健高抬腿" style="flex:1">
-          <button id="btnSavePreset" class="primary">保存</button>
+
+      <details class="expert-box">
+        <summary>⚙️ 展开全部 20 项底层参数 (专家模式)</summary>
+        <div id="desParams"></div>
+        <div class="param-group" style="margin-bottom:0">
+          <div class="param-group-title"><span>预设方案管理 (localStorage)</span></div>
+          <div style="display:flex;gap:5px;margin-bottom:6px">
+            <input type="text" id="presetName" placeholder="方案名，如 稳健高抬腿" style="flex:1">
+            <button id="btnSavePreset" class="primary">保存</button>
+          </div>
+          <div style="display:flex;gap:5px;margin-bottom:6px">
+            <select id="presetList" style="flex:1"></select>
+            <button id="btnLoadPreset">加载</button>
+            <button id="btnDelPreset">删</button>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <button id="btnExportJson">导出 JSON</button>
+            <button id="btnImportJson">导入 JSON</button>
+            <input type="file" id="fileImportJson" accept=".json" class="hidden">
+          </div>
         </div>
-        <div style="display:flex;gap:5px;margin-bottom:6px">
-          <select id="presetList" style="flex:1"></select>
-          <button id="btnLoadPreset">加载</button>
-          <button id="btnDelPreset">删</button>
-        </div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap">
-          <button id="btnExportJson">导出 JSON</button>
-          <button id="btnImportJson">导入 JSON</button>
-          <input type="file" id="fileImportJson" accept=".json" class="hidden">
-        </div>
-      </div>
+      </details>
+
       <div class="toolbar">
         <button id="btnPreviewInMonitor" class="primary" style="flex:1">送到 3D 监控仿真</button>
       </div>
@@ -475,7 +743,76 @@ tr.highlight{background:#f0faf8}
   </div>
 </section>
 
-<!-- ==================== TAB 3: 四脚 XYZ 标定 & 在线微调 ==================== -->
+<!-- ==================== TAB 3: 高度 & 关节独立调节 ==================== -->
+<section id="tab-posture" class="tab-pane">
+  <div class="card">
+    <div class="fb-head">
+      <div>
+        <h2 style="margin:0">
+          <span>🐕 独立模式：机身高度 &amp; 12 关节姿态调节</span>
+          <span class="pill warn" id="poseModePill">当前非姿态模式</span>
+        </h2>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px">
+          进入姿态模式后会锁定站立、禁止误触行走；可安全调节机身高度（-30..+20 mm）和 12 个关节（±120 μs），并独立存入 MCU Flash（<code>0x08037000</code>）。保存后自动解锁回行走/奔跑，PS2 手柄端仅用于运动控制、不可改参。
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+        <button id="btnPoseEnter" class="primary">进入独立姿态模式 ($MODE,2)</button>
+        <button id="btnPoseExitWalk">退出→行走</button>
+        <button id="btnPoseExitRun">退出→奔跑</button>
+        <label style="font-size:12px;cursor:pointer"><input type="checkbox" id="chkPoseLive" checked> 实时下发</label>
+      </div>
+    </div>
+
+    <div class="save-bar" style="margin-top:4px">
+      <button id="btnPosePushAll" class="primary">📤 实时保存并下发姿态 ($HEIGHT+$JOINTS)</button>
+      <button id="btnPoseSaveMcu" class="danger">💾 独立存入 MCU Flash (断电重启保持)</button>
+      <button id="btnPoseReadMcu">📥 从 MCU 读取</button>
+      <button id="btnPoseReset" class="warn">🔄 高度与 12 关节全部归零 ($POSERST)</button>
+      <span class="mono" id="poseSaveStatus" style="font-size:11px;color:var(--muted)"></span>
+      <span class="mono" id="poseBudgetLbl" style="margin-left:auto;font-size:12px;font-weight:700;color:var(--brand)">站姿总脉宽: 18396 / 19450 μs</span>
+    </div>
+
+    <div class="grid-2" style="margin-top:10px">
+      <div class="mode-panel">
+        <h3>
+          <span>整机高度调节（非线性 IK 查表）</span>
+          <span class="mono" id="poseHeightValLbl" style="color:var(--brand);font-size:15px">+0 mm</span>
+        </h3>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:6px">
+          正数抬高机身（腿伸直），负数降低机身（下蹲）。与行走/奔跑、XYZ 标定自动叠加且硬限幅 <code>≤19486 μs</code>。
+        </div>
+        <div class="param-input">
+          <input type="range" id="rngPoseHeight" min="-30" max="20" step="1" value="0">
+          <input type="number" id="numPoseHeight" min="-30" max="20" step="1" value="0" style="width:74px;font-family:var(--mono);font-weight:700;text-align:center">
+          <span class="mono">mm</span>
+        </div>
+        <div class="h-quick">
+          <button data-hpreset="-20">-20mm 下蹲</button>
+          <button data-hpreset="-10">-10mm 偏低</button>
+          <button data-hpreset="0">0mm 标准</button>
+          <button data-hpreset="10">+10mm 偏高</button>
+          <button data-hpreset="20">+20mm 最高</button>
+        </div>
+      </div>
+
+      <div class="mode-panel" style="padding:8px">
+        <div style="font-size:12px;font-weight:700;margin-bottom:4px;color:var(--muted)">实时姿态侧视预览 (X-Z · 虚线=标准站姿)</div>
+        <div class="canvas-box"><canvas id="cvPosture" width="560" height="195"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>
+      <span>12 路关节独立偏移调节（M01..M12 · 范围 ±120 μs ≈ ±10.8°）</span>
+      <span style="font-size:12px;font-weight:400;color:var(--muted)">可输入数字、拖动滑块或点 -5 / -1 / 0 / +1 / +5 · 实际输出仍受原 V24 安全窗口限幅保护</span>
+    </h2>
+    <div class="grid-4" id="postureJointGrid"></div>
+  </div>
+</section>
+
+<!-- ==================== TAB 4: 四脚 XYZ 标定 & 在线微调 ==================== -->
 <section id="tab-cal" class="tab-pane">
   <div class="card">
     <h2>
@@ -569,8 +906,14 @@ tr.highlight{background:#f0faf8}
 
     <div class="card">
       <h2>
-        <span>V24 原版 RAM 符号地址速查表（来自 <code>CoursePS2.map</code>）</span>
-        <button id="btnCopyWatch">复制一键命令</button>
+        <span>RAM 符号地址速查表（来自 <code>CoursePS2.map</code>）</span>
+        <span style="display:flex;gap:6px;align-items:center">
+          <select id="ramMapProfile" title="选择固件内存布局">
+            <option value="telemetry" selected>V25 遥测版 (当前编译)</option>
+            <option value="legacy">原版 V24 (无遥测)</option>
+          </select>
+          <button id="btnCopyWatch">复制一键命令</button>
+        </span>
       </h2>
       <div style="overflow-x:auto">
         <table>
@@ -585,7 +928,7 @@ tr.highlight{background:#f0faf8}
         <code>LOG &gt; dog_debug.log</code> + <code>dog_sim_stream()</code>（软件仿真自动推流）。
       </div>
       <div class="note warn">
-        <strong>警告：</strong>上述固定地址对应未开启遥测的原版 <code>CoursePS2_TrotV24.hex</code>。若修改源码重新编译，请先在 <code>USER/Listings/CoursePS2.map</code> 中核对新地址！
+        <strong>提示：</strong>请确保上方下拉框与当前烧录的固件版本一致。若选择“V25 遥测版”，转储范围应为 <code>d 0x20000000, 0x200004AF</code>；原版无遥测 V24 为 <code>d 0x20000000, 0x2000016F</code>。若再次修改源码重编译，请同步核对新 <code>USER/Listings/CoursePS2.map</code>！
       </div>
     </div>
   </div>
@@ -660,7 +1003,7 @@ const V24_DEFAULTS = {
   USE_CAL_PREVIEW: false,
 };
 
-const RAM_MAP = [
+const RAM_MAP_LEGACY = [
   ['heartbeat',  '0x20000000', 'u32', 4,  '主循环心跳帧号'],
   ['nv_state',   '0x2000000C', 'u8',  1,  'Flash 状态(0空/1写/2完/3败)'],
   ['nv_index',   '0x2000000D', 'u8',  1,  '当前写入半字索引(0..15)'],
@@ -683,6 +1026,48 @@ const RAM_MAP = [
   ['us[12]',     '0x200000E8', 'u16×12',24,'TIM1当前锁存脉宽(μs)'],
   ['Data[9]',    '0x20000160', 'u8×9', 9, 'PS2手柄原始SPI报文'],
 ];
+const RAM_MAP_TELEMETRY = [
+  ['heartbeat',  '0x20000000', 'u32', 4,  '主循环心跳帧号'],
+  ['nv_state',   '0x2000000C', 'u8',  1,  'XYZ Flash 状态(0空/1写/2完/3败)'],
+  ['nv_index',   '0x2000000D', 'u8',  1,  'XYZ Flash 写入半字索引'],
+  ['nv_next',    '0x2000000E', 'u16', 2,  'XYZ Flash 下一槽位(0..1024)'],
+  ['drive_mode', '0x20000010', 'u8',  1,  '模式(0行走/1奔跑/2高度关节)'],
+  ['prev_drive_mode','0x20000011','u8',1, '姿态模式前保存的驱动模式'],
+  ['cfg_walk_spd[4]','0x20000012','u8×4',4,'行走四向速度%(前后左右)'],
+  ['cfg_walk_amp[4]','0x20000016','u8×4',4,'行走四向步幅%(前后左右)'],
+  ['cfg_run_spd[4]','0x2000001A','u8×4',4, '奔跑四向速度%(前后左右)'],
+  ['cfg_run_amp[4]','0x2000001E','u8×4',4, '奔跑四向步幅%(前后左右)'],
+  ['body_height_mm','0x20000022','s8', 1,  '机身高度偏移(-30..+20mm)'],
+  ['cfg_nv_state','0x20000023','u8',  1,  '配置 Flash 写入状态'],
+  ['phase',      '0x20000024', 'u8',  1,  '状态机(0..6)'],
+  ['fine_step',  '0x20000028', 's32', 4,  'RH临时高度微调(-4..+4)'],
+  ['yaw_delta',  '0x2000002C', 's32', 4,  '偏航档偏移(相对+18)'],
+  ['telem_dir',  '0x20000030', 'u8',  1,  '遥测镜像动作命令'],
+  ['telem_pos',  '0x20000032', 'u16', 2,  '遥测镜像轨迹帧索引'],
+  ['telem_key',  '0x20000034', 'u16', 2,  '遥测镜像按键位图'],
+  ['ack_left',   '0x20000036', 'u8',  1,  '蜂鸣器/LED剩余tick'],
+  ['cal_leg',    '0x20000037', 'u8',  1,  '标定选中腿(单向模式固定4)'],
+  ['cfg_nv_next','0x2000003A', 'u16', 2,  '配置 Flash 下一槽位(0..64)'],
+  ['telem_force_cfg','0x20000043','u8',1, '待推送 @CFG 标志'],
+  ['telem_cfg_watch','0x20000048','u8',1, '配置 Flash 保存完成监控'],
+  ['dir',        '0x20000054', 'u8',  1,  '当前动作命令(1..10)'],
+  ['pos',        '0x20000058', 'u16', 2,  '当前轨迹帧索引'],
+  ['mask',       '0x2000008C', 'u16', 2,  '舵机使能掩码(0x0FFF全开)'],
+  ['frame',      '0x20000090', 'u32', 4,  'TIM1 50Hz 帧计数'],
+  ['fault',      '0x20000094', 'u8',  1,  '保护锁定标志(1=已断输出)'],
+  ['total',      '0x20000098', 'u16', 2,  'TIM1中断总脉宽(μs)'],
+  ['xyz_mm[12]', '0x200000D0', 's8×12',12,'当前4腿XYZ标定(mm)'],
+  ['saved_mm[12]','0x200000DC','s8×12',12,'Flash已存XYZ标定(mm)'],
+  ['joint_trim[12]','0x200000E8','s8×12',12,'解算后关节零偏(μs)'],
+  ['pose_joint_us[12]','0x20000114','s8×12',12,'12路独立关节偏移(μs)'],
+  ['next_us[12]','0x20000400', 'u16×12',24,'主循环输出目标脉宽(μs)'],
+  ['us[12]',     '0x20000418', 'u16×12',24,'TIM1当前锁存脉宽(μs)'],
+  ['Data[9]',    '0x20000490', 'u8×9', 9, 'PS2手柄原始SPI报文'],
+];
+const RAM_ADDR_PROFILES = {
+  telemetry: { cal_leg:0x20000037, dir:0x20000054, pos:0x20000058, mask:0x2000008C, frame:0x20000090, fault:0x20000094, phase:0x20000024, fine:0x20000028, yaw:0x2000002C, xyz:0x200000D0, saved:0x200000DC, trim:0x200000E8, next:0x20000400, data:0x20000490, mode:0x20000010, height:0x20000022, cfgNext:0x2000003A },
+  legacy:    { cal_leg:0x2000001D, dir:0x2000002A, pos:0x2000002E, mask:0x20000048, frame:0x2000004C, fault:0x20000050, phase:0x20000010, fine:0x20000014, yaw:0x20000018, xyz:0x2000008C, saved:0x20000098, trim:0x200000A4, next:0x200000D0, data:0x20000160, mode:0, height:0, cfgNext:0 },
+};
 
 const rad = d => d * Math.PI / 180;
 const deg = r => r * 180 / Math.PI;
@@ -1133,8 +1518,41 @@ const state = {
     saved_mm: new Array(12).fill(0),
     joint_trim: new Array(12).fill(0),
     key: 0,
+    speed_pct: 100,
+    amp_pct: 100,
+    drive_mode: 0,
+    body_height_mm: 0,
+    cfg_nv_next: 0,
     maxDelta: 0,
   },
+  // V25 独立行走/奔跑/高度/关节配置（与 MCU 0x08037000 对应）
+  mcuCfg: {
+    drive_mode: 0,
+    lastDriveMode: 0,
+    cfg_nv_next: 0,
+    yaw_delta: 0,
+    fine_step: 0,
+    body_height_mm: 0,
+    walk: [[100,100],[100,100],[100,100],[100,100]],
+    run:  [[115,100],[115,100],[110,100],[110,100]],
+    pose_joint_us: new Array(12).fill(0),
+    walkSyncFB: true, walkSyncLR: true,
+    runSyncFB: true,  runSyncLR: true,
+  },
+  cfgSyncToast: false,
+  webSavedAt: '',
+  hasLocalDraft: false,
+  initialCfgChecked: false,
+  forceApplyMcuCfg: false,
+  mcuRamSig: '',
+  mcuFlashSig: '',
+  pushErrSeen: '',
+  pendingXyzFlashSave: false,
+  pushingCfg: false,
+  verifyPushSnap: null,
+  lastLiveDriveMode: null,
+  walkRunLiveTimer: null,
+  topLiveTimer: null,
   // 示波器 & 录制
   scopeBuf: [],
   scopePaused: false,
@@ -1143,17 +1561,31 @@ const state = {
   trail: [[], [], [], []],
   // 步态设计参数
   design: Object.assign({}, V24_DEFAULTS),
+  designHistory: [],
   designGaitKey: 'long',
   designCtx: BASE_CTX,
+  activeSimplePreset: 'standard',
+  liveSyncTimer: null,
+  // 遥控试走自动捕获
+  ps2Run: {
+    active: false, manual: false, dir: 0, startT: 0, lastT: 0, frames: 0,
+    maxSum: 0, maxDelta: 0, minS22: 9999, faultSeen: false,
+    nearLim: {}, hitLim: {}, yawDelta: 0, fineStep: 0, speedPct: 100, ampPct: 100,
+  },
+  lastRunReport: null,
+  lastBoardTune: null,
   // 标定编辑数组
   calXyz: new Array(12).fill(0),
   calAxis: 'z',
   // 串口
   port: null, writer: null, reader: null, reading: false, serialBuf: '',
-  serialNeedSync: false, serialRxCount: 0, serialRxHz: 0, serialRxLastT: performance.now(),
+  serialNeedSync: false, serialRxCount: 0, serialRxTotal: 0, serialRxHz: 0, serialRxLastT: performance.now(),
+  serialRetryTimer: null, serialHintTimer: null, serialIspWarned: false,
+  fwLiveGait: null, fwVersion: 0, lastSentCmd: '',
+  serialTxQueue: Promise.resolve(),
   vpadTimer: null, vpadKey: null,
   // Keil
-  keilPollTimer: null, keilOffset: 0, keilFrames: [], keilPlayIdx: 0,
+  keilPollTimer: null, keilOffset: 0, keilFrames: [], keilPlayIdx: 0, ramProfile: 'telemetry',
   lastToast: 0,
 };
 
@@ -1186,6 +1618,11 @@ function parseDogLine(line) {
   const nums = parts.slice(0, 59).map(v => parseInt(v, 10));
   if (nums.some(n => !Number.isFinite(n))) return null;
   const key = parts[59] ? (parseInt(parts[59], 16) || 0) : 0;
+  const speed_pct = parts[60] !== undefined ? clamp(parseInt(parts[60], 10) || 100, 50, 160) : 100;
+  const amp_pct = parts[61] !== undefined ? clamp(parseInt(parts[61], 10) || 100, 50, 115) : 100;
+  const drive_mode = parts[62] !== undefined ? clamp(parseInt(parts[62], 10) || 0, 0, 2) : 0;
+  const body_height_mm = parts[63] !== undefined ? clamp(parseInt(parts[63], 10) || 0, -30, 20) : 0;
+  const cfg_nv_next = parts[64] !== undefined ? (parseInt(parts[64], 10) || 0) : 0;
   return {
     frame: nums[0], fault: nums[1], mask: nums[2], phase: nums[3],
     dir: nums[4], pos: nums[5], yaw_delta: nums[6], fine_step: nums[7],
@@ -1195,12 +1632,57 @@ function parseDogLine(line) {
     saved_mm: nums.slice(35, 47),
     joint_trim: nums.slice(47, 59),
     key,
+    speed_pct,
+    amp_pct,
+    drive_mode,
+    body_height_mm,
+    cfg_nv_next,
+    hasLiveGait: parts.length >= 62,
+    fwVer: parts.length >= 65 ? 3 : (parts.length >= 62 ? 2 : 1),
   };
 }
 
-// 解析 Keil uVision Command "d 0x20000000, 0x2000016F" 输出
+function parseCfgLine(line) {
+  const idx = line.indexOf('@CFG,');
+  if (idx < 0) return null;
+  const parts = line.slice(idx + 5).trim().split(',').map(v => parseInt(v, 10));
+  if (parts.length < 33 || parts.some(n => !Number.isFinite(n))) return null;
+  const walk = [0,1,2,3].map(i => [parts[5 + 2*i], parts[6 + 2*i]]);
+  const run  = [0,1,2,3].map(i => [parts[13 + 2*i], parts[14 + 2*i]]);
+  return {
+    drive_mode: clamp(parts[0], 0, 2),
+    cfg_nv_next: parts[1],
+    yaw_delta: parts[2],
+    fine_step: parts[3],
+    body_height_mm: clamp(parts[4], -30, 20),
+    walk,
+    run,
+    pose_joint_us: parts.slice(21, 33).map(v => clamp(v, -120, 120)),
+  };
+}
+
+function decodePs2Key(key) {
+  if (!key) return '无按键';
+  const bits = [
+    [0x0001,'SELECT'],[0x0008,'START'],[0x0100,'L2'],[0x0200,'R2'],
+    [0x0400,'L1'],[0x0800,'R1'],[0x0010,'↑'],[0x0040,'↓'],
+    [0x0080,'←'],[0x0020,'→'],[0x1000,'△'],[0x2000,'○'],
+    [0x4000,'×'],[0x8000,'□'],
+  ];
+  const names = bits.filter(([m]) => key & m).map(([, n]) => n);
+  const combos = {
+    0x0410:'前进Trot', 0x0440:'后退Trot', 0x0810:'慢速Trot',
+    0x0480:'左转Trot', 0x0420:'右转Trot',
+    0x0401:'切换行走/奔跑', 0x0300:'架空自检',
+  };
+  const label = names.length ? names.join('+') : `0x${key.toString(16).toUpperCase().padStart(4,'0')}`;
+  return combos[key] ? `${label} (${combos[key]})` : label;
+}
+
+// 解析 Keil uVision Command "d 0x20000000, 0x2000044F" (遥测版) 或 "0x2000016F" (原版) 输出
 function parseKeilMemDump(text) {
   const mem = new Map();
+  let maxAddr = 0;
   const lines = text.split(/\r?\n/);
   for (const raw of lines) {
     const line = raw.trim();
@@ -1222,26 +1704,34 @@ function parseKeilMemDump(text) {
         mem.set(addr++, (v >> 16) & 0xFF); mem.set(addr++, (v >> 24) & 0xFF);
       } else break;
     }
+    if (addr > maxAddr) maxAddr = addr;
   }
   if (mem.size < 0x100) return null;
+  const useProfile = maxAddr >= 0x200003A0 ? 'telemetry' : (state.ramProfile || 'legacy');
+  const A = RAM_ADDR_PROFILES[useProfile] || RAM_ADDR_PROFILES.legacy;
   const u8  = a => mem.get(a) ?? 0;
   const s8  = a => { const v = u8(a); return v >= 128 ? v - 256 : v; };
   const u16 = a => u8(a) | (u8(a + 1) << 8);
   const u32 = a => (u8(a) | (u8(a+1)<<8) | (u8(a+2)<<16) | (u8(a+3)<<24)) >>> 0;
   const s32 = a => { const v = u32(a); return v >= 0x80000000 ? v - 0x100000000 : v; };
-  const next_us = Array.from({length:12}, (_, i) => u16(0x200000D0 + 2 * i));
-  const xyz_mm  = Array.from({length:12}, (_, i) => s8(0x2000008C + i));
-  const saved_mm = Array.from({length:12}, (_, i) => s8(0x20000098 + i));
-  const joint_trim = Array.from({length:12}, (_, i) => s8(0x200000A4 + i));
-  const d1 = u8(0x20000161), d2 = u8(0x20000162), d3 = u8(0x20000163), d4 = u8(0x20000164);
+  const next_us = Array.from({length:12}, (_, i) => u16(A.next + 2 * i));
+  const xyz_mm  = Array.from({length:12}, (_, i) => s8(A.xyz + i));
+  const saved_mm = Array.from({length:12}, (_, i) => s8(A.saved + i));
+  const joint_trim = Array.from({length:12}, (_, i) => s8(A.trim + i));
+  const d1 = u8(A.data + 1), d2 = u8(A.data + 2), d3 = u8(A.data + 3), d4 = u8(A.data + 4);
   const key = ((d1 === 0x73 || d1 === 0x41) && d2 === 0x5A) ? (0xFFFF ^ (d3 | (d4 << 8))) : 0;
   return {
-    frame: u32(0x2000004C), fault: u8(0x20000050), mask: u16(0x20000048),
-    phase: u8(0x20000010), dir: u8(0x2000002A), pos: u16(0x2000002E),
-    yaw_delta: s32(0x20000018), fine_step: s32(0x20000014),
-    cal_leg: u8(0x2000001D), nv_next: u16(0x2000000E),
+    frame: u32(A.frame), fault: u8(A.fault), mask: u16(A.mask),
+    phase: u8(A.phase || 0x20000010), dir: u8(A.dir), pos: u16(A.pos),
+    yaw_delta: s32(A.yaw || 0x20000018), fine_step: s32(A.fine || 0x20000014),
+    cal_leg: u8(A.cal_leg), nv_next: u16(0x2000000E),
     total: next_us.reduce((a, b) => a + b, 0),
     next_us, xyz_mm, saved_mm, joint_trim, key,
+    speed_pct: 100,
+    amp_pct: 100,
+    drive_mode: A.mode ? u8(A.mode) : 0,
+    body_height_mm: A.height ? s8(A.height) : 0,
+    cfg_nv_next: A.cfgNext ? u16(A.cfgNext) : 0,
   };
 }
 
@@ -1258,6 +1748,20 @@ function applyLiveFrame(pkt, syncCal = false) {
   lv.saved_mm = pkt.saved_mm.slice();
   lv.joint_trim = pkt.joint_trim.slice();
   lv.key = pkt.key || 0;
+  lv.speed_pct = pkt.speed_pct ?? 100;
+  lv.amp_pct = pkt.amp_pct ?? 100;
+  if (pkt.drive_mode !== undefined) {
+    if (state.source === 'serial' && !state.pushingCfg && state.lastLiveDriveMode !== null && pkt.drive_mode !== state.lastLiveDriveMode) {
+      state.mcuCfg.drive_mode = pkt.drive_mode;
+      if (pkt.drive_mode !== 2) state.mcuCfg.lastDriveMode = pkt.drive_mode;
+      logTerm(`[模式切换] 实机当前切换为 ${['行走(WALK)','奔跑(RUN)','姿态(POSTURE)'][pkt.drive_mode] || pkt.drive_mode}`);
+      renderSyncBadges();
+    }
+    if (state.source === 'serial') state.lastLiveDriveMode = pkt.drive_mode;
+    lv.drive_mode = pkt.drive_mode;
+  }
+  if (pkt.body_height_mm !== undefined) lv.body_height_mm = pkt.body_height_mm;
+  if (pkt.cfg_nv_next !== undefined) lv.cfg_nv_next = pkt.cfg_nv_next;
   let md = 0;
   for (let k = 0; k < 12; k++) md = Math.max(md, Math.abs(lv.next_us[k] - lv.prev_us[k]));
   lv.maxDelta = md;
@@ -1274,7 +1778,63 @@ function applyLiveFrame(pkt, syncCal = false) {
   if (calFineEl) {
     calFineEl.textContent = `${lv.fine_step >= 0 ? '+' : ''}${lv.fine_step}`;
   }
+  if (state.source === 'serial') {
+    trackPs2Feedback(lv);
+  }
   pushScopeSample();
+}
+
+function trackPs2Feedback(lv) {
+  // 1) 监测手柄直接改变的板卡在线步态参数
+  const sig = `${lv.speed_pct}|${lv.amp_pct}|${lv.yaw_delta}|${lv.fine_step}`;
+  if (state.lastBoardTune && state.lastBoardTune !== sig) {
+    const [osp, oam, oyd, ofs] = state.lastBoardTune.split('|').map(Number);
+    const diffs = [];
+    if (lv.speed_pct !== osp) diffs.push(`步速 ${osp}%→${lv.speed_pct}%`);
+    if (lv.amp_pct !== oam) diffs.push(`步幅 ${oam}%→${lv.amp_pct}%`);
+    if (lv.yaw_delta !== oyd) diffs.push(`偏航 ${((YAW_DEFAULT+oyd)*0.5).toFixed(1)}°→${((YAW_DEFAULT+lv.yaw_delta)*0.5).toFixed(1)}°`);
+    if (lv.fine_step !== ofs) diffs.push(`RH微调 ${ofs}→${lv.fine_step}`);
+    if (diffs.length) logTerm(`[遥控反馈] 参数变化: ${diffs.join(' · ')}`);
+  }
+  state.lastBoardTune = sig;
+
+  // 2) 自动录制进入 RUN 状态的试走体检统计
+  const r = state.ps2Run;
+  const now = performance.now();
+  const isWalking = lv.phase === 3;
+  if (isWalking && !r.active && !r.manual) {
+    r.active = true; r.dir = lv.dir; r.startT = now; r.lastT = now; r.frames = 0;
+    r.maxSum = 0; r.maxDelta = 0; r.minS22 = 9999; r.faultSeen = false;
+    r.nearLim = {}; r.hitLim = {};
+    r.yawDelta = lv.yaw_delta; r.fineStep = lv.fine_step;
+    r.speedPct = lv.speed_pct; r.ampPct = lv.amp_pct;
+  }
+  if (r.active) {
+    r.lastT = now; r.frames++;
+    if (lv.dir) r.dir = lv.dir;
+    if (lv.total > r.maxSum) r.maxSum = lv.total;
+    if (lv.maxDelta > r.maxDelta) r.maxDelta = lv.maxDelta;
+    if (lv.next_us[10] < r.minS22) r.minS22 = lv.next_us[10];
+    if (lv.fault) r.faultSeen = true;
+    r.yawDelta = lv.yaw_delta; r.fineStep = lv.fine_step;
+    r.speedPct = lv.speed_pct; r.ampPct = lv.amp_pct;
+    for (let k = 0; k < 12; k++) {
+      const v = lv.next_us[k], lo = V24_LOW[k], hi = V24_HIGH[k];
+      if (v <= lo || v >= hi || (k === 10 && v < S22_MIN_US)) r.hitLim[SERVO_META[k].m] = true;
+      else if (v - lo <= 8 || hi - v <= 8 || (k === 10 && v < S22_FLOOR)) r.nearLim[SERVO_META[k].m] = true;
+    }
+    if (!isWalking && !r.manual) {
+      r.active = false;
+      state.lastRunReport = {
+        dir: r.dir, durS: Math.max(0.1, (now - r.startT) / 1000), frames: r.frames,
+        maxSum: r.maxSum, maxDelta: r.maxDelta, minS22: r.minS22, faultSeen: r.faultSeen,
+        nearLim: Object.keys(r.nearLim), hitLim: Object.keys(r.hitLim),
+        yawDelta: r.yawDelta, fineStep: r.fineStep, speedPct: r.speedPct, ampPct: r.ampPct,
+        ts: new Date().toLocaleTimeString('zh-CN', {hour12:false}),
+      };
+      logTerm(`[试走体检] ${DIR_NAMES[r.dir] || r.dir} ${state.lastRunReport.durS.toFixed(1)}s | maxΣ=${r.maxSum} | maxΔ=${r.maxDelta} | 触限:${state.lastRunReport.hitLim.join(',') || '无'}`);
+    }
+  }
 }
 
 function pushScopeSample() {
@@ -1322,36 +1882,96 @@ async function toggleSerial() {
     state.reading = true;
     state.serialNeedSync = true;
     state.serialRxCount = 0;
+    state.serialRxTotal = 0;
     state.serialRxHz = 0;
+    state.serialIspWarned = false;
+    state.fwLiveGait = null; state.fwVersion = 0; state.lastSentCmd = '';
     state.serialRxLastT = performance.now();
+    state.initialCfgChecked = false;
+    state.forceApplyMcuCfg = false;
+    state.lastLiveDriveMode = null;
+    state.serialTxQueue = Promise.resolve();
     setSource('serial');
     document.getElementById('btnSerial').textContent = '断开串口';
     document.getElementById('btnSerial').classList.remove('primary');
     document.getElementById('btnSerial').classList.add('danger');
+    document.getElementById('btnResetMcu').disabled = false;
     updateCalSerialNote();
     logTerm(`[串口] 已连接 (${baud} bps)`);
     toast('串口已连接，正在请求状态...');
     readSerialLoop();
     await sendSerialCmd('$PING#');
     await sendSerialCmd('$STAT#');
+    state.cfgSyncToast = true;
+    setTimeout(() => { if (state.port) sendSerialCmd('$CFG_GET#'); }, 180);
+    // 兼容 CH340 打开时触发复位后 MCU 1.2s 的启动延时
+    clearTimeout(state.serialRetryTimer);
+    clearTimeout(state.serialHintTimer);
+    state.serialRetryTimer = setTimeout(() => {
+      if (state.port && state.serialRxTotal === 0) {
+        logTerm('[串口] 尚未收到 @DOG 帧，等待启动延时后自动重试探测...');
+        sendSerialCmd('$PING#');
+        sendSerialCmd('$STAT#');
+      }
+    }, 1600);
+    state.serialHintTimer = setTimeout(() => {
+      if (state.port && state.serialRxTotal === 0 && !state.serialIspWarned) {
+        logTerm('[提示] 3.5s 内仍未收到 @DOG 遥测帧，请检查：1) 是否已烧录 CoursePS2_TrotV24_Telemetry.hex；2) 波特率是否为 115200；3) FlyMcu 是否已关闭；4) 可尝试点击顶部“复位运行”退出 ISP。');
+      }
+    }, 3500);
   } catch (e) {
     logTerm(`[串口] 连接失败: ${e.message || e}`);
     toast('串口连接取消或失败');
   }
 }
 
+async function resetMcuRun() {
+  if (!state.port) return toast('请先连接串口');
+  try {
+    state.serialIspWarned = false;
+    logTerm('[复位] 正在通过 CH340 DTR/RTS 复位 MCU（BOOT0=0 正常启动，初始 phase=IDLE / mask=0）...');
+    await state.port.setSignals({ dataTerminalReady: true, requestToSend: false });
+    await new Promise(r => setTimeout(r, 80));
+    await state.port.setSignals({ dataTerminalReady: false, requestToSend: false });
+    await new Promise(r => setTimeout(r, 80));
+    await state.port.setSignals({ dataTerminalReady: true, requestToSend: false });
+    await new Promise(r => setTimeout(r, 1400));
+    if (state.port) {
+      await sendSerialCmd('$PING#');
+      await sendSerialCmd('$STAT#');
+      state.forceApplyMcuCfg = true;
+      state.cfgSyncToast = true;
+      setTimeout(() => { if (state.port) sendSerialCmd('$CFG_GET#'); }, 180);
+    }
+    toast('已发送复位脉冲并重新探测状态');
+  } catch (e) {
+    logTerm(`[复位] 失败: ${e.message || e}`);
+    toast('复位信号发送失败');
+  }
+}
+
 async function disconnectSerial() {
   stopVpad();
+  clearTimeout(state.serialRetryTimer);
+  clearTimeout(state.serialHintTimer);
+  clearTimeout(state.liveSyncTimer);
+  clearTimeout(state.walkRunLiveTimer);
+  clearTimeout(state.topLiveTimer);
+  state.lastBoardTune = null;
+  state.lastLiveDriveMode = null;
+  state.serialTxQueue = Promise.resolve();
   state.reading = false;
   try { if (state.reader) await state.reader.cancel(); } catch {}
   try { if (state.reader) state.reader.releaseLock(); } catch {}
   try { if (state.writer) state.writer.releaseLock(); } catch {}
   try { if (state.port) await state.port.close(); } catch {}
   state.port = null; state.reader = null; state.writer = null;
-  state.serialNeedSync = false; state.serialRxCount = 0; state.serialRxHz = 0;
+  state.serialNeedSync = false; state.serialRxCount = 0; state.serialRxTotal = 0; state.serialRxHz = 0; state.serialIspWarned = false;
+  state.fwLiveGait = null; state.fwVersion = 0; state.lastSentCmd = '';
   document.getElementById('btnSerial').textContent = '连接串口';
   document.getElementById('btnSerial').classList.add('primary');
   document.getElementById('btnSerial').classList.remove('danger');
+  document.getElementById('btnResetMcu').disabled = true;
   updateCalSerialNote();
   logTerm('[串口] 已断开');
 }
@@ -1366,6 +1986,12 @@ async function readSerialLoop() {
         const {value, done} = await reader.read();
         if (done) break;
         if (!value) continue;
+        if (!state.serialIspWarned && value.includes(0x1F)) {
+          state.serialIspWarned = true;
+          const msg = '检测到 STM32 BootLoader (0x1F)，请点击“复位运行”退出 ISP 模式或检查 BOOT0 跳线';
+          logTerm(`[警告] ${msg}`);
+          toast(msg);
+        }
         state.serialBuf += decoder.decode(value, {stream: true});
         const lines = state.serialBuf.split(/\r?\n/);
         state.serialBuf = lines.pop();
@@ -1374,6 +2000,16 @@ async function readSerialLoop() {
           const pkt = parseDogLine(ln);
           if (pkt) {
             state.serialRxCount++;
+            state.serialRxTotal++;
+            if (pkt.fwVer) state.fwVersion = Math.max(state.fwVersion, pkt.fwVer);
+            if (state.fwLiveGait === null && typeof pkt.hasLiveGait === 'boolean') {
+              state.fwLiveGait = pkt.hasLiveGait;
+              if (!pkt.hasLiveGait) {
+                logTerm('[兼容] 检测到旧版遥测固件（60字段）：请重烧最新 CoursePS2_TrotV24_Telemetry.hex 解锁 V25 行走/奔跑/高度/关节与 Flash 保存。');
+              }
+            } else if (pkt.hasLiveGait) {
+              state.fwLiveGait = true;
+            }
             const nowT = performance.now();
             const dtMs = nowT - state.serialRxLastT;
             if (dtMs >= 1000) {
@@ -1388,8 +2024,104 @@ async function readSerialLoop() {
             }
           } else {
             logTerm(`← ${ln}`);
-            if (ln.startsWith('@OK,SAVE')) toast('标定已成功保存到 Flash！');
-            if (ln.startsWith('@ERR,')) toast(`指令被固件拒绝: ${ln}`);
+            const cfg = parseCfgLine(ln);
+            if (cfg) {
+              state.fwVersion = 3;
+              state.fwLiveGait = true;
+              const incSig = getCfgSignature(cfg);
+              state.mcuRamSig = incSig;
+              state.live.cfg_nv_next = cfg.cfg_nv_next;
+              state.mcuCfg.cfg_nv_next = cfg.cfg_nv_next;
+              // 1) 若正在执行下发后的 MCU RAM 回读校验：仅比对，绝不反向覆盖网页参数
+              if (state.verifyPushSnap) {
+                const expSig = getCfgSignature(state.verifyPushSnap);
+                state.verifyPushSnap = null;
+                if (incSig === expSig) {
+                  renderSyncBadges();
+                  logTerm('[校验通过] MCU RAM 回读与网页参数 100% 一致，PS2 遥控器已同步！');
+                  toast('✅ MCU RAM 回读校验通过，PS2 遥控器已同步这套参数！');
+                } else {
+                  renderSyncBadges();
+                  logTerm(`[校验异常] MCU 回读与网页下发不一致!\n  期望: ${expSig}\n  实读: ${incSig}`);
+                  toast('⚠️ MCU 回读与网页参数不一致，请查看右侧串口日志！');
+                }
+                continue;
+              }
+              // 2) 仅在用户显式点击“从 MCU 读取/复位”，或网页没有任何本地草稿的首次连接时才加载 MCU 参数
+              if (state.forceApplyMcuCfg || (!state.initialCfgChecked && !state.hasLocalDraft)) {
+                state.initialCfgChecked = true;
+                state.forceApplyMcuCfg = false;
+                if (cfg.cfg_nv_next > 0) state.mcuFlashSig = incSig;
+                applyMcuCfg(cfg);
+                if (state.cfgSyncToast) {
+                  state.cfgSyncToast = false;
+                  toast(`已从 MCU 加载配置（槽位 ${cfg.cfg_nv_next}/64）`);
+                }
+                continue;
+              }
+              // 3) 单向保护：绝不让 MCU 返回的 @CFG 反向覆盖网页已调参数
+              if (!state.initialCfgChecked) {
+                state.initialCfgChecked = true;
+                if (cfg.cfg_nv_next > 0) state.mcuFlashSig = incSig;
+                if (incSig !== getCfgSignature(state.mcuCfg)) {
+                  const msg = '检测到网页已保存参数与 MCU 当前配置不同：已保留网页参数（单向模式），请点【实时保存并下发】覆盖同步到遥控器';
+                  logTerm(`[单向保护] ${msg}`);
+                  const fx = document.getElementById('fbLastFixLog');
+                  if (fx) fx.textContent = msg;
+                  if (state.cfgSyncToast) { state.cfgSyncToast = false; toast(msg); }
+                }
+              }
+              renderSyncBadges();
+              continue;
+            }
+            if (ln.startsWith('@PONG,V24_TELEM3')) { state.fwLiveGait = true; state.fwVersion = 3; }
+            else if (ln.startsWith('@PONG,V24_TELEM2')) { state.fwLiveGait = true; state.fwVersion = Math.max(state.fwVersion, 2); }
+            if (ln.startsWith('@OK,SAVE')) {
+              const slot = ln.split(',')[2] || '?';
+              toast(`四脚 XYZ 标定已成功固化到 Flash (0x08038000, 槽位 ${slot}/1024)！`);
+              logTerm(`[固化] XYZ 标定写入 0x08038000 完成 (槽位 ${slot}/1024)`);
+            }
+            if (ln.startsWith('@OK,CFG_SAVE')) {
+              const slot = ln.split(',')[2] || '?';
+              state.mcuCfg.cfg_nv_next = parseInt(slot, 10) || state.mcuCfg.cfg_nv_next;
+              state.live.cfg_nv_next = state.mcuCfg.cfg_nv_next;
+              state.mcuFlashSig = getCfgSignature(state.mcuCfg);
+              state.mcuRamSig = state.mcuFlashSig;
+              saveLocalLiveCfg('Flash固化确认');
+              renderSyncBadges();
+              if (state.pendingXyzFlashSave) {
+                state.pendingXyzFlashSave = false;
+                toast('配置区已固化，正在继续写入四脚 XYZ 标定到 0x08038000...');
+                setTimeout(async () => {
+                  await sendSerialCmd(`$XYZALL,${state.calXyz.join(',')}#`);
+                  await new Promise(r => setTimeout(r, 60));
+                  await sendSerialCmd('$SAVE#');
+                }, 120);
+              } else {
+                toast(`全部参数已通过 CRC 回读校验并存入 MCU Flash（槽位 ${slot}/64），断电重启与 PS2 遥控器保持一致！`);
+              }
+            }
+            if (ln.startsWith('@INFO,CFG_SAVING')) {
+              const sEl = document.getElementById('fbSaveStatus');
+              const pEl = document.getElementById('poseSaveStatus');
+              if (sEl) sEl.textContent = '⏳ 正在写入 Flash 并回读校验 (约 0.6s)...';
+              if (pEl) pEl.textContent = '⏳ 写入中...';
+            }
+            if (ln.startsWith('@ERR,')) {
+              state.pushErrSeen = ln.trim();
+              const detail = explainFwError(ln);
+              logTerm(`[拒绝原因] ${detail}`);
+              const fx = document.getElementById('fbLastFixLog');
+              if (fx) fx.textContent = detail;
+              if (ln.startsWith('@ERR,CFG_SAVE') || ln.startsWith('@ERR,CFG_FULL')) {
+                state.pendingXyzFlashSave = false;
+                const sEl = document.getElementById('fbSaveStatus');
+                const pEl = document.getElementById('poseSaveStatus');
+                if (sEl) sEl.textContent = '❌ Flash 保存失败';
+                if (pEl) pEl.textContent = '❌ 保存失败';
+              }
+              toast(detail);
+            }
           }
         }
       }
@@ -1401,21 +2133,61 @@ async function readSerialLoop() {
   }
 }
 
-async function sendSerialCmd(cmd) {
+function explainFwError(errLine) {
+  const code = errLine.trim().replace(/^@ERR,/, '').split(',')[0];
+  const cmd = state.lastSentCmd || '(未知指令)';
+  const pName = PHASE_NAMES[state.live.phase] || String(state.live.phase);
+  const map = {
+    CMD:     `固件不识别 ${cmd} — 请重烧最新 V25 版 CoursePS2_TrotV24_Telemetry.hex 解锁行走/奔跑/高度/关节与 Flash 保存。`,
+    BUSY:    `当前处于 ${pName} 状态，固件拒绝 ${cmd} — 请松开手柄等待回到 READY/IDLE 后再试。`,
+    FAULT:   `板卡已触发 FAULT 保护锁定，拒绝 ${cmd} — 请检查电源与总脉宽后重新上电/复位。`,
+    SAVE:    `XYZ 标定 Flash 保存失败（需在 READY/CALIBRATING、MASK=0xFFF 且标定区未满/无外部数据）。`,
+    CFG_SAVE:`配置 Flash (0x08037000) 保存或回读校验失败（若 64 槽已满请在未按 START 的 IDLE 状态下保存自动清理）。`,
+    CFG_FULL:`配置 Flash 64 槽已满或含旧残留：请先复位/重上电（不按 START，保持 IDLE 状态）后再点一次存入 MCU Flash 即可自动清空并写入。`,
+    MODE:    `模式参数越界（0=行走, 1=奔跑, 2=高度/关节）。`,
+    WALK:    `行走参数越界（速度 50..130%，步幅 50..100%）。`,
+    WALKALL: `行走批量参数格式或范围错误（速度 50..130%，步幅 50..100%）。`,
+    RUN:     `奔跑参数越界（速度 50..160%，步幅 50..115%）。`,
+    RUNALL:  `奔跑批量参数格式或范围错误（速度 50..160%，步幅 50..115%，偏航 -12..+20）。`,
+    HEIGHT:  `机身高度越界（允许范围 -30..+20 mm）。`,
+    JOINT:   `单关节偏移越界（通道 0..11，偏移 -120..+120 μs）。`,
+    JOINTS:  `12 关节批量参数格式或范围错误（每路 -120..+120 μs）。`,
+    POSE:    `高度/关节叠加后站姿总脉宽超出 19450 μs 安全预算！请适当降低正向偏移。`,
+    XYZ:     `XYZ 标定被拒绝（超出 ±10mm 或总正脉宽预算超过 300μs）。`,
+    XYZALL:  `XYZALL 参数或预算超限（每轴 ±10mm、总正脉宽 ≤300μs）。`,
+    YAW:     `偏航档位越界（允许范围 -12..+20，即 -6.0°..+10.0°）。`,
+    FINE:    `右后脚微调越界（允许范围 -4..+4）。`,
+    SPEED:   `步速百分比越界（Walk 50..130%，Run 50..160%）。`,
+    AMP:     `步幅百分比越界（Walk 50..100%，Run 50..115%）。`,
+    GAIT:    `$GAIT 参数格式或范围错误。`,
+    RATE:    `遥测分频越界（允许范围 0..50）。`,
+    KEY:     `虚拟按键十六进制格式错误。`,
+  };
+  return map[code] || `指令 ${cmd} 被固件拒绝 (${errLine.trim()})，当前状态 ${pName}`;
+}
+
+function sendSerialCmd(cmd) {
   if (!state.writer) {
     logTerm(`[未连接] 忽略发送: ${cmd}`);
-    return false;
+    return Promise.resolve(false);
   }
   const clean = cmd.trim();
   const payload = clean.endsWith('#') ? clean : clean + '#';
-  try {
-    await state.writer.write(new TextEncoder().encode(payload));
-    if (!payload.startsWith('$KEY,')) logTerm(`→ ${payload}`);
-    return true;
-  } catch (e) {
-    logTerm(`[串口] 发送失败: ${e.message || e}`);
-    return false;
-  }
+  const task = async () => {
+    if (!state.writer) return false;
+    state.lastSentCmd = payload;
+    try {
+      await state.writer.write(new TextEncoder().encode(payload));
+      if (!payload.startsWith('$KEY,')) logTerm(`→ ${payload}`);
+      return true;
+    } catch (e) {
+      logTerm(`[串口] 发送失败: ${e.message || e}`);
+      return false;
+    }
+  };
+  const p = state.serialTxQueue.then(task, task);
+  state.serialTxQueue = p.catch(() => false);
+  return p;
 }
 
 function toggleKeilPoll() {
@@ -1582,7 +2354,28 @@ function renderStatusAndMatrix() {
   const yawStep = YAW_DEFAULT + lv.yaw_delta;
   document.getElementById('bdYaw').textContent = `YAW: ${(yawStep * 0.5 >= 0 ? '+' : '')}${(yawStep * 0.5).toFixed(1)}° (${yawStep})`;
   document.getElementById('bdFine').textContent = `RH FINE: ${lv.fine_step >= 0 ? '+' : ''}${lv.fine_step}`;
-  document.getElementById('bdNv').textContent = `NV: ${lv.nv_next}/1024`;
+  const saEl = document.getElementById('bdSpeedAmp');
+  if (saEl) saEl.textContent = `SPD: ${lv.speed_pct ?? 100}% · AMP: ${lv.amp_pct ?? 100}%`;
+  const pkEl = document.getElementById('bdPs2Key');
+  if (pkEl) {
+    pkEl.textContent = `PS2: ${decodePs2Key(lv.key)}`;
+    pkEl.className = 'badge' + (lv.key ? ' warn' : '');
+  }
+  const mdEl = document.getElementById('bdMode');
+  if (mdEl) {
+    const mn = ['WALK 行走', 'RUN 奔跑', 'POSTURE 姿态'][lv.drive_mode ?? 0] || 'WALK';
+    mdEl.textContent = `MODE: ${mn}`;
+    mdEl.className = 'badge' + (lv.drive_mode === 1 ? ' warn' : lv.drive_mode === 2 ? ' ok' : '');
+  }
+  const hEl = document.getElementById('bdHeight');
+  if (hEl) hEl.textContent = `H: ${(lv.body_height_mm??0)>=0?'+':''}${lv.body_height_mm??0}mm`;
+  document.getElementById('bdNv').textContent = `XYZ: ${lv.nv_next}/1024`;
+  const cNvEl = document.getElementById('bdCfgNv');
+  if (cNvEl) cNvEl.textContent = `CFG: ${lv.cfg_nv_next ?? 0}/64`;
+  if (document.getElementById('tab-designer')?.classList.contains('active') ||
+      document.getElementById('tab-posture')?.classList.contains('active')) {
+    renderFeedbackPanel();
+  }
   const rxEl = document.getElementById('bdRxHz');
   if (state.port && state.source === 'serial') {
     if (performance.now() - state.serialRxLastT > 2000) state.serialRxHz = 0;
@@ -1593,6 +2386,7 @@ function renderStatusAndMatrix() {
     rxEl.className = 'badge';
   }
 
+  if (!document.getElementById('tab-monitor')?.classList.contains('active')) return;
   for (let leg = 0; leg < 4; leg++) {
     const fk = BASE_CTX.fk3d(lv.next_us, leg);
     document.getElementById(`legFk${leg}`).textContent =
@@ -1862,8 +2656,394 @@ function renderScopeCanvas() {
 }
 
 // ============================================================================
-// 8. TAB 2: 步态辅助设计工作台
+// 8. TAB 2: 步态极简调节工作台 & 遥控现实反馈闭环
 // ============================================================================
+const SIMPLE_PRESETS = {
+  stable: {
+    label: '稳健防滑', spd: 85, amp: 85,
+    p: { S_BASE:46, LONG_SCALE:1.10, HIGH_FRONT_MM:43.0, HIGH_REAR_MM:33.0, LONG_REACH:18.0, PERIOD:86, SWING_FWD:0.42 },
+  },
+  standard: {
+    label: 'V24 标准', spd: 100, amp: 100,
+    p: { S_BASE:50, LONG_SCALE:1.20, HIGH_FRONT_MM:46.0, HIGH_REAR_MM:34.56, LONG_REACH:21.0, PERIOD:75, SWING_FWD:0.40 },
+  },
+  gentle: {
+    label: '小步防拖', spd: 90, amp: 90,
+    p: { S_BASE:40, LONG_SCALE:1.02, HIGH_FRONT_MM:46.0, HIGH_REAR_MM:34.56, LONG_REACH:14.0, PERIOD:82, SWING_FWD:0.42 },
+  },
+  brisk: {
+    label: '轻快步态', spd: 110, amp: 100,
+    p: { S_BASE:50, LONG_SCALE:1.18, HIGH_FRONT_MM:44.0, HIGH_REAR_MM:33.5, LONG_REACH:19.0, PERIOD:70, SWING_FWD:0.41 },
+  },
+};
+
+function designToSimpleValues(d) {
+  const spd = clamp(Math.round((75 / d.PERIOD) * 100 / 5) * 5, 55, 125);
+  const amp = clamp(Math.round((d.LONG_SCALE / 1.20) * 100 / 5) * 5, 60, 115);
+  const lift = clamp(Math.round((d.HIGH_FRONT_MM / 46.0) * 100 / 5) * 5, 75, 110);
+  const yaw = clamp(Math.round(d.YAW_STEP), YAW_MIN, YAW_MAX);
+  return {spd, amp, lift, yaw};
+}
+
+function liveSyncEnabled() {
+  const chk = document.getElementById('chkLiveSync');
+  return Boolean(state.port && chk && chk.checked);
+}
+
+function schedulePushDesignGait(reason) {
+  if (!liveSyncEnabled()) return;
+  clearTimeout(state.liveSyncTimer);
+  state.liveSyncTimer = setTimeout(() => {
+    pushDesignToBoard(false, reason);
+  }, 150);
+}
+
+async function pushDesignToBoard(verbose = true, reason = '') {
+  if (!state.port) {
+    if (verbose) toast('请先连接串口');
+    return;
+  }
+  const sv = designToSimpleValues(state.design);
+  const spd = clamp(sv.spd, 50, 160);
+  const amp = clamp(sv.amp, 50, 115);
+  const yd = clamp(sv.yaw - YAW_DEFAULT, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
+  const fs = clamp(state.mcuCfg.fine_step ?? state.live.fine_step ?? 0, -FINE_MAX, FINE_MAX);
+  if (state.fwLiveGait === false) {
+    const ok = await sendSerialCmd(`$YAW,${yd}#`);
+    const msg = `旧版遥测固件仅支持 $YAW：已同步偏航 ${(sv.yaw*0.5).toFixed(1)}°；步速/步幅需重烧最新 Telemetry.hex`;
+    if (ok && verbose) toast(msg);
+    const el = document.getElementById('fbLastFixLog');
+    if (el) el.textContent = (reason ? reason + ' → ' : '') + msg;
+    return;
+  }
+  const ok = await sendSerialCmd(`$GAIT,${spd},${amp},${yd},${fs}#`);
+  if (ok) {
+    state.mcuRamSig = getCfgSignature(state.mcuCfg);
+    renderSyncBadges();
+  }
+  if (ok && verbose) {
+    toast(`已下发实机: 速度${spd}% · 步幅${amp}% · 偏航${(sv.yaw*0.5).toFixed(1)}°（Walk+Run 全向同步）`);
+  }
+  if (reason) {
+    const el = document.getElementById('fbLastFixLog');
+    if (el) el.textContent = `${reason} → 已下发 $GAIT,${spd},${amp},${yd},${fs}# (同步 Walk+Run 全方向)`;
+  }
+}
+
+function pushDesignHistory() {
+  state.designHistory.push(Object.assign({}, state.design));
+  if (state.designHistory.length > 25) state.designHistory.shift();
+  const btn = document.getElementById('btnDesignUndo');
+  if (btn) btn.disabled = state.designHistory.length === 0;
+}
+
+function renderFeedbackPanel() {
+  const lv = state.live;
+  const cfg = state.mcuCfg;
+  const pill = document.getElementById('fbConnPill');
+  if (pill) {
+    if (state.port && state.source === 'serial') {
+      if (state.fwVersion >= 3) {
+        pill.className = 'pill ok';
+        pill.textContent = `已连 V25 实机 · ${state.serialRxHz.toFixed(1)}Hz`;
+      } else if (state.fwLiveGait === false) {
+        pill.className = 'pill bad';
+        pill.textContent = `旧版遥测固件(V1) · ${state.serialRxHz.toFixed(1)}Hz (请重烧V25 HEX!)`;
+      } else {
+        pill.className = 'pill bad';
+        pill.textContent = `旧版遥测固件(V2) · ${state.serialRxHz.toFixed(1)}Hz (请重烧V25 HEX!)`;
+      }
+    } else if (state.port) {
+      pill.className = 'pill warn';
+      pill.textContent = '串口已开 (切到 Web Serial 看实时)';
+    } else {
+      pill.className = 'pill warn';
+      pill.textContent = '离线仿真模式';
+    }
+  }
+  const slotB = document.getElementById('fbCfgSlotBadge');
+  if (slotB) slotB.textContent = `MCU 配置槽: ${lv.cfg_nv_next ?? cfg.cfg_nv_next ?? 0} / 64`;
+
+  const dm = state.port ? (lv.drive_mode ?? 0) : cfg.drive_mode;
+  const btnMW = document.getElementById('btnModeWalk');
+  const btnMR = document.getElementById('btnModeRun');
+  const btnMP = document.getElementById('btnModePosture');
+  if (btnMW) btnMW.classList.toggle('active', dm === 0);
+  if (btnMR) btnMR.classList.toggle('active', dm === 1);
+  if (btnMP) btnMP.classList.toggle('active', dm === 2);
+  const pWalk = document.getElementById('panelWalk');
+  const pRun = document.getElementById('panelRun');
+  const tWalk = document.getElementById('walkModeTag');
+  const tRun = document.getElementById('runModeTag');
+  if (pWalk) pWalk.classList.toggle('active-mode', dm === 0);
+  if (pRun) pRun.classList.toggle('active-mode', dm === 1);
+  if (tWalk) tWalk.textContent = dm === 0 ? '● 当前生效' : '未激活';
+  if (tRun) tRun.textContent = dm === 1 ? '● 当前生效' : '未激活';
+  const pPill = document.getElementById('poseModePill');
+  if (pPill) {
+    pPill.className = 'pill ' + (dm === 2 ? 'ok' : 'warn');
+    pPill.textContent = dm === 2 ? '已锁定姿态模式 (禁止误走)' : `当前为 ${dm === 1 ? '奔跑' : '行走'} 模式`;
+  }
+  const spdRngLbl = document.getElementById('fbSpeedRangeLbl');
+  const ampRngLbl = document.getElementById('fbAmpRangeLbl');
+  const numSpd = document.getElementById('numLiveSpeed');
+  const numAmp = document.getElementById('numLiveAmp');
+  const isRun = (dm === 1 || (dm === 2 && cfg.lastDriveMode === 1));
+  if (spdRngLbl) spdRngLbl.textContent = isRun ? '50..160%' : '50..130%';
+  if (ampRngLbl) ampRngLbl.textContent = isRun ? '50..115%' : '50..100%';
+  if (numSpd) numSpd.max = isRun ? 160 : 130;
+  if (numAmp) numAmp.max = isRun ? 115 : 100;
+
+  const ps2El = document.getElementById('fbPs2State');
+  if (ps2El) ps2El.textContent = decodePs2Key(lv.key);
+
+  const sv = document.getElementById('fbSpeedVal');
+  const av = document.getElementById('fbAmpVal');
+  const yv = document.getElementById('fbYawVal');
+  const yl = document.getElementById('fbYawStepLbl');
+  const fv = document.getElementById('fbFineVal');
+  const hv = document.getElementById('fbHeightVal');
+  if (sv) sv.textContent = `${lv.speed_pct ?? 100}%`;
+  if (av) av.textContent = `${lv.amp_pct ?? 100}%`;
+  const ys = YAW_DEFAULT + lv.yaw_delta;
+  const yDeg = ys * 0.5;
+  if (yv) yv.textContent = `${yDeg >= 0 ? '+' : ''}${yDeg.toFixed(1)}°`;
+  if (yl) yl.textContent = `step ${ys}`;
+  if (fv) fv.textContent = `${lv.fine_step >= 0 ? '+' : ''}${lv.fine_step}`;
+  const hm = lv.body_height_mm ?? cfg.body_height_mm ?? 0;
+  if (hv) hv.textContent = `${hm >= 0 ? '+' : ''}${hm}mm`;
+
+  // 焦点保护：正在输入时不覆写用户正在编辑的输入框
+  const ae = document.activeElement;
+  if (numSpd && ae !== numSpd) numSpd.value = lv.speed_pct ?? (isRun ? cfg.run[0][0] : cfg.walk[0][0]);
+  if (numAmp && ae !== numAmp) numAmp.value = lv.amp_pct ?? (isRun ? cfg.run[0][1] : cfg.walk[0][1]);
+  const numYaw = document.getElementById('numLiveYaw');
+  if (numYaw && ae !== numYaw) numYaw.value = yDeg.toFixed(1);
+  const numFine = document.getElementById('numLiveFine');
+  if (numFine && ae !== numFine) numFine.value = lv.fine_step;
+  const numH = document.getElementById('numLiveHeight');
+  if (numH && ae !== numH) numH.value = hm;
+
+  const sumEl = document.getElementById('ps2RunSummary');
+  if (!sumEl) return;
+  const cur = state.ps2Run.active ? {
+    live: true, dir: state.ps2Run.dir, durS: (performance.now() - state.ps2Run.startT) / 1000,
+    frames: state.ps2Run.frames, maxSum: state.ps2Run.maxSum, maxDelta: state.ps2Run.maxDelta,
+    minS22: state.ps2Run.minS22, faultSeen: state.ps2Run.faultSeen,
+    nearLim: Object.keys(state.ps2Run.nearLim), hitLim: Object.keys(state.ps2Run.hitLim),
+    yawDelta: state.ps2Run.yawDelta, fineStep: state.ps2Run.fineStep,
+    speedPct: state.ps2Run.speedPct, ampPct: state.ps2Run.ampPct, ts: '记录中...',
+  } : state.lastRunReport;
+  if (!cur) return;
+  const tips = [];
+  if (cur.faultSeen) tips.push('检测到 FAULT 保护切断，请立刻查总脉宽与机械干涉！');
+  if (cur.maxSum > 19186) tips.push(`峰值 ΣPWM=${cur.maxSum} 挤占了标定余量，建议点“太快/打滑”或减小步幅`);
+  if (cur.maxDelta > 30) tips.push(`峰值 Δμs=${cur.maxDelta} 偏大，若舵机发抖可点“发抖/太冲”`);
+  if (cur.hitLim.length) tips.push(`触限通道: ${cur.hitLim.join(', ')}（建议减小步幅或检查 XYZ 标定）`);
+  else if (cur.nearLim.length) tips.push(`贴近限位: ${cur.nearLim.join(', ')}`);
+  if (cur.minS22 < S22_FLOOR) tips.push(`M11/S22 最低 ${cur.minS22}μs 低于建议值 1343`);
+  const dName = DIR_NAMES[cur.dir] || `D${cur.dir}`;
+  const runYawDeg = ((YAW_DEFAULT + cur.yawDelta) * 0.5).toFixed(1);
+  const runSig = `${cur.live?1:0}|${cur.dir}|${cur.durS.toFixed(1)}|${cur.frames}|${cur.maxSum}|${cur.maxDelta}|${cur.minS22}|${cur.faultSeen?1:0}|${cur.hitLim.join(',')}|${cur.nearLim.join(',')}|${cur.speedPct}|${cur.ampPct}|${runYawDeg}|${cur.fineStep}|${cur.ts}`;
+  if (sumEl.dataset.sig === runSig) return;
+  sumEl.dataset.sig = runSig;
+  sumEl.innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:4px">
+      <span><strong>${cur.live ? '🔴 正在记录' : '✅ 已完成'}: ${dName}</strong> (${cur.durS.toFixed(1)}s / ${cur.frames}帧)</span>
+      <span class="mono" style="color:var(--muted)">${cur.ts}</span>
+    </div>
+    <div class="run-stat-grid">
+      <div class="run-stat"><div class="rk">峰值 ΣPWM</div><div class="rv" style="color:${cur.maxSum>19500?'var(--bad)':cur.maxSum>19186?'var(--warn)':'var(--ok)'}">${cur.maxSum} μs</div></div>
+      <div class="run-stat"><div class="rk">峰值 Δμs/帧</div><div class="rv" style="color:${cur.maxDelta>54?'var(--bad)':cur.maxDelta>30?'var(--warn)':'var(--ok)'}">${cur.maxDelta}</div></div>
+      <div class="run-stat"><div class="rk">最低 M11/S22</div><div class="rv" style="color:${cur.minS22<S22_MIN_US?'var(--bad)':cur.minS22<S22_FLOOR?'var(--warn)':'var(--ok)'}">${cur.minS22 === 9999 ? '--' : cur.minS22 + ' μs'}</div></div>
+    </div>
+    <div class="mono" style="color:var(--muted);margin-bottom:4px">当时手感: SPD ${cur.speedPct}% · AMP ${cur.ampPct}% · YAW ${runYawDeg}° · RH FINE ${cur.fineStep>=0?'+':''}${cur.fineStep}</div>
+    <div style="color:${tips.length?'var(--warn)':'var(--ok)'};font-weight:600">${tips.length ? '建议: ' + tips.join('；') : '实测余量充足、无触限通道，步态运行健康！'}</div>`;
+}
+
+function syncSimpleToMcuCfg(spd, amp, yawStep, fineStep) {
+  if (Number.isFinite(spd)) {
+    const wsp = clamp(Math.round(spd), 50, 130);
+    const rsp = clamp(Math.round(spd), 50, 160);
+    for (let i = 0; i < 4; i++) { state.mcuCfg.walk[i][0] = wsp; state.mcuCfg.run[i][0] = rsp; }
+  }
+  if (Number.isFinite(amp)) {
+    const wam = clamp(Math.round(amp), 50, 100);
+    const ram = clamp(Math.round(amp), 50, 115);
+    for (let i = 0; i < 4; i++) { state.mcuCfg.walk[i][1] = wam; state.mcuCfg.run[i][1] = ram; }
+  }
+  if (Number.isFinite(yawStep)) {
+    state.mcuCfg.yaw_delta = clamp(Math.round(yawStep) - YAW_DEFAULT, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
+  }
+  if (Number.isFinite(fineStep)) {
+    state.mcuCfg.fine_step = clamp(Math.round(fineStep), -FINE_MAX, FINE_MAX);
+  }
+  syncWalkRunTables();
+  saveLocalLiveCfg('极简调参');
+}
+
+function buildSimpleSliders() {
+  const host = document.getElementById('simpleSliders');
+  if (!host) return;
+  const specs = [
+    ['speed', '行走速度 (Speed)',   55, 125, 5,   '%',  '影响步频，越快周期越短'],
+    ['amp',   '步幅大小 (Stride)',  60, 115, 5,   '%',  '影响迈步跨度与前进距离'],
+    ['lift',  '抬腿高度 (Lift)',    75, 110, 5,   '%',  '高抬腿防拖地（需导出固件）'],
+    ['yaw',   '直行偏航纠偏 (Yaw)', YAW_MIN, YAW_MAX, 1, '档', '右偏加(+)/左偏减(-)，每档0.5°'],
+  ];
+  host.innerHTML = specs.map(([k, lbl, min, max, step, unit, tip]) => `
+    <div class="param-row">
+      <div class="param-label"><span>${lbl} <small style="color:var(--muted)">(${tip})</small></span><span class="val" id="ssVal_${k}">--</span></div>
+      <div class="param-input">
+        <input type="range" id="ssRng_${k}" min="${min}" max="${max}" step="${step}" value="100">
+        <input type="number" id="ssNum_${k}" min="${min}" max="${max}" step="${step}" value="100">
+      </div>
+    </div>`).join('');
+
+  const applySimple = (k, rawVal) => {
+    const v = parseFloat(rawVal);
+    if (!Number.isFinite(v)) return;
+    pushDesignHistory();
+    state.activeSimplePreset = '';
+    if (k === 'speed') {
+      const sp = clamp(v, 55, 125);
+      state.design.PERIOD = clamp(Math.round(75 * 100 / sp), 45, 110);
+      state.design.BACK_PHASE = Math.min(state.design.BACK_PHASE, state.design.PERIOD - 1);
+      syncSimpleToMcuCfg(sp, NaN, NaN, NaN);
+      schedulePushDesignGait(`简调速度 ${sp}%`);
+    } else if (k === 'amp') {
+      const am = clamp(v, 60, 115);
+      state.design.LONG_SCALE = +clamp(1.20 * am / 100, 0.8, 1.4).toFixed(2);
+      state.design.S_BASE = clamp(Math.round(50 * clamp(am, 70, 115) / 100), 25, 70);
+      syncSimpleToMcuCfg(NaN, am, NaN, NaN);
+      schedulePushDesignGait(`简调步幅 ${am}%`);
+    } else if (k === 'lift') {
+      const lf = clamp(v, 75, 110);
+      state.design.HIGH_FRONT_MM = +clamp(46.0 * lf / 100, 20, 62).toFixed(1);
+      state.design.HIGH_REAR_MM = +clamp(34.56 * lf / 100, 16, 48).toFixed(2);
+    } else if (k === 'yaw') {
+      const yw = clamp(Math.round(v), YAW_MIN, YAW_MAX);
+      state.design.YAW_STEP = yw;
+      syncSimpleToMcuCfg(NaN, NaN, yw, NaN);
+      schedulePushDesignGait(`简调偏航 ${(yw*0.5).toFixed(1)}°`);
+    }
+    syncDesignInputs();
+    updateDesignDashboard();
+  };
+  for (const [k] of specs) {
+    document.getElementById(`ssRng_${k}`).oninput = e => applySimple(k, e.target.value);
+    document.getElementById(`ssNum_${k}`).oninput = e => applySimple(k, e.target.value);
+  }
+  syncSimpleSliders();
+}
+
+function syncSimpleSliders() {
+  const sv = designToSimpleValues(state.design);
+  const labels = {
+    speed: `${sv.spd}% (周期${state.design.PERIOD}帧)`,
+    amp:   `${sv.amp}% (倍率${state.design.LONG_SCALE})`,
+    lift:  `${sv.lift}% (前${state.design.HIGH_FRONT_MM}/后${state.design.HIGH_REAR_MM}mm)`,
+    yaw:   `${sv.yaw >= 0 ? '+' : ''}${(sv.yaw * 0.5).toFixed(1)}° (${sv.yaw}档)`,
+  };
+  for (const k of ['speed', 'amp', 'lift', 'yaw']) {
+    const r = document.getElementById(`ssRng_${k}`);
+    const n = document.getElementById(`ssNum_${k}`);
+    const l = document.getElementById(`ssVal_${k}`);
+    if (r) r.value = sv[k];
+    if (n) n.value = sv[k];
+    if (l) l.textContent = labels[k];
+  }
+  document.querySelectorAll('#simplePresetGrid .preset-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.preset === state.activeSimplePreset);
+  });
+}
+
+function applySimplePreset(name) {
+  const pr = SIMPLE_PRESETS[name];
+  if (!pr) return;
+  pushDesignHistory();
+  state.design = Object.assign({}, V24_DEFAULTS, pr.p, { YAW_STEP: state.design.YAW_STEP, USE_CAL_PREVIEW: state.design.USE_CAL_PREVIEW });
+  state.activeSimplePreset = name;
+  syncSimpleToMcuCfg(pr.spd, pr.amp, state.design.YAW_STEP, NaN);
+  syncDesignInputs();
+  updateDesignDashboard();
+  const log = document.getElementById('fbLastFixLog');
+  if (log) log.textContent = `已应用预设「${pr.label}」（保留您当前的偏航纠偏 ${(state.design.YAW_STEP*0.5).toFixed(1)}°）`;
+  toast(`已切换至「${pr.label}」`);
+  if (liveSyncEnabled()) {
+    const yd = clamp(state.design.YAW_STEP - YAW_DEFAULT, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
+    const fs = clamp(state.live.fine_step, -FINE_MAX, FINE_MAX);
+    if (state.fwLiveGait === false) {
+      sendSerialCmd(`$YAW,${yd}#`);
+      if (log) log.textContent += '（旧版固件仅同步了偏航，重烧最新 HEX 可同步步速/步幅）';
+    } else {
+      sendSerialCmd(`$GAIT,${pr.spd},${pr.amp},${yd},${fs}#`);
+    }
+  }
+}
+
+async function applySymptomFix(sym) {
+  if (sym === 'resetDefault') {
+    applySimplePreset('standard');
+    return;
+  }
+  pushDesignHistory();
+  const d = state.design;
+  let desc = '';
+  let sendCmd = null;
+  if (sym === 'driftLeft') {
+    d.YAW_STEP = clamp(d.YAW_STEP - 1, YAW_MIN, YAW_MAX);
+    syncSimpleToMcuCfg(NaN, NaN, d.YAW_STEP, NaN);
+    desc = `走直往左偏 → 偏航纠偏减 0.5°（现 ${(d.YAW_STEP*0.5).toFixed(1)}°）`;
+    if (liveSyncEnabled()) sendCmd = `$YAW,${d.YAW_STEP - YAW_DEFAULT}#`;
+  } else if (sym === 'driftRight') {
+    d.YAW_STEP = clamp(d.YAW_STEP + 1, YAW_MIN, YAW_MAX);
+    syncSimpleToMcuCfg(NaN, NaN, d.YAW_STEP, NaN);
+    desc = `走直往右偏 → 偏航纠偏加 0.5°（现 ${(d.YAW_STEP*0.5).toFixed(1)}°）`;
+    if (liveSyncEnabled()) sendCmd = `$YAW,${d.YAW_STEP - YAW_DEFAULT}#`;
+  } else if (sym === 'rearDrag') {
+    d.HIGH_REAR_MM = +clamp(d.HIGH_REAR_MM + 1.5, 16, 48).toFixed(2);
+    desc = `后脚拖地 → 后脚抬高 +1.5mm（现 ${d.HIGH_REAR_MM}mm，若是单只右后脚建议同时试 RH FINE -1）`;
+    if (state.live.fine_step > -FINE_MAX) {
+      const nf = state.live.fine_step - 1;
+      syncSimpleToMcuCfg(NaN, NaN, NaN, nf);
+      if (liveSyncEnabled()) sendCmd = `$FINE,${nf}#`;
+    }
+  } else if (sym === 'frontDrag') {
+    d.HIGH_FRONT_MM = +clamp(d.HIGH_FRONT_MM + 1.5, 20, 62).toFixed(1);
+    d.LONG_REACH = +clamp(d.LONG_REACH - 1.0, 0, 32).toFixed(1);
+    desc = `前脚蹭地 → 前抬高 +1.5mm / 前伸 -1mm（需导出固件生效）`;
+  } else if (sym === 'tooFast') {
+    d.PERIOD = clamp(d.PERIOD + 6, 45, 110);
+    d.LONG_SCALE = +clamp(d.LONG_SCALE - 0.05, 0.8, 1.4).toFixed(2);
+    const sv = designToSimpleValues(d);
+    syncSimpleToMcuCfg(sv.spd, sv.amp, NaN, NaN);
+    desc = `太快/打滑 → 周期 +6 帧 (${d.PERIOD}) · 倍率 ${d.LONG_SCALE}`;
+    schedulePushDesignGait(desc);
+  } else if (sym === 'tooSlow') {
+    d.PERIOD = clamp(d.PERIOD - 5, 45, 110);
+    d.LONG_SCALE = +clamp(d.LONG_SCALE + 0.04, 0.8, 1.4).toFixed(2);
+    const sv = designToSimpleValues(d);
+    syncSimpleToMcuCfg(sv.spd, sv.amp, NaN, NaN);
+    desc = `太慢/步小 → 周期 -5 帧 (${d.PERIOD}) · 倍率 ${d.LONG_SCALE}`;
+    schedulePushDesignGait(desc);
+  } else if (sym === 'jitter') {
+    d.PERIOD = clamp(d.PERIOD + 6, 45, 110);
+    d.SWING_FWD = +clamp(d.SWING_FWD + 0.02, 0.30, 0.55).toFixed(2);
+    d.LONG_SCALE = +clamp(d.LONG_SCALE - 0.04, 0.8, 1.4).toFixed(2);
+    const sv = designToSimpleValues(d);
+    syncSimpleToMcuCfg(sv.spd, sv.amp, NaN, NaN);
+    desc = `发抖/太冲 → 降速周期 ${d.PERIOD} · 摆动相 ${d.SWING_FWD} · 倍率 ${d.LONG_SCALE}`;
+    schedulePushDesignGait(desc);
+  }
+  state.activeSimplePreset = '';
+  syncDesignInputs();
+  updateDesignDashboard();
+  const el = document.getElementById('fbLastFixLog');
+  if (el) el.textContent = desc;
+  toast(desc);
+  if (sendCmd) await sendSerialCmd(sendCmd);
+}
+
 const DESIGN_PARAM_SPEC = [
   {group:'Trot 主力前进 / 偏航', items:[
     ['S_BASE',        '基础步长 S (mm)',         25, 70, 1],
@@ -1960,6 +3140,7 @@ function syncDesignInputs() {
       if (lbl) lbl.textContent = state.design[k];
     }
   }
+  syncSimpleSliders();
 }
 
 function updateDesignDashboard() {
@@ -2260,10 +3441,109 @@ async function generateAndDownloadPy() {
   toast('已生成并下载完整 generate.py！');
 }
 
-// 预设方案
+// 预设方案与实时自动保存
 const PRESET_KEY = 'v24_gait_presets_v1';
+const LOCAL_CFG_KEY = 'v25_quadruped_autosave_v1';
 function getPresets() {
   try { return JSON.parse(localStorage.getItem(PRESET_KEY) || '{}'); } catch { return {}; }
+}
+function getCfgSignature(cfg = state.mcuCfg) {
+  const m = cfg.drive_mode === 2 ? (cfg.lastDriveMode ?? 0) : (cfg.drive_mode ?? 0);
+  const w = (cfg.walk || []).map(x => `${x[0]}-${x[1]}`).join(',');
+  const r = (cfg.run || []).map(x => `${x[0]}-${x[1]}`).join(',');
+  const pj = (cfg.pose_joint_us || []).join(',');
+  return `${m}|${w}|${r}|${cfg.yaw_delta??0}|${cfg.fine_step??0}|${cfg.body_height_mm??0}|${pj}`;
+}
+function renderSyncBadges() {
+  const curSig = getCfgSignature(state.mcuCfg);
+  const webTxt = state.webSavedAt ? `网页已存 ${state.webSavedAt}` : '网页待保存';
+  const ramTxt = !state.port
+    ? '离线'
+    : (state.mcuRamSig && state.mcuRamSig === curSig ? '遥控器已同步' : '待下发同步');
+  const slot = state.mcuCfg.cfg_nv_next ?? state.live.cfg_nv_next ?? 0;
+  const flashTxt = (state.mcuFlashSig && state.mcuFlashSig === curSig)
+    ? `✅ Flash已固化(${slot}/64)`
+    : `⚠️ 未独立存入Flash(${slot}/64)`;
+  const full = `${webTxt} · ${ramTxt} · ${flashTxt}`;
+  const sEl = document.getElementById('fbSaveStatus');
+  const pEl = document.getElementById('poseSaveStatus');
+  const color = (state.mcuFlashSig && state.mcuFlashSig === curSig) ? 'var(--ok)' : 'var(--warn)';
+  if (sEl) { sEl.textContent = full; sEl.style.color = color; }
+  if (pEl) { pEl.textContent = `${webTxt} · ${flashTxt}`; pEl.style.color = color; }
+}
+function saveLocalLiveCfg(reason = '') {
+  const ts = new Date().toLocaleTimeString('zh-CN', {hour12:false});
+  const payload = {
+    v: 25,
+    savedAt: ts,
+    reason,
+    mcuCfg: {
+      drive_mode: state.mcuCfg.drive_mode,
+      lastDriveMode: state.mcuCfg.lastDriveMode ?? 0,
+      cfg_nv_next: state.mcuCfg.cfg_nv_next ?? 0,
+      yaw_delta: state.mcuCfg.yaw_delta ?? 0,
+      fine_step: state.mcuCfg.fine_step ?? 0,
+      body_height_mm: state.mcuCfg.body_height_mm ?? 0,
+      walk: state.mcuCfg.walk.map(x => x.slice()),
+      run: state.mcuCfg.run.map(x => x.slice()),
+      pose_joint_us: state.mcuCfg.pose_joint_us.slice(),
+      walkSyncFB: Boolean(state.mcuCfg.walkSyncFB),
+      walkSyncLR: Boolean(state.mcuCfg.walkSyncLR),
+      runSyncFB: Boolean(state.mcuCfg.runSyncFB),
+      runSyncLR: Boolean(state.mcuCfg.runSyncLR),
+    },
+    calXyz: state.calXyz.slice(),
+    design: Object.assign({}, state.design),
+  };
+  try {
+    localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(payload));
+    state.webSavedAt = ts;
+    state.hasLocalDraft = true;
+  } catch {}
+  renderSyncBadges();
+}
+function loadLocalLiveCfg() {
+  try {
+    const raw = localStorage.getItem(LOCAL_CFG_KEY);
+    if (!raw) return false;
+    const obj = JSON.parse(raw);
+    if (!obj || typeof obj !== 'object') return false;
+    if (obj.mcuCfg) {
+      const c = obj.mcuCfg;
+      state.mcuCfg.drive_mode = clamp(c.drive_mode ?? 0, 0, 2);
+      state.mcuCfg.lastDriveMode = clamp(c.lastDriveMode ?? 0, 0, 1);
+      state.mcuCfg.yaw_delta = clamp(c.yaw_delta ?? 0, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
+      state.mcuCfg.fine_step = clamp(c.fine_step ?? 0, -FINE_MAX, FINE_MAX);
+      state.mcuCfg.body_height_mm = clamp(c.body_height_mm ?? 0, -30, 20);
+      if (Array.isArray(c.walk) && c.walk.length === 4) {
+        state.mcuCfg.walk = c.walk.map(x => [clamp(+x[0]||100, 50, 130), clamp(+x[1]||100, 50, 100)]);
+      }
+      if (Array.isArray(c.run) && c.run.length === 4) {
+        state.mcuCfg.run = c.run.map(x => [clamp(+x[0]||115, 50, 160), clamp(+x[1]||100, 50, 115)]);
+      }
+      if (Array.isArray(c.pose_joint_us) && c.pose_joint_us.length === 12) {
+        state.mcuCfg.pose_joint_us = c.pose_joint_us.map(v => clamp(+v||0, -120, 120));
+      }
+      if (typeof c.walkSyncFB === 'boolean') state.mcuCfg.walkSyncFB = c.walkSyncFB;
+      if (typeof c.walkSyncLR === 'boolean') state.mcuCfg.walkSyncLR = c.walkSyncLR;
+      if (typeof c.runSyncFB === 'boolean') state.mcuCfg.runSyncFB = c.runSyncFB;
+      if (typeof c.runSyncLR === 'boolean') state.mcuCfg.runSyncLR = c.runSyncLR;
+      state.live.drive_mode = state.mcuCfg.drive_mode;
+      state.live.yaw_delta = state.mcuCfg.yaw_delta;
+      state.live.fine_step = state.mcuCfg.fine_step;
+      state.live.body_height_mm = state.mcuCfg.body_height_mm;
+      state.simFine = state.mcuCfg.fine_step;
+    }
+    if (Array.isArray(obj.calXyz) && obj.calXyz.length === 12) {
+      state.calXyz = obj.calXyz.map(v => clamp(+v||0, -CAL_RADIUS, CAL_RADIUS));
+    }
+    if (obj.design && typeof obj.design === 'object') {
+      state.design = Object.assign({}, V24_DEFAULTS, obj.design);
+    }
+    state.webSavedAt = obj.savedAt || '';
+    state.hasLocalDraft = true;
+    return true;
+  } catch { return false; }
 }
 function refreshPresetSelect() {
   const sel = document.getElementById('presetList');
@@ -2368,6 +3648,7 @@ function buildNudgeGrid() {
     }
     state.calXyz = next;
     renderNudgeValues();
+    saveLocalLiveCfg('XYZ微调');
     if (state.port) await sendSerialCmd(`$XYZ,${leg},${next[leg*3]},${next[leg*3+1]},${next[leg*3+2]}#`);
     if (state.design.USE_CAL_PREVIEW) updateDesignDashboard();
   };
@@ -2402,7 +3683,533 @@ function updateCalSerialNote() {
 function stopVpad() {
   if (state.vpadTimer) { clearInterval(state.vpadTimer); state.vpadTimer = null; }
   if (state.vpadKey) { sendSerialCmd('$KEY,0000#'); state.vpadKey = null; }
-  document.querySelectorAll('.pad-btn.holding').forEach(b => b.classList.remove('holding'));
+  document.querySelectorAll('.pad-btn.holding, .mode-pad button.holding').forEach(b => b.classList.remove('holding'));
+}
+
+// ============================================================================
+// 8B. V25 独立行走/奔跑四向参数 & 高度/12关节姿态模块 & MCU 一键保存
+// ============================================================================
+const DIR_LABELS_4 = [
+  ['前进 (Fwd)', '↑'],
+  ['后退 (Back)', '↓'],
+  ['左转 (Left)', '←'],
+  ['右转 (Right)', '→'],
+];
+
+function computeHeightDeltas(bodyDhMm) {
+  const dz = -bodyDhMm;
+  const out = new Array(12).fill(0);
+  for (let i = 0; i < 4; i++) {
+    const [x0, y0] = STAND[i];
+    const h0 = i === 3 ? -V24_DEFAULTS.RH_DROP_MM : 0;
+    const a0 = BASE_CTX.ik(i, [x0, y0], h0);
+    const a1 = BASE_CTX.ik(i, [x0, y0], h0 + dz);
+    for (let j = 0; j < 3; j++) {
+      const k = 3 * i + j;
+      if (Number.isNaN(a0[j]) || Number.isNaN(a1[j])) return out;
+      out[k] = pyRound(deg(a1[j] - a0[j]) * SIGNS[k] / 0.09);
+    }
+  }
+  return out;
+}
+
+function computePostureStand() {
+  const cfg = state.mcuCfg;
+  const hd = computeHeightDeltas(cfg.body_height_mm);
+  const fineArr = BASE_CTX.FINE[clamp(state.live.fine_step, -FINE_MAX, FINE_MAX) + FINE_MAX];
+  const trObj = BASE_CTX.makeTrim(state.calXyz);
+  const trimArr = trObj.ok ? trObj.trim : new Array(12).fill(0);
+  const pose = [];
+  for (let k = 0; k < 12; k++) {
+    pose.push(clamp(V24_MID[k] + hd[k] + cfg.pose_joint_us[k] + fineArr[k] + trimArr[k], V24_LOW[k], V24_HIGH[k]));
+  }
+  return {pose, sum: pose.reduce((a, b) => a + b, 0), hd};
+}
+
+function applyMcuCfg(cfg) {
+  state.mcuCfg.drive_mode = cfg.drive_mode;
+  if (cfg.drive_mode !== 2) state.mcuCfg.lastDriveMode = cfg.drive_mode;
+  state.mcuCfg.cfg_nv_next = cfg.cfg_nv_next;
+  state.mcuCfg.yaw_delta = cfg.yaw_delta;
+  state.mcuCfg.fine_step = cfg.fine_step;
+  state.mcuCfg.body_height_mm = cfg.body_height_mm;
+  state.mcuCfg.walk = cfg.walk.map(x => x.slice());
+  state.mcuCfg.run = cfg.run.map(x => x.slice());
+  state.mcuCfg.pose_joint_us = cfg.pose_joint_us.slice();
+  state.live.drive_mode = cfg.drive_mode;
+  state.live.cfg_nv_next = cfg.cfg_nv_next;
+  state.live.yaw_delta = cfg.yaw_delta;
+  state.live.fine_step = cfg.fine_step;
+  state.live.body_height_mm = cfg.body_height_mm;
+  syncWalkRunTables();
+  syncPostureUI();
+  renderFeedbackPanel();
+  saveLocalLiveCfg('MCU同步');
+}
+
+function readInputsIntoMcuCfg() {
+  const ae = document.activeElement;
+  const dm = state.port ? (state.live.drive_mode ?? 0) : state.mcuCfg.drive_mode;
+  const activeMode = (dm === 1 || (dm === 2 && state.mcuCfg.lastDriveMode === 1)) ? 'run' : 'walk';
+  const activeIsR = activeMode === 'run';
+  const ns = document.getElementById('numLiveSpeed');
+  if (ns && ae === ns && Number.isFinite(parseFloat(ns.value))) {
+    const val = clamp(Math.round(parseFloat(ns.value)), 50, activeIsR ? 160 : 130);
+    state.mcuCfg[activeMode][0][0] = val;
+    const tbl0 = document.getElementById(`mr_${activeMode}_s_0`);
+    if (tbl0) tbl0.value = val;
+    if (activeIsR ? state.mcuCfg.runSyncFB : state.mcuCfg.walkSyncFB) {
+      state.mcuCfg[activeMode][1][0] = val;
+      const tbl1 = document.getElementById(`mr_${activeMode}_s_1`);
+      if (tbl1) tbl1.value = val;
+    }
+  }
+  const na = document.getElementById('numLiveAmp');
+  if (na && ae === na && Number.isFinite(parseFloat(na.value))) {
+    const val = clamp(Math.round(parseFloat(na.value)), 50, activeIsR ? 115 : 100);
+    state.mcuCfg[activeMode][0][1] = val;
+    const tbl0 = document.getElementById(`mr_${activeMode}_a_0`);
+    if (tbl0) tbl0.value = val;
+    if (activeIsR ? state.mcuCfg.runSyncFB : state.mcuCfg.walkSyncFB) {
+      state.mcuCfg[activeMode][1][1] = val;
+      const tbl1 = document.getElementById(`mr_${activeMode}_a_1`);
+      if (tbl1) tbl1.value = val;
+    }
+  }
+  for (const mode of ['walk', 'run']) {
+    const isR = mode === 'run';
+    const spdMax = isR ? 160 : 130;
+    const ampMax = isR ? 115 : 100;
+    const syncFB = mode === 'walk' ? state.mcuCfg.walkSyncFB : state.mcuCfg.runSyncFB;
+    const syncLR = mode === 'walk' ? state.mcuCfg.walkSyncLR : state.mcuCfg.runSyncLR;
+    for (let i = 0; i < 4; i++) {
+      const es = document.getElementById(`mr_${mode}_s_${i}`);
+      const ea = document.getElementById(`mr_${mode}_a_${i}`);
+      if (es && !es.disabled && Number.isFinite(parseFloat(es.value))) {
+        state.mcuCfg[mode][i][0] = clamp(Math.round(parseFloat(es.value)), 50, spdMax);
+      }
+      if (ea && !ea.disabled && Number.isFinite(parseFloat(ea.value))) {
+        state.mcuCfg[mode][i][1] = clamp(Math.round(parseFloat(ea.value)), 50, ampMax);
+      }
+    }
+    if (syncFB) state.mcuCfg[mode][1] = state.mcuCfg[mode][0].slice();
+    if (syncLR) state.mcuCfg[mode][3] = state.mcuCfg[mode][2].slice();
+  }
+  const ny = document.getElementById('numRunYaw');
+  if (ny && ae === ny && Number.isFinite(parseFloat(ny.value))) {
+    state.mcuCfg.yaw_delta = clamp(Math.round(clamp(parseFloat(ny.value), -6, 10) * 2) - YAW_DEFAULT, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
+  }
+  const ly = document.getElementById('numLiveYaw');
+  if (ly && ae === ly && Number.isFinite(parseFloat(ly.value))) {
+    state.mcuCfg.yaw_delta = clamp(Math.round(clamp(parseFloat(ly.value), -6, 10) * 2) - YAW_DEFAULT, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
+  }
+  const lf = document.getElementById('numLiveFine');
+  if (lf && ae === lf && Number.isFinite(parseFloat(lf.value))) {
+    state.mcuCfg.fine_step = clamp(Math.round(parseFloat(lf.value)), -FINE_MAX, FINE_MAX);
+  }
+  const nh = document.getElementById('numPoseHeight');
+  if (nh && ae === nh && Number.isFinite(parseFloat(nh.value))) {
+    state.mcuCfg.body_height_mm = clamp(Math.round(parseFloat(nh.value)), -30, 20);
+  }
+  const lh = document.getElementById('numLiveHeight');
+  if (lh && ae === lh && Number.isFinite(parseFloat(lh.value))) {
+    state.mcuCfg.body_height_mm = clamp(Math.round(parseFloat(lh.value)), -30, 20);
+  }
+  for (let ch = 0; ch < 12; ch++) {
+    const ej = document.getElementById(`pjNum_${ch}`);
+    if (ej && ae === ej && Number.isFinite(parseFloat(ej.value))) {
+      state.mcuCfg.pose_joint_us[ch] = clamp(Math.round(parseFloat(ej.value)), -120, 120);
+    }
+  }
+}
+
+function buildWalkRunTables() {
+  const applyTableCell = (inp, commitClamp, pushNow) => {
+    if (!inp || !inp.dataset || !inp.dataset.mode) return;
+    const raw = parseFloat(inp.value);
+    if (!Number.isFinite(raw)) return;
+    const m = inp.dataset.mode, di = +inp.dataset.dir, fld = inp.dataset.fld;
+    const isR = m === 'run';
+    const lo = 50, hi = fld === 's' ? (isR ? 160 : 130) : (isR ? 115 : 100);
+    const val = clamp(Math.round(raw), lo, hi);
+    if (commitClamp) inp.value = val;
+    const col = fld === 's' ? 0 : 1;
+    state.mcuCfg[m][di][col] = val;
+    const syncFB = m === 'walk' ? state.mcuCfg.walkSyncFB : state.mcuCfg.runSyncFB;
+    const syncLR = m === 'walk' ? state.mcuCfg.walkSyncLR : state.mcuCfg.runSyncLR;
+    if (syncFB && (di === 0 || di === 1)) { state.mcuCfg[m][0][col] = val; state.mcuCfg[m][1][col] = val; }
+    if (syncLR && (di === 2 || di === 3)) { state.mcuCfg[m][2][col] = val; state.mcuCfg[m][3][col] = val; }
+    syncWalkRunTables();
+    saveLocalLiveCfg(m === 'walk' ? '行走四向' : '奔跑四向');
+    if (liveSyncEnabled() && state.fwVersion >= 3) {
+      clearTimeout(state.walkRunLiveTimer);
+      if (pushNow) {
+        if (m === 'walk') pushWalkToMcu(false); else pushRunToMcu(false);
+      } else {
+        state.walkRunLiveTimer = setTimeout(() => {
+          if (m === 'walk') pushWalkToMcu(false); else pushRunToMcu(false);
+        }, 250);
+      }
+    }
+  };
+  const renderRows = (tbodyId, mode) => {
+    const isRun = mode === 'run';
+    const spdMax = isRun ? 160 : 130;
+    const ampMax = isRun ? 115 : 100;
+    const host = document.getElementById(tbodyId);
+    if (!host) return;
+    host.innerHTML = DIR_LABELS_4.map(([lbl, arrow], idx) => `
+      <tr>
+        <td style="font-weight:700">${arrow} ${lbl}</td>
+        <td><input type="number" id="mr_${mode}_s_${idx}" data-mode="${mode}" data-dir="${idx}" data-fld="s" min="50" max="${spdMax}" step="1" value="${state.mcuCfg[mode][idx][0]}"></td>
+        <td><input type="number" id="mr_${mode}_a_${idx}" data-mode="${mode}" data-dir="${idx}" data-fld="a" min="50" max="${ampMax}" step="1" value="${state.mcuCfg[mode][idx][1]}"></td>
+        <td class="mono" style="font-size:11px;color:var(--muted)" id="mr_${mode}_note_${idx}">${idx===1?'随前进':idx===3?'随左转':'主控项'}</td>
+      </tr>`).join('');
+    host.oninput  = e => applyTableCell(e.target, false, false);
+    host.onchange = e => applyTableCell(e.target, true,  true);
+  };
+  renderRows('walkParamBody', 'walk');
+  renderRows('runParamBody', 'run');
+  syncWalkRunTables();
+}
+
+function syncWalkRunTables() {
+  const ae = document.activeElement;
+  for (const mode of ['walk', 'run']) {
+    const syncFB = mode === 'walk' ? state.mcuCfg.walkSyncFB : state.mcuCfg.runSyncFB;
+    const syncLR = mode === 'walk' ? state.mcuCfg.walkSyncLR : state.mcuCfg.runSyncLR;
+    for (let i = 0; i < 4; i++) {
+      const es = document.getElementById(`mr_${mode}_s_${i}`);
+      const ea = document.getElementById(`mr_${mode}_a_${i}`);
+      const en = document.getElementById(`mr_${mode}_note_${i}`);
+      if (es && ae !== es) es.value = state.mcuCfg[mode][i][0];
+      if (ea && ae !== ea) ea.value = state.mcuCfg[mode][i][1];
+      const dis = (syncFB && i === 1) || (syncLR && i === 3);
+      if (es) es.disabled = dis;
+      if (ea) ea.disabled = dis;
+      if (en) en.textContent = (syncFB && i === 1) ? '同步前进' : (syncLR && i === 3) ? '同步左转' : '可编辑';
+    }
+  }
+  const ny = document.getElementById('numRunYaw');
+  if (ny && ae !== ny) ny.value = ((YAW_DEFAULT + state.mcuCfg.yaw_delta) * 0.5).toFixed(1);
+}
+
+function warnNeedV25(action) {
+  const msg = `${action} 需要 V25 版固件！请先断开舵机动力电源，用 FlyMcu 烧录最新 CoursePS2_TrotV24_Telemetry.hex。`;
+  logTerm(`[提示] ${msg}`);
+  const fx = document.getElementById('fbLastFixLog');
+  if (fx) fx.textContent = msg;
+  toast(msg);
+}
+
+async function pushWalkToMcu(verbose = true) {
+  clearTimeout(state.walkRunLiveTimer);
+  clearTimeout(state.topLiveTimer);
+  clearTimeout(state.liveSyncTimer);
+  readInputsIntoMcuCfg();
+  if (verbose) {
+    state.mcuCfg.drive_mode = 0;
+    state.mcuCfg.lastDriveMode = 0;
+    saveLocalLiveCfg('下发并启用行走');
+  } else {
+    saveLocalLiveCfg('下发行走');
+  }
+  if (!state.port) {
+    if (verbose) { state.live.drive_mode = 0; renderFeedbackPanel(); toast('已实时保存至网页并切到行走模式（请先连接串口下发实机）'); }
+    return false;
+  }
+  if (state.fwVersion < 3) { warnNeedV25('下发行走四向参数'); return false; }
+  const flat = state.mcuCfg.walk.flat().join(',');
+  const ok = await sendSerialCmd(`$WALKALL,${flat}#`);
+  if (ok && verbose) {
+    await new Promise(r => setTimeout(r, 40));
+    await sendSerialCmd('$MODE,0#');
+    await new Promise(r => setTimeout(r, 40));
+    await sendSerialCmd('$CFG_GET#');
+    state.live.drive_mode = 0;
+    renderFeedbackPanel();
+    toast('已下发行走四向参数并切至行走模式（手柄 ↑↓←→ 与 L1+↑↓←→ 均按本表生效）');
+  }
+  return ok;
+}
+
+async function pushRunToMcu(verbose = true) {
+  clearTimeout(state.walkRunLiveTimer);
+  clearTimeout(state.topLiveTimer);
+  clearTimeout(state.liveSyncTimer);
+  readInputsIntoMcuCfg();
+  if (verbose) {
+    state.mcuCfg.drive_mode = 1;
+    state.mcuCfg.lastDriveMode = 1;
+    saveLocalLiveCfg('下发并启用奔跑');
+  } else {
+    saveLocalLiveCfg('下发奔跑');
+  }
+  if (!state.port) {
+    if (verbose) { state.live.drive_mode = 1; renderFeedbackPanel(); toast('已实时保存至网页并切到奔跑模式（请先连接串口下发实机）'); }
+    return false;
+  }
+  if (state.fwVersion < 3) { warnNeedV25('下发奔跑四向参数'); return false; }
+  const flat = state.mcuCfg.run.flat().join(',');
+  const yd = clamp(state.mcuCfg.yaw_delta, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
+  const ok = await sendSerialCmd(`$RUNALL,${flat},${yd}#`);
+  if (ok && verbose) {
+    await new Promise(r => setTimeout(r, 40));
+    await sendSerialCmd('$MODE,1#');
+    await new Promise(r => setTimeout(r, 40));
+    await sendSerialCmd('$CFG_GET#');
+    state.live.drive_mode = 1;
+    renderFeedbackPanel();
+    toast('已下发奔跑四向参数并切至奔跑模式（手柄 ↑↓←→ 与 L1+↑↓←→ 均按本表生效）');
+  }
+  return ok;
+}
+
+async function pushPostureToMcu(verbose = true) {
+  readInputsIntoMcuCfg();
+  saveLocalLiveCfg('下发姿态');
+  if (!state.port) { if (verbose) toast('已实时保存至网页（请先连接串口下发实机）'); return false; }
+  if (state.fwVersion < 3) { warnNeedV25('下发高度/关节姿态'); return false; }
+  const ok1 = await sendSerialCmd(`$HEIGHT,${state.mcuCfg.body_height_mm}#`);
+  await new Promise(r => setTimeout(r, 40));
+  const ok2 = await sendSerialCmd(`$JOINTS,${state.mcuCfg.pose_joint_us.join(',')}#`);
+  if (ok1 && ok2 && verbose) toast('已实时保存并下发机身高度与 12 路关节偏移');
+  return ok1 && ok2;
+}
+
+async function pushAllCfgToMcu(verbose = true, forSave = false) {
+  clearTimeout(state.walkRunLiveTimer);
+  clearTimeout(state.topLiveTimer);
+  clearTimeout(state.liveSyncTimer);
+  readInputsIntoMcuCfg();
+  saveLocalLiveCfg('下发同步');
+  if (!state.port) { if (verbose) toast('已实时保存至网页（请先连接串口下发实机）'); return false; }
+  if (state.fwVersion < 3) { warnNeedV25('一键下发全部参数'); return false; }
+  const targetMode = forSave
+    ? (state.mcuCfg.drive_mode === 2 ? (state.mcuCfg.lastDriveMode ?? 0) : state.mcuCfg.drive_mode)
+    : state.mcuCfg.drive_mode;
+  const snap = {
+    drive_mode: targetMode,
+    lastDriveMode: state.mcuCfg.lastDriveMode ?? 0,
+    walk: state.mcuCfg.walk.map(x => x.slice()),
+    run: state.mcuCfg.run.map(x => x.slice()),
+    yaw_delta: clamp(state.mcuCfg.yaw_delta, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT),
+    fine_step: clamp(state.mcuCfg.fine_step, -FINE_MAX, FINE_MAX),
+    body_height_mm: clamp(state.mcuCfg.body_height_mm, -30, 20),
+    pose_joint_us: state.mcuCfg.pose_joint_us.map(v => clamp(v, -120, 120)),
+  };
+  state.pushingCfg = true;
+  state.pushErrSeen = '';
+  try {
+    // 严格从快照顺序发送，且 $MODE 放最后，彻底避免旧 @CFG 覆盖网页参数
+    await sendSerialCmd(`$WALKALL,${snap.walk.flat().join(',')}#`);
+    await new Promise(r => setTimeout(r, 50));
+    await sendSerialCmd(`$RUNALL,${snap.run.flat().join(',')},${snap.yaw_delta}#`);
+    await new Promise(r => setTimeout(r, 50));
+    await sendSerialCmd(`$FINE,${snap.fine_step}#`);
+    await new Promise(r => setTimeout(r, 50));
+    await sendSerialCmd(`$HEIGHT,${snap.body_height_mm}#`);
+    await new Promise(r => setTimeout(r, 50));
+    await sendSerialCmd(`$JOINTS,${snap.pose_joint_us.join(',')}#`);
+    await new Promise(r => setTimeout(r, 50));
+    await sendSerialCmd(`$MODE,${snap.drive_mode}#`);
+    await new Promise(r => setTimeout(r, 80));
+  } finally {
+    state.pushingCfg = false;
+  }
+  if (state.pushErrSeen) {
+    logTerm(`[中止] 下发过程中固件返回错误: ${state.pushErrSeen}`);
+    return false;
+  }
+  state.mcuRamSig = getCfgSignature(snap);
+  renderSyncBadges();
+  if (!forSave) {
+    state.verifyPushSnap = snap;
+    await sendSerialCmd('$CFG_GET#');
+    if (verbose) toast('已实时保存并下发全部参数，正在回读校验 MCU RAM...');
+  }
+  return true;
+}
+
+async function saveAllCfgToMcu() {
+  saveLocalLiveCfg('固化前保存');
+  if (!state.port) return toast('已实时保存至网页；连接串口后可独立写入 MCU Flash');
+  if (state.fwVersion < 3) return warnNeedV25('保存到 MCU Flash');
+  if (!confirm('将先实时保存并下发当前全部参数到 MCU（PS2 遥控器立即生效），再独立写入 MCU Flash (0x08037000) 并做 CRC 回读校验；若四脚 XYZ 有改动且已按 START 处于 READY 也会一并固化至 0x08038000。确认执行？')) return;
+  const ok = await pushAllCfgToMcu(false, true);
+  if (!ok) return toast('下发阶段被固件拒绝，已取消写入 Flash，请先处理上方错误提示！');
+  const xyzDirty = state.calXyz.some((v, i) => v !== state.live.saved_mm[i]);
+  if (xyzDirty) {
+    if (state.live.phase === 2 && state.live.mask === 0x0FFF) {
+      state.pendingXyzFlashSave = true;
+    } else {
+      state.pendingXyzFlashSave = false;
+      logTerm('[提示] 检测到四脚 XYZ 标定也有改动；需按 START 进入 READY 后在 Tab 4 单独固化到 0x08038000。');
+    }
+  } else {
+    state.pendingXyzFlashSave = false;
+  }
+  await sendSerialCmd('$CFG_SAVE#');
+  toast('正在写入 MCU Flash 并执行 CRC 回读校验，请稍候约 0.6s...');
+}
+
+function buildPostureUI() {
+  const host = document.getElementById('postureJointGrid');
+  if (!host) return;
+  host.innerHTML = '';
+  for (let leg = 0; leg < 4; leg++) {
+    const card = document.createElement('div');
+    card.className = 'leg-card';
+    card.innerHTML = `<div class="leg-head">
+      <div class="leg-title"><span class="dot" style="background:${LEG_COLORS[leg]}"></span>${LEG_LABELS[leg]}</div>
+      <button data-pzleg="${leg}" style="padding:2px 7px;font-size:11px">本腿归零</button>
+    </div>` + [0,1,2].map(j => {
+      const m = SERVO_META[leg * 3 + j];
+      return `<div class="joint-ctrl">
+        <div class="joint-ctrl-head">
+          <span><strong>${m.m} ${m.jointCn}</strong> <span class="mono" style="color:var(--muted)">${m.port}/${m.pin}</span></span>
+          <span class="mono" id="pjCur_${m.ch}">${V24_MID[m.ch]} μs</span>
+        </div>
+        <div class="joint-ctrl-row">
+          <input type="range" id="pjRng_${m.ch}" min="-120" max="120" step="1" value="0">
+          <input type="number" id="pjNum_${m.ch}" min="-120" max="120" step="1" value="0">
+        </div>
+        <div class="joint-mini-btns">
+          <button data-pjch="${m.ch}" data-pjd="-5">-5</button>
+          <button data-pjch="${m.ch}" data-pjd="-1">-1</button>
+          <button data-pjch="${m.ch}" data-pjz="1">0</button>
+          <button data-pjch="${m.ch}" data-pjd="1">+1</button>
+          <button data-pjch="${m.ch}" data-pjd="5">+5</button>
+        </div>
+        <div class="mono" style="font-size:10px;color:var(--muted);margin-top:2px" id="pjLim_${m.ch}">窗 [${V24_LOW[m.ch]}, ${V24_HIGH[m.ch]}] · Δ0μs</div>
+      </div>`;
+    }).join('');
+    host.appendChild(card);
+  }
+
+  const sendJoint = (ch, val) => {
+    const nv = clamp(Math.round(val), -120, 120);
+    state.mcuCfg.pose_joint_us[ch] = nv;
+    syncPostureUI();
+    saveLocalLiveCfg('关节微调');
+    const live = document.getElementById('chkPoseLive');
+    if (state.port && live && live.checked) {
+      if (state.fwVersion < 3) return warnNeedV25('关节独立调节');
+      sendSerialCmd(`$JOINT,${ch},${nv}#`);
+    }
+  };
+  for (let ch = 0; ch < 12; ch++) {
+    document.getElementById(`pjRng_${ch}`).oninput = e => sendJoint(ch, parseFloat(e.target.value));
+    document.getElementById(`pjNum_${ch}`).onchange = e => sendJoint(ch, parseFloat(e.target.value) || 0);
+  }
+  host.onclick = e => {
+    const bz = e.target.closest('button[data-pzleg]');
+    if (bz) {
+      const leg = +bz.dataset.pzleg;
+      for (let j = 0; j < 3; j++) state.mcuCfg.pose_joint_us[leg * 3 + j] = 0;
+      syncPostureUI();
+      saveLocalLiveCfg('本腿归零');
+      if (state.port && document.getElementById('chkPoseLive').checked && state.fwVersion >= 3) {
+        sendSerialCmd(`$JOINTS,${state.mcuCfg.pose_joint_us.join(',')}#`);
+      }
+      return;
+    }
+    const b = e.target.closest('button[data-pjch]');
+    if (!b) return;
+    const ch = +b.dataset.pjch;
+    const nv = b.dataset.pjz ? 0 : (state.mcuCfg.pose_joint_us[ch] + (+b.dataset.pjd));
+    sendJoint(ch, nv);
+  };
+  syncPostureUI();
+}
+
+function syncPostureUI() {
+  const cfg = state.mcuCfg;
+  const ae = document.activeElement;
+  const rh = document.getElementById('rngPoseHeight');
+  const nh = document.getElementById('numPoseHeight');
+  const lh = document.getElementById('poseHeightValLbl');
+  if (rh && ae !== rh) rh.value = cfg.body_height_mm;
+  if (nh && ae !== nh) nh.value = cfg.body_height_mm;
+  if (lh) lh.textContent = `${cfg.body_height_mm >= 0 ? '+' : ''}${cfg.body_height_mm} mm`;
+
+  const {pose, sum, hd} = computePostureStand();
+  const bl = document.getElementById('poseBudgetLbl');
+  if (bl) {
+    bl.textContent = `站姿总脉宽: ${sum} / 19450 μs`;
+    bl.style.color = sum > 19450 ? 'var(--bad)' : sum > 19200 ? 'var(--warn)' : 'var(--brand)';
+  }
+  for (let ch = 0; ch < 12; ch++) {
+    const r = document.getElementById(`pjRng_${ch}`);
+    const n = document.getElementById(`pjNum_${ch}`);
+    const c = document.getElementById(`pjCur_${ch}`);
+    const l = document.getElementById(`pjLim_${ch}`);
+    if (r && ae !== r) r.value = cfg.pose_joint_us[ch];
+    if (n && ae !== n) n.value = cfg.pose_joint_us[ch];
+    const ang = (pose[ch] - V24_MID[ch]) * SIGNS[ch] * 0.09;
+    if (c) c.textContent = `${pose[ch]} μs (${ang>=0?'+':''}${ang.toFixed(1)}°)`;
+    if (l) l.textContent = `窗 [${V24_LOW[ch]}, ${V24_HIGH[ch]}] · 高度${hd[ch]>=0?'+':''}${hd[ch]} · 关节${cfg.pose_joint_us[ch]>=0?'+':''}${cfg.pose_joint_us[ch]}`;
+  }
+  if (document.getElementById('tab-posture')?.classList.contains('active')) {
+    renderPostureCanvas(true);
+  }
+}
+
+function renderPostureCanvas(force = false) {
+  const cv = document.getElementById('cvPosture');
+  if (!cv) return;
+  const sig = `${state.mcuCfg.body_height_mm}|${state.mcuCfg.pose_joint_us.join(',')}|${state.calXyz.join(',')}|${state.live.fine_step}`;
+  if (!force && cv.dataset.sig === sig) return;
+  cv.dataset.sig = sig;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#f8fbfc';
+  ctx.fillRect(0, 0, W, H);
+
+  const baseFks = [0,1,2,3].map(i => BASE_CTX.fk3d(V24_MID, i));
+  const {pose} = computePostureStand();
+  const curFks = [0,1,2,3].map(i => BASE_CTX.fk3d(pose, i));
+  const px = x => W * 0.5 + x * 1.35;
+  const pz = z => H * 0.84 - z * 0.92;
+
+  // Ground line
+  ctx.strokeStyle = '#8aa3ae'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(16, pz(0)); ctx.lineTo(W - 16, pz(0)); ctx.stroke();
+
+  // Dashed standard pose
+  ctx.save();
+  ctx.setLineDash([4, 3]); ctx.strokeStyle = 'rgba(16,47,56,0.28)'; ctx.lineWidth = 2;
+  for (const i of [0, 2]) {
+    const f = baseFks[i];
+    ctx.beginPath();
+    ctx.moveTo(px(f.hip[0]), pz(f.hip[2]));
+    ctx.lineTo(px(f.knee[0]), pz(f.knee[2]));
+    ctx.lineTo(px(f.x), pz(f.z));
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Active body line & legs (body height shifts body vertically relative to ground z=0)
+  const hShift = state.mcuCfg.body_height_mm;
+  ctx.strokeStyle = '#102f38'; ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(px(114.9), pz(139.3 + hShift));
+  ctx.lineTo(px(-114.9), pz(142.3 + hShift));
+  ctx.stroke();
+  for (const i of [0, 1, 2, 3]) {
+    const f = curFks[i];
+    ctx.strokeStyle = LEG_COLORS[i]; ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(px(f.hip[0]), pz(f.hip[2] + hShift));
+    ctx.lineTo(px(f.knee[0]), pz(f.knee[2] + hShift));
+    ctx.lineTo(px(f.x), pz(f.z + hShift));
+    ctx.stroke();
+    ctx.fillStyle = LEG_COLORS[i];
+    ctx.beginPath(); ctx.arc(px(f.x), pz(f.z + hShift), 4, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.fillStyle = '#142830'; ctx.font = 'bold 11px var(--mono)';
+  ctx.fillText(`高度偏移: ${hShift >= 0 ? '+' : ''}${hShift} mm  |  实线=当前姿态 / 虚线=V24标准`, 12, 18);
 }
 
 // ============================================================================
@@ -2418,22 +4225,42 @@ function init() {
     sy.appendChild(opt);
   }
   // 填充 RAM 地址表
-  document.getElementById('ramMapBody').innerHTML = RAM_MAP.map(r =>
-    `<tr><td class="mono"><b>${r[0]}</b></td><td class="mono">${r[1]}</td><td class="mono">${r[2]}</td><td>${r[3]}</td><td style="text-align:left">${r[4]}</td></tr>`
-  ).join('');
+  const renderRamMap = () => {
+    const rows = state.ramProfile === 'telemetry' ? RAM_MAP_TELEMETRY : RAM_MAP_LEGACY;
+    document.getElementById('ramMapBody').innerHTML = rows.map(r =>
+      `<tr><td class="mono"><b>${r[0]}</b></td><td class="mono">${r[1]}</td><td class="mono">${r[2]}</td><td>${r[3]}</td><td style="text-align:left">${r[4]}</td></tr>`
+    ).join('');
+  };
+  renderRamMap();
+  document.getElementById('ramMapProfile').onchange = e => {
+    state.ramProfile = e.target.value;
+    renderRamMap();
+  };
 
+  const loadedLocal = loadLocalLiveCfg();
   buildServoMatrix();
+  buildSimpleSliders();
   buildDesignUI();
+  buildWalkRunTables();
+  buildPostureUI();
   buildCalPanels();
   buildNudgeGrid();
+  refreshPresetSelect();
   updateDesignDashboard();
+  renderFeedbackPanel();
+  renderSyncBadges();
+  if (loadedLocal) {
+    logTerm(`[自动恢复] 已加载网页实时保存的参数 (${state.webSavedAt || '本地缓存'})；连接串口后将保留此套参数，点【实时保存并下发】即可同步给遥控器。`);
+  }
 
   // Tabs
   document.querySelectorAll('.tabs button').forEach(btn => {
     btn.onclick = () => {
       document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b === btn));
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === `tab-${btn.dataset.tab}`));
-      if (btn.dataset.tab === 'designer') updateDesignDashboard();
+      if (btn.dataset.tab === 'monitor') { renderStatusAndMatrix(); }
+      if (btn.dataset.tab === 'designer') { updateDesignDashboard(); syncWalkRunTables(); renderFeedbackPanel(); }
+      if (btn.dataset.tab === 'posture') { syncPostureUI(); renderFeedbackPanel(); renderPostureCanvas(true); }
     };
   });
   // Source switch
@@ -2528,10 +4355,359 @@ function init() {
     }
   };
 
-  // Designer actions
+  // Designer actions + Simple presets + PS2 Feedback Loop
+  document.querySelectorAll('#simplePresetGrid .preset-btn').forEach(btn => {
+    btn.onclick = () => applySimplePreset(btn.dataset.preset);
+  });
+  document.querySelectorAll('[data-symptom]').forEach(btn => {
+    btn.onclick = () => applySymptomFix(btn.dataset.symptom);
+  });
+  document.getElementById('btnDesignUndo').onclick = () => {
+    const prev = state.designHistory.pop();
+    if (!prev) return;
+    state.design = prev;
+    state.activeSimplePreset = '';
+    syncDesignInputs();
+    updateDesignDashboard();
+    document.getElementById('btnDesignUndo').disabled = state.designHistory.length === 0;
+    const el = document.getElementById('fbLastFixLog');
+    if (el) el.textContent = '已撤销上一步调整';
+    schedulePushDesignGait('已撤销上一步');
+  };
+  document.getElementById('btnPullFromBoard').onclick = () => {
+    const lv = state.live;
+    pushDesignHistory();
+    const sp = clamp(lv.speed_pct ?? 100, 50, 130);
+    const am = clamp(lv.amp_pct ?? 100, 50, 115);
+    state.design.PERIOD = clamp(Math.round(75 * 100 / sp), 45, 110);
+    state.design.LONG_SCALE = +clamp(1.20 * am / 100, 0.8, 1.4).toFixed(2);
+    state.design.S_BASE = clamp(Math.round(50 * clamp(am, 70, 115) / 100), 25, 70);
+    state.design.YAW_STEP = clamp(YAW_DEFAULT + lv.yaw_delta, YAW_MIN, YAW_MAX);
+    state.design.RH_DROP_MM = +clamp(11.0 + lv.fine_step, 0, 16).toFixed(1);
+    state.calXyz = lv.xyz_mm.slice();
+    state.activeSimplePreset = '';
+    renderNudgeValues();
+    syncDesignInputs();
+    updateDesignDashboard();
+    const msg = `已从实机导入: SPD ${sp}% · AMP ${am}% · YAW ${(state.design.YAW_STEP*0.5).toFixed(1)}° · RH_DROP ${state.design.RH_DROP_MM}mm`;
+    document.getElementById('fbLastFixLog').textContent = msg;
+    toast('已导入遥控实机当前手感！');
+  };
+  document.getElementById('btnPushToBoard').onclick = () => pushAllCfgToMcu(true);
+  document.getElementById('btnPushAllToMcu').onclick = () => pushAllCfgToMcu(true);
+  document.getElementById('btnSaveAllToMcu').onclick = () => saveAllCfgToMcu();
+  document.getElementById('btnReadMcuCfg').onclick = async () => {
+    if (!state.port) return toast('请先连接串口');
+    if (state.fwVersion < 3) return warnNeedV25('读取 MCU 持久化配置');
+    state.forceApplyMcuCfg = true;
+    state.cfgSyncToast = true;
+    await sendSerialCmd('$CFG_GET#');
+    toast('已请求读取 MCU 配置 ($CFG_GET#)');
+  };
+  document.getElementById('btnBoardGaitReset').onclick = async () => {
+    if (!state.port) {
+      state.mcuCfg.walk = [[100,100],[100,100],[100,100],[100,100]];
+      state.mcuCfg.run  = [[115,100],[115,100],[110,100],[110,100]];
+      state.mcuCfg.yaw_delta = 0; state.mcuCfg.fine_step = 0; state.mcuCfg.body_height_mm = 0;
+      state.mcuCfg.pose_joint_us = new Array(12).fill(0);
+      syncWalkRunTables(); syncPostureUI(); renderFeedbackPanel(); saveLocalLiveCfg('恢复默认');
+      return toast('离线模式：已重置行走/奔跑/高度/关节参数');
+    }
+    if (state.fwVersion < 3) {
+      await sendSerialCmd('$YAW,0#');
+      if (state.live.phase === 2 || state.live.phase === 5) await sendSerialCmd('$FINE,0#');
+      toast('旧版固件兼容模式：已发送 $YAW,0# 归零');
+      return;
+    }
+    await sendSerialCmd('$CFG_RST#');
+    toast('已发送 $CFG_RST# 恢复出厂参数（固化需再点独立存入 Flash）');
+  };
+
+  // 模式切换 (WALK / RUN / POSTURE)
+  const setDriveMode = async m => {
+    state.mcuCfg.drive_mode = m;
+    if (m !== 2) state.mcuCfg.lastDriveMode = m;
+    saveLocalLiveCfg('切换模式');
+    if (state.port) {
+      if (state.fwVersion < 3) return warnNeedV25('切换行走/奔跑/高度关节模式');
+      await sendSerialCmd(`$MODE,${m}#`);
+    } else {
+      state.live.drive_mode = m;
+    }
+    renderFeedbackPanel();
+    toast(`已切换至 ${['行走模式 (WALK)','奔跑模式 (RUN)','高度/关节独立模式 (POSTURE)'][m]}`);
+  };
+  document.getElementById('btnModeWalk').onclick = () => setDriveMode(0);
+  document.getElementById('btnModeRun').onclick = () => setDriveMode(1);
+  document.getElementById('btnModePosture').onclick = () => setDriveMode(2);
+  document.getElementById('btnUseWalkMode').onclick = () => setDriveMode(0);
+  document.getElementById('btnUseRunMode').onclick = () => setDriveMode(1);
+  document.getElementById('btnApplyWalk').onclick = () => pushWalkToMcu(true);
+  document.getElementById('btnApplyRun').onclick = () => pushRunToMcu(true);
+  document.getElementById('btnPoseEnter').onclick = () => setDriveMode(2);
+  document.getElementById('btnPoseExitWalk').onclick = () => setDriveMode(0);
+  document.getElementById('btnPoseExitRun').onclick = () => setDriveMode(1);
+
+  // Walk / Run 一致性勾选与偏航数字输入
+  document.getElementById('chkWalkSyncFB').onchange = e => {
+    state.mcuCfg.walkSyncFB = e.target.checked;
+    if (e.target.checked) state.mcuCfg.walk[1] = state.mcuCfg.walk[0].slice();
+    syncWalkRunTables(); saveLocalLiveCfg('行走联动');
+  };
+  document.getElementById('chkWalkSyncLR').onchange = e => {
+    state.mcuCfg.walkSyncLR = e.target.checked;
+    if (e.target.checked) state.mcuCfg.walk[3] = state.mcuCfg.walk[2].slice();
+    syncWalkRunTables(); saveLocalLiveCfg('行走联动');
+  };
+  document.getElementById('chkRunSyncFB').onchange = e => {
+    state.mcuCfg.runSyncFB = e.target.checked;
+    if (e.target.checked) state.mcuCfg.run[1] = state.mcuCfg.run[0].slice();
+    syncWalkRunTables(); saveLocalLiveCfg('奔跑联动');
+  };
+  document.getElementById('chkRunSyncLR').onchange = e => {
+    state.mcuCfg.runSyncLR = e.target.checked;
+    if (e.target.checked) state.mcuCfg.run[3] = state.mcuCfg.run[2].slice();
+    syncWalkRunTables(); saveLocalLiveCfg('奔跑联动');
+  };
+  document.getElementById('numRunYaw').onchange = async e => {
+    const degVal = clamp(parseFloat(e.target.value) || 0, -6, 10);
+    const step = Math.round(degVal * 2);
+    const yd = step - YAW_DEFAULT;
+    state.mcuCfg.yaw_delta = yd;
+    saveLocalLiveCfg('偏航调节');
+    if (state.port) await sendSerialCmd(`$YAW,${yd}#`); else state.live.yaw_delta = yd;
+    syncWalkRunTables(); renderFeedbackPanel();
+  };
+
+  // Walk / Run 独立按住试走按钮
+  const bindHoldPad = containerId => {
+    const host = document.getElementById(containerId);
+    if (!host) return;
+    host.querySelectorAll('button[data-wkey]').forEach(btn => {
+      const startHold = async e => {
+        e.preventDefault();
+        if (!state.port) return toast('请先连接串口并确保机身架空！');
+        stopVpad();
+        if (state.fwVersion >= 3) {
+          if (containerId === 'walkPad' && state.live.drive_mode !== 0) {
+            state.mcuCfg.drive_mode = 0; state.mcuCfg.lastDriveMode = 0;
+            state.live.drive_mode = 0;
+            await sendSerialCmd('$MODE,0#');
+            await new Promise(r => setTimeout(r, 20));
+          } else if (containerId === 'runPad' && state.live.drive_mode !== 1) {
+            state.mcuCfg.drive_mode = 1; state.mcuCfg.lastDriveMode = 1;
+            state.live.drive_mode = 1;
+            await sendSerialCmd('$MODE,1#');
+            await new Promise(r => setTimeout(r, 20));
+          }
+        }
+        const k = btn.dataset.wkey;
+        state.vpadKey = k;
+        btn.classList.add('holding');
+        sendSerialCmd(`$KEY,${k}#`);
+        state.vpadTimer = setInterval(() => sendSerialCmd(`$KEY,${k}#`), 100);
+      };
+      btn.onpointerdown = startHold;
+      btn.onpointerup = stopVpad;
+      btn.onpointerleave = stopVpad;
+      btn.onpointercancel = stopVpad;
+    });
+  };
+  bindHoldPad('walkPad');
+  bindHoldPad('runPad');
+
+  // 高度 & 关节独立调节 Tab 按钮与输入框
+  const applyHeight = async val => {
+    const hm = clamp(Math.round(val), -30, 20);
+    state.mcuCfg.body_height_mm = hm;
+    if (!state.port) state.live.body_height_mm = hm;
+    syncPostureUI(); renderFeedbackPanel(); saveLocalLiveCfg('机身高度');
+    const live = document.getElementById('chkPoseLive');
+    if (state.port && live && live.checked) {
+      if (state.fwVersion < 3) return warnNeedV25('调节机身高度');
+      await sendSerialCmd(`$HEIGHT,${hm}#`);
+    }
+  };
+  document.getElementById('rngPoseHeight').oninput = e => applyHeight(parseFloat(e.target.value));
+  document.getElementById('numPoseHeight').onchange = e => applyHeight(parseFloat(e.target.value) || 0);
+  document.querySelectorAll('[data-hpreset]').forEach(btn => {
+    btn.onclick = () => applyHeight(+btn.dataset.hpreset);
+  });
+  document.getElementById('btnPosePushAll').onclick = () => pushPostureToMcu(true);
+  document.getElementById('btnPoseSaveMcu').onclick = () => saveAllCfgToMcu();
+  document.getElementById('btnPoseReadMcu').onclick = () => document.getElementById('btnReadMcuCfg').click();
+  document.getElementById('btnPoseReset').onclick = async () => {
+    state.mcuCfg.body_height_mm = 0;
+    state.mcuCfg.pose_joint_us = new Array(12).fill(0);
+    if (!state.port) state.live.body_height_mm = 0;
+    syncPostureUI(); renderFeedbackPanel(); saveLocalLiveCfg('姿态归零');
+    if (state.port) {
+      if (state.fwVersion < 3) return warnNeedV25('高度与关节归零');
+      await sendSerialCmd('$POSERST#');
+    }
+    toast('已将机身高度与 12 路关节偏移归零');
+  };
+
+  // Tab 2 顶部数字输入框直接下发
+  const warnOldFwLive = () => {
+    const msg = '板内仍是旧版遥测固件，不支持 $SPEED/$AMP；请重烧最新 V25 版 CoursePS2_TrotV24_Telemetry.hex。';
+    logTerm(`[提示] ${msg}`);
+    const fx = document.getElementById('fbLastFixLog');
+    if (fx) fx.textContent = msg;
+    toast(msg);
+  };
+  const getActiveIsRun = () => {
+    const dm = state.port ? (state.live.drive_mode ?? 0) : state.mcuCfg.drive_mode;
+    return dm === 1 || (dm === 2 && state.mcuCfg.lastDriveMode === 1);
+  };
+  const applyLiveSpd = async v => {
+    const isRun = getActiveIsRun();
+    const nv = clamp(Math.round(v), 50, isRun ? 160 : 130);
+    if (isRun) { state.mcuCfg.run[0][0] = nv; if (state.mcuCfg.runSyncFB) state.mcuCfg.run[1][0] = nv; }
+    else       { state.mcuCfg.walk[0][0] = nv; if (state.mcuCfg.walkSyncFB) state.mcuCfg.walk[1][0] = nv; }
+    state.live.speed_pct = nv;
+    syncWalkRunTables(); saveLocalLiveCfg('步速调节'); renderFeedbackPanel();
+    if (state.port) {
+      if (state.fwVersion >= 3) {
+        if (isRun) {
+          const yd = clamp(state.mcuCfg.yaw_delta, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
+          await sendSerialCmd(`$RUNALL,${state.mcuCfg.run.flat().join(',')},${yd}#`);
+        } else {
+          await sendSerialCmd(`$WALKALL,${state.mcuCfg.walk.flat().join(',')}#`);
+        }
+      } else if (state.fwLiveGait === false) {
+        return warnOldFwLive();
+      } else {
+        await sendSerialCmd(`$SPEED,${nv}#`);
+      }
+    }
+  };
+  const applyLiveAmp = async v => {
+    const isRun = getActiveIsRun();
+    const nv = clamp(Math.round(v), 50, isRun ? 115 : 100);
+    if (isRun) { state.mcuCfg.run[0][1] = nv; if (state.mcuCfg.runSyncFB) state.mcuCfg.run[1][1] = nv; }
+    else       { state.mcuCfg.walk[0][1] = nv; if (state.mcuCfg.walkSyncFB) state.mcuCfg.walk[1][1] = nv; }
+    state.live.amp_pct = nv;
+    syncWalkRunTables(); saveLocalLiveCfg('步幅调节'); renderFeedbackPanel();
+    if (state.port) {
+      if (state.fwVersion >= 3) {
+        if (isRun) {
+          const yd = clamp(state.mcuCfg.yaw_delta, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
+          await sendSerialCmd(`$RUNALL,${state.mcuCfg.run.flat().join(',')},${yd}#`);
+        } else {
+          await sendSerialCmd(`$WALKALL,${state.mcuCfg.walk.flat().join(',')}#`);
+        }
+      } else if (state.fwLiveGait === false) {
+        return warnOldFwLive();
+      } else {
+        await sendSerialCmd(`$AMP,${nv}#`);
+      }
+    }
+  };
+  const applyLiveYaw = async degVal => {
+    const d = clamp(degVal, -6, 10);
+    const nd = Math.round(d * 2) - YAW_DEFAULT;
+    state.mcuCfg.yaw_delta = nd; state.live.yaw_delta = nd;
+    saveLocalLiveCfg('偏航调节'); syncWalkRunTables(); renderFeedbackPanel();
+    if (state.port) await sendSerialCmd(`$YAW,${nd}#`);
+  };
+  const applyLiveFine = async v => {
+    const nf = clamp(Math.round(v), -FINE_MAX, FINE_MAX);
+    state.mcuCfg.fine_step = nf; state.live.fine_step = nf;
+    if (!state.port) state.simFine = nf;
+    saveLocalLiveCfg('微调调节'); renderFeedbackPanel();
+    if (state.port) await sendSerialCmd(`$FINE,${nf}#`);
+  };
+  const bindTopLiveInput = (id, loFn, hiFn, fn) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.onchange = e => {
+      clearTimeout(state.topLiveTimer);
+      const val = parseFloat(e.target.value);
+      if (Number.isFinite(val)) fn(val);
+    };
+    el.oninput = e => {
+      if (!liveSyncEnabled()) return;
+      const val = parseFloat(e.target.value);
+      if (!Number.isFinite(val) || val < loFn() || val > hiFn()) return;
+      clearTimeout(state.topLiveTimer);
+      state.topLiveTimer = setTimeout(() => fn(val), 250);
+    };
+    el.onkeydown = e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        clearTimeout(state.topLiveTimer);
+        const val = parseFloat(e.target.value);
+        if (Number.isFinite(val)) fn(val);
+        e.target.blur();
+      }
+    };
+  };
+  bindTopLiveInput('numLiveSpeed',  () => 50,  () => getActiveIsRun() ? 160 : 130, applyLiveSpd);
+  bindTopLiveInput('numLiveAmp',    () => 50,  () => getActiveIsRun() ? 115 : 100, applyLiveAmp);
+  bindTopLiveInput('numLiveYaw',    () => -6,  () => 10,  applyLiveYaw);
+  bindTopLiveInput('numLiveFine',   () => -FINE_MAX, () => FINE_MAX, applyLiveFine);
+  bindTopLiveInput('numLiveHeight', () => -30, () => 20,  applyHeight);
+
+  document.getElementById('btnLiveSpdDec').onclick = () => {
+    const cur = getActiveIsRun() ? state.mcuCfg.run[0][0] : state.mcuCfg.walk[0][0];
+    applyLiveSpd(cur - 10);
+  };
+  document.getElementById('btnLiveSpdInc').onclick = () => {
+    const cur = getActiveIsRun() ? state.mcuCfg.run[0][0] : state.mcuCfg.walk[0][0];
+    applyLiveSpd(cur + 10);
+  };
+  document.getElementById('btnLiveSpdRst').onclick = () => applyLiveSpd(100);
+  document.getElementById('btnLiveAmpDec').onclick = () => {
+    const cur = getActiveIsRun() ? state.mcuCfg.run[0][1] : state.mcuCfg.walk[0][1];
+    applyLiveAmp(cur - 5);
+  };
+  document.getElementById('btnLiveAmpInc').onclick = () => {
+    const cur = getActiveIsRun() ? state.mcuCfg.run[0][1] : state.mcuCfg.walk[0][1];
+    applyLiveAmp(cur + 5);
+  };
+  document.getElementById('btnLiveAmpRst').onclick = () => applyLiveAmp(100);
+  document.getElementById('btnLiveYawDec').onclick = () => applyLiveYaw((YAW_DEFAULT + (state.mcuCfg.yaw_delta ?? 0) - 1) * 0.5);
+  document.getElementById('btnLiveYawInc').onclick = () => applyLiveYaw((YAW_DEFAULT + (state.mcuCfg.yaw_delta ?? 0) + 1) * 0.5);
+  document.getElementById('btnLiveYawRst').onclick = () => applyLiveYaw(9.0);
+  document.getElementById('btnLiveFineDec').onclick = () => applyLiveFine((state.mcuCfg.fine_step ?? 0) - 1);
+  document.getElementById('btnLiveFineInc').onclick = () => applyLiveFine((state.mcuCfg.fine_step ?? 0) + 1);
+  document.getElementById('btnLiveFineRst').onclick = () => applyLiveFine(0);
+  document.getElementById('btnLiveHeightDec').onclick = () => applyHeight((state.mcuCfg.body_height_mm ?? 0) - 2);
+  document.getElementById('btnLiveHeightInc').onclick = () => applyHeight((state.mcuCfg.body_height_mm ?? 0) + 2);
+  document.getElementById('btnRunCapture').onclick = e => {
+    const r = state.ps2Run;
+    if (!r.manual) {
+      r.active = true; r.manual = true; r.dir = state.live.dir;
+      r.startT = performance.now(); r.frames = 0; r.maxSum = 0; r.maxDelta = 0; r.minS22 = 9999;
+      r.faultSeen = false; r.nearLim = {}; r.hitLim = {};
+      e.target.textContent = '停止记录'; e.target.classList.add('danger');
+      toast('已开始手动记录实机体检数据');
+    } else {
+      r.manual = false; r.active = false;
+      state.lastRunReport = {
+        dir: r.dir, durS: Math.max(0.1, (performance.now() - r.startT) / 1000), frames: r.frames,
+        maxSum: r.maxSum, maxDelta: r.maxDelta, minS22: r.minS22, faultSeen: r.faultSeen,
+        nearLim: Object.keys(r.nearLim), hitLim: Object.keys(r.hitLim),
+        yawDelta: r.yawDelta, fineStep: r.fineStep, speedPct: r.speedPct, ampPct: r.ampPct,
+        ts: new Date().toLocaleTimeString('zh-CN', {hour12:false}),
+      };
+      e.target.textContent = '手动记录'; e.target.classList.remove('danger');
+      toast('已生成手动体检摘要');
+    }
+    renderFeedbackPanel();
+  };
+  document.getElementById('btnRunClear').onclick = () => {
+    state.lastRunReport = null;
+    state.ps2Run.active = false; state.ps2Run.manual = false;
+    const capBtn = document.getElementById('btnRunCapture');
+    capBtn.textContent = '手动记录'; capBtn.classList.remove('danger');
+    const sumEl = document.getElementById('ps2RunSummary');
+    delete sumEl.dataset.sig;
+    sumEl.innerHTML = '<div style="color:var(--muted)">已清空。下次按手柄进入 <code>RUN</code> 行走状态时会自动开始记录。</div>';
+  };
   document.getElementById('btnResetDesign').onclick = () => {
-    state.design = Object.assign({}, V24_DEFAULTS);
-    syncDesignInputs(); updateDesignDashboard(); toast('已还原 V24 默认参数');
+    applySimplePreset('standard');
   };
   document.getElementById('btnPreviewInMonitor').onclick = () => {
     document.getElementById('simUseDesign').checked = true;
@@ -2545,20 +4721,71 @@ function init() {
     document.querySelector('[data-tab="monitor"]').click();
     toast('已将设计步态送到 3D 监控仿真！');
   };
+  const buildPresetBundle = () => ({
+    __v25: true,
+    design: Object.assign({}, state.design),
+    mcuCfg: {
+      drive_mode: state.mcuCfg.drive_mode === 2 ? (state.mcuCfg.lastDriveMode ?? 0) : state.mcuCfg.drive_mode,
+      lastDriveMode: state.mcuCfg.lastDriveMode ?? 0,
+      yaw_delta: state.mcuCfg.yaw_delta ?? 0,
+      fine_step: state.mcuCfg.fine_step ?? 0,
+      body_height_mm: state.mcuCfg.body_height_mm ?? 0,
+      walk: state.mcuCfg.walk.map(x => x.slice()),
+      run: state.mcuCfg.run.map(x => x.slice()),
+      pose_joint_us: state.mcuCfg.pose_joint_us.slice(),
+      walkSyncFB: Boolean(state.mcuCfg.walkSyncFB),
+      walkSyncLR: Boolean(state.mcuCfg.walkSyncLR),
+      runSyncFB: Boolean(state.mcuCfg.runSyncFB),
+      runSyncLR: Boolean(state.mcuCfg.runSyncLR),
+    },
+    calXyz: state.calXyz.slice(),
+  });
+  const applyPresetBundle = async (obj, label) => {
+    if (obj && obj.__v25) {
+      state.design = Object.assign({}, V24_DEFAULTS, obj.design || {});
+      if (obj.mcuCfg) {
+        const c = obj.mcuCfg;
+        state.mcuCfg.drive_mode = clamp(c.drive_mode ?? 0, 0, 1);
+        state.mcuCfg.lastDriveMode = clamp(c.lastDriveMode ?? state.mcuCfg.drive_mode, 0, 1);
+        state.mcuCfg.yaw_delta = clamp(c.yaw_delta ?? 0, YAW_MIN - YAW_DEFAULT, YAW_MAX - YAW_DEFAULT);
+        state.mcuCfg.fine_step = clamp(c.fine_step ?? 0, -FINE_MAX, FINE_MAX);
+        state.mcuCfg.body_height_mm = clamp(c.body_height_mm ?? 0, -30, 20);
+        if (Array.isArray(c.walk) && c.walk.length === 4) state.mcuCfg.walk = c.walk.map(x => [clamp(+x[0]||100,50,130), clamp(+x[1]||100,50,100)]);
+        if (Array.isArray(c.run) && c.run.length === 4) state.mcuCfg.run = c.run.map(x => [clamp(+x[0]||115,50,160), clamp(+x[1]||100,50,115)]);
+        if (Array.isArray(c.pose_joint_us) && c.pose_joint_us.length === 12) state.mcuCfg.pose_joint_us = c.pose_joint_us.map(v => clamp(+v||0,-120,120));
+        if (typeof c.walkSyncFB === 'boolean') state.mcuCfg.walkSyncFB = c.walkSyncFB;
+        if (typeof c.walkSyncLR === 'boolean') state.mcuCfg.walkSyncLR = c.walkSyncLR;
+        if (typeof c.runSyncFB === 'boolean') state.mcuCfg.runSyncFB = c.runSyncFB;
+        if (typeof c.runSyncLR === 'boolean') state.mcuCfg.runSyncLR = c.runSyncLR;
+      }
+      if (Array.isArray(obj.calXyz) && obj.calXyz.length === 12) state.calXyz = obj.calXyz.map(v => clamp(+v||0, -CAL_RADIUS, CAL_RADIUS));
+      syncWalkRunTables(); syncPostureUI(); renderNudgeValues(); syncDesignInputs(); updateDesignDashboard();
+      saveLocalLiveCfg('加载方案');
+      if (state.port && state.fwVersion >= 3) {
+        await pushAllCfgToMcu(false);
+        toast(`已加载方案「${label}」并同步至 MCU/遥控器（持久化请再点独立存入 Flash）`);
+      } else {
+        toast(`已加载完整方案「${label}」`);
+      }
+    } else {
+      state.design = Object.assign({}, V24_DEFAULTS, obj || {});
+      syncDesignInputs(); updateDesignDashboard(); saveLocalLiveCfg('加载旧方案');
+      toast(`已加载方案「${label}」`);
+    }
+  };
   document.getElementById('btnSavePreset').onclick = () => {
     const name = document.getElementById('presetName').value.trim();
     if (!name) return toast('请先输入方案名称');
     const all = getPresets();
-    all[name] = Object.assign({}, state.design);
+    all[name] = buildPresetBundle();
     localStorage.setItem(PRESET_KEY, JSON.stringify(all));
-    refreshPresetSelect(); toast(`已保存方案: ${name}`);
+    refreshPresetSelect(); toast(`已保存完整方案: ${name}`);
   };
   document.getElementById('btnLoadPreset').onclick = () => {
     const name = document.getElementById('presetList').value;
     const p = getPresets()[name];
     if (!p) return;
-    state.design = Object.assign({}, V24_DEFAULTS, p);
-    syncDesignInputs(); updateDesignDashboard(); toast(`已加载方案: ${name}`);
+    applyPresetBundle(p, name);
   };
   document.getElementById('btnDelPreset').onclick = () => {
     const name = document.getElementById('presetList').value;
@@ -2567,14 +4794,13 @@ function init() {
     delete all[name]; localStorage.setItem(PRESET_KEY, JSON.stringify(all));
     refreshPresetSelect(); toast(`已删除方案: ${name}`);
   };
-  document.getElementById('btnExportJson').onclick = () => downloadFile('v24_gait_design.json', JSON.stringify(state.design, null, 2), 'application/json');
+  document.getElementById('btnExportJson').onclick = () => downloadFile('v25_quadruped_params.json', JSON.stringify(buildPresetBundle(), null, 2), 'application/json');
   document.getElementById('btnImportJson').onclick = () => document.getElementById('fileImportJson').click();
   document.getElementById('fileImportJson').onchange = async e => {
     const f = e.target.files[0]; if (!f) return;
     try {
       const obj = JSON.parse(await f.text());
-      state.design = Object.assign({}, V24_DEFAULTS, obj);
-      syncDesignInputs(); updateDesignDashboard(); toast('已导入 JSON 参数方案');
+      await applyPresetBundle(obj, f.name);
     } catch { toast('JSON 文件格式错误'); }
   };
   document.getElementById('btnGenPy').onclick = generateAndDownloadPy;
@@ -2614,10 +4840,10 @@ function init() {
   document.getElementById('btnSendXyzAll').onclick = () => sendSerialCmd(`$XYZALL,${state.calXyz.join(',')}#`);
   document.getElementById('btnRevertXyz').onclick = async () => {
     if (state.port) await sendSerialCmd('$REVERT#');
-    else { state.calXyz = state.live.saved_mm.slice(); renderNudgeValues(); }
+    else { state.calXyz = state.live.saved_mm.slice(); renderNudgeValues(); saveLocalLiveCfg('还原XYZ'); }
   };
   document.getElementById('btnZeroXyz').onclick = async () => {
-    state.calXyz = new Array(12).fill(0); renderNudgeValues();
+    state.calXyz = new Array(12).fill(0); renderNudgeValues(); saveLocalLiveCfg('XYZ归零');
     if (state.port) await sendSerialCmd('$ZERO#');
     if (state.design.USE_CAL_PREVIEW) updateDesignDashboard();
   };
@@ -2673,12 +4899,25 @@ function init() {
 
   // Serial & Keil buttons
   document.getElementById('btnSerial').onclick = toggleSerial;
-  document.getElementById('btnEstop').onclick = () => { stopVpad(); sendSerialCmd('$ESTOP#'); state.live.fault = 1; state.live.mask = 0; toast('已发送急停 $ESTOP#'); };
+  document.getElementById('btnResetMcu').onclick = resetMcuRun;
+  document.getElementById('btnEstop').onclick = () => {
+    if (state.vpadTimer) { clearInterval(state.vpadTimer); state.vpadTimer = null; }
+    state.vpadKey = null;
+    document.querySelectorAll('.pad-btn.holding, .mode-pad button.holding').forEach(b => b.classList.remove('holding'));
+    sendSerialCmd('$ESTOP#');
+    state.live.fault = 1;
+    state.live.mask = 0;
+    toast('已发送急停 $ESTOP#');
+  };
   document.getElementById('btnKeilPoll').onclick = toggleKeilPoll;
   document.getElementById('btnKeilPoll2').onclick = toggleKeilPoll;
-  document.getElementById('btnSendRawCmd').onclick = () => {
+  const sendRaw = () => {
     const inp = document.getElementById('serialCmdInput');
     if (inp.value.trim()) { sendSerialCmd(inp.value); inp.value = ''; }
+  };
+  document.getElementById('btnSendRawCmd').onclick = sendRaw;
+  document.getElementById('serialCmdInput').onkeydown = e => {
+    if (e.key === 'Enter') { e.preventDefault(); sendRaw(); }
   };
   document.getElementById('btnClearTerm').onclick = () => { document.getElementById('termLog').textContent = ''; };
 
@@ -2752,6 +4991,9 @@ function init() {
       renderStatusAndMatrix();
       renderRobotCanvas();
       renderScopeCanvas();
+    } else if (document.getElementById('tab-posture').classList.contains('active')) {
+      renderStatusAndMatrix();
+      renderPostureCanvas();
     } else {
       renderStatusAndMatrix();
     }

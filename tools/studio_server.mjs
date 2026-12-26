@@ -145,6 +145,31 @@ const server = http.createServer((req, res) => {
   });
 });
 
+server.on('error', (err) => {
+  const url = `http://${HOST}:${PORT}/`;
+  if (err && err.code === 'EADDRINUSE') {
+    http.get(`${url}api/project-status`, { timeout: 1500 }, (res) => {
+      res.resume();
+      if (res.statusCode === 200) {
+        console.log(`[V24 Studio] 本地服务已在运行: ${url}`);
+        if (!NO_OPEN && process.platform === 'win32') {
+          exec(`start "" "${url}"`);
+        }
+        process.exit(0);
+      } else {
+        console.error(`[V24 Studio] 端口 ${PORT} 已被其他程序占用。`);
+        process.exit(1);
+      }
+    }).on('error', () => {
+      console.error(`[V24 Studio] 端口 ${PORT} 已被占用: ${err.message}`);
+      process.exit(1);
+    });
+    return;
+  }
+  console.error(`[V24 Studio] 服务启动失败: ${err.message}`);
+  process.exit(1);
+});
+
 server.listen(PORT, HOST, () => {
   const url = `http://${HOST}:${PORT}/`;
   console.log(`[V24 Studio] 本地服务已启动: ${url}`);
