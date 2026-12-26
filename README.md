@@ -125,8 +125,6 @@ cd quadruped-dog-trot-v24
 ```text
 .
 ├── README.md                              # 完整协议、编译记录与开发者文档
-├── mini_v1_0.md                           # 本文档：保姆级搭建与原理教学手册（V28）
-├── 视频生成.md                             # 6 幕教学视频剧本与 AI 视频 Prompt
 ├── V24_步态调试上位机.html                 # 单文件离线网页上位机（无需联网，零外部依赖）
 ├── 启动步态调试上位机.bat                  # Windows 一键启动器（自动开 localhost 解锁 Web Serial）
 ├── tools/
@@ -135,7 +133,6 @@ cd quadruped-dog-trot-v24
 │   └── read_servo_status.py               # 命令行串口状态读取工具
 └── CoursePS2_TrotV24/DogPS2/
     ├── CoursePS2_TrotV24_Telemetry.hex    # ✅ 当前最终 V28 烧录镜像
-    ├── CoursePS2_TrotV24.hex              # 原版 V24 基准镜像（未改，留作对照回退）
     ├── 验证/                               # 历史编译与轨迹测试日志
     └── CoursePS2/
         ├── BSP/bsp_timer.c                # V27.2 4 组×3 路并行 TIM1 PWM 状态机
