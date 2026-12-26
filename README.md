@@ -207,9 +207,6 @@ $$\cos(\theta_{\text{knee}}) = \operatorname{clamp}\!\left(\frac{dx^2 + f^2 - (L
   - [ ] 基于本机精确 CAD 参数导出 URDF / MJCF 仿真模型（适配 **Isaac Lab / Isaac Gym / MuJoCo**）
   - [ ] **RSL-RL PPO** 并行训练脚本与 Reward 设计（速度跟踪、姿态平稳、能耗惩罚、抬脚/防打滑）
   - [ ] 域随机化（质量/质心偏移/地面摩擦/舵机延迟/IMU 噪声）与 **ONNX / TensorRT Sim-to-Real** 部署示例
-- [ ] **视频与社区文档**
-  - [ ] 按 [`视频生成.md`](视频生成.md) 录制发布 B 站分集视频并补全表格链接
-  - [ ] 补充常见机械与接线 FAQ
 
 ---
 
