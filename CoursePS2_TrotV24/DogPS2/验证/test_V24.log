@@ -1,0 +1,83 @@
+72 0 30 252 306 37 18749 9.999999999999993
+-72 0 30 263 317 38 19133 9.999999999999993
+0 24 30 243 250 40 18990 9.999999999999993
+0 -24 30 273 296 40 19141 9.999999999999993
+60.0 0 34.56 309 326 30 18515 None
+0 20 24 196 232 47 18540 None
+0 -20 24 195 233 49 18538 None
+50 0 24 263 317 23 18491 None
+54.6 -6.0 34.56 308 326 30 18554 None
+55.5 -5.5 34.56 308 326 30 18550 None
+56.4 -5.0 34.56 308 326 30 18545 None
+57.3 -4.5 34.56 308 326 30 18543 None
+58.2 -4.0 34.56 308 326 30 18541 None
+59.1 -3.5 34.56 308 326 30 18538 None
+60.0 -3.0 34.56 308 326 30 18532 None
+60.0 -2.5 34.56 308 326 30 18531 None
+60.0 -2.0 34.56 308 326 30 18525 None
+60.0 -1.5 34.56 308 326 30 18526 None
+60.0 -1.0 34.56 309 326 30 18521 None
+60.0 -0.5 34.56 309 326 30 18519 None
+60.0 0.5 34.56 309 326 30 18508 None
+60.0 1.0 34.56 309 326 30 18507 None
+60.0 1.5 34.56 309 326 30 18506 None
+60.0 2.0 34.56 309 326 30 18503 None
+60.0 2.5 34.56 309 326 30 18499 None
+60.0 3.0 34.56 309 325 30 18496 None
+59.1 3.5 34.56 309 325 30 18492 None
+58.2 4.0 34.56 309 325 30 18490 None
+57.3 4.5 34.56 309 325 30 18483 None
+56.4 5.0 34.56 309 325 30 18482 None
+55.5 5.5 34.56 309 325 30 18485 None
+54.6 6.0 34.56 309 325 30 18487 None
+53.7 6.5 34.56 309 325 30 18492 None
+52.8 7.0 34.56 309 325 30 18496 None
+51.9 7.5 34.56 309 325 30 18500 None
+51.0 8.0 34.56 309 325 30 18504 None
+49.9 8.5 34.410000000000004 309 325 30 18499 None
+48.800000000000004 9.0 34.410000000000004 309 325 30 18505 None
+47.699999999999996 9.5 34.410000000000004 309 325 30 18509 None
+46.6 10.0 34.410000000000004 309 325 30 18513 None
+PASS immediate L1 forward/reverse phase, only 2 initial slew-limited ticks, 3 x 75 frames, no extra ticks
+PASS gait playback, release, port and timer writes: 2485 frames
+table 4 M01 S1 1470 1532 span 62 peak 7
+table 4 M02 S5 1338 1571 span 233 peak 23
+table 4 M03 S9 1538 1825 span 287 peak 29
+table 4 M04 S6 1416 1478 span 62 peak 6
+table 4 M05 S10 1526 1805 span 279 peak 28
+table 4 M06 S2 1205 1499 span 294 peak 30
+table 4 M07 S13 1582 1638 span 56 peak 5
+table 4 M08 S17 1464 1651 span 187 peak 20
+table 4 M09 S21 1450 1689 span 239 peak 27
+table 4 M10 S18 1582 1634 span 52 peak 6
+table 4 M11 S22 1398 1680 span 282 peak 27
+table 4 M12 S14 1311 1559 span 248 peak 28
+table 5 M01 S1 1500 1500 span 0 peak 0
+table 5 M02 S5 1302 1595 span 293 peak 29
+table 5 M03 S9 1550 1826 span 276 peak 30
+table 5 M04 S6 1444 1444 span 0 peak 0
+table 5 M05 S10 1517 1809 span 292 peak 29
+table 5 M06 S2 1205 1482 span 277 peak 30
+table 5 M07 S13 1611 1611 span 0 peak 0
+table 5 M08 S17 1411 1677 span 266 peak 26
+table 5 M09 S21 1465 1689 span 224 peak 26
+table 5 M10 S18 1611 1611 span 0 peak 0
+table 5 M11 S22 1409 1663 span 254 peak 25
+table 5 M12 S14 1311 1541 span 230 peak 26
+table 8 M01 S1 1500 1500 span 0 peak 0
+table 8 M02 S5 1294 1561 span 267 peak 23
+table 8 M03 S9 1552 1756 span 204 peak 22
+table 8 M04 S6 1444 1444 span 0 peak 0
+table 8 M05 S10 1551 1817 span 266 peak 23
+table 8 M06 S2 1276 1480 span 204 peak 22
+table 8 M07 S13 1611 1611 span 0 peak 0
+table 8 M08 S17 1427 1628 span 201 peak 19
+table 8 M09 S21 1467 1625 span 158 peak 18
+table 8 M10 S18 1611 1611 span 0 peak 0
+table 8 M11 S22 1457 1649 span 192 peak 19
+table 8 M12 S14 1376 1539 span 163 peak 19
+PASS V24 calibrated stand, limits, fixed-cycle straight Trot and original reference, check command, one-shot lockout, interruption and return
+PASS release from each of 1425 frames returns to the V24 stance
+PASS V24 rear comparisons (V10, V12, V15 right hind), interruption, nine trim settings, debounce, saturation, reset and playback of every frame
+PASS V24 START, five Square taps: 19 20 20 20 20, two short then three long; indicator GPIO writes and release
+PASS V24 33 yaw x 9 height settings, zero trajectory, single tap, saturation, interruption, isolation and reset

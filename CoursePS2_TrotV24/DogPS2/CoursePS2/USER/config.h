@@ -1,0 +1,1 @@
+#define WALK 0

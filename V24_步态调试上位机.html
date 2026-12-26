@@ -1,0 +1,2766 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CoursePS2 TrotV24 · 舵机实时监控与步态设计上位机</title>
+<style>
+:root{
+  --bg:#eef2f4;--panel:#ffffff;--panel-2:#f5f8f9;--line:#cfdbe0;
+  --ink:#142830;--muted:#4e6670;--brand:#0b5e5a;--brand-2:#0f7b75;
+  --brand-soft:#dff1ef;--top:#102f38;--top-2:#17414d;--accent:#e69b3a;
+  --ok:#147a4b;--ok-bg:#e3f5ec;--warn:#9e5600;--warn-bg:#fff1de;
+  --bad:#b3261e;--bad-bg:#fde8e7;--blue:#1d6fa5;--purple:#7448a8;
+  --mono:Consolas,"Cascadia Mono","Courier New",monospace;
+  --sans:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans)}
+button,input,select,textarea{font:inherit;color:var(--ink)}
+button{
+  border:1px solid var(--line);background:#fff;border-radius:7px;
+  padding:5px 11px;cursor:pointer;transition:background .12s,border-color .12s,color .12s;
+}
+button:hover:not(:disabled){border-color:var(--brand);background:var(--brand-soft)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+button.primary:hover:not(:disabled){background:var(--brand-2)}
+button.danger{background:var(--bad);color:#fff;border-color:var(--bad);font-weight:700}
+button.danger:hover:not(:disabled){background:#931e18}
+button.warn{background:var(--warn-bg);color:var(--warn);border-color:#e4b572}
+button.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+input[type=number],input[type=text],select,textarea{
+  border:1px solid var(--line);border-radius:6px;padding:4px 8px;background:#fff;
+}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+code,.mono{font-family:var(--mono)}
+
+/* Top Bar */
+.topbar{
+  background:var(--top);color:#e9f4f5;padding:10px 16px;
+  position:sticky;top:0;z-index:30;border-bottom:2px solid var(--brand);
+}
+.topbar-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.brand-title{display:flex;align-items:center;gap:10px}
+.brand-title h1{margin:0;font-size:17px;letter-spacing:.2px}
+.brand-title .sub{font-size:12px;color:#9fc2c9}
+.src-switch{display:flex;background:var(--top-2);border-radius:8px;padding:3px;gap:3px}
+.src-switch button{
+  background:transparent;color:#c7dfe4;border:none;padding:5px 11px;border-radius:6px;font-size:13px;font-weight:600;
+}
+.src-switch button.active{background:var(--brand-2);color:#fff}
+.src-switch button:hover:not(.active){background:rgba(255,255,255,.1);color:#fff}
+.conn-bar{display:flex;gap:7px;align-items:center;flex-wrap:wrap;font-size:13px}
+.conn-bar select{background:var(--top-2);color:#fff;border-color:#35626f;padding:4px 7px}
+.conn-bar button{background:var(--top-2);color:#eef7f8;border-color:#3c6c79;padding:4px 10px}
+.conn-bar button.primary{background:#128981;border-color:#128981}
+.conn-bar button.danger{background:var(--bad);border-color:var(--bad)}
+.status-strip{
+  display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;padding-top:7px;
+  border-top:1px solid rgba(255,255,255,.12);font-size:12px;
+}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:99px;
+  background:rgba(255,255,255,.1);color:#eef7f8;font-family:var(--mono);white-space:nowrap;
+}
+.badge.ok{background:#145c3f;color:#d6ffe9}
+.badge.warn{background:#7d4a07;color:#ffe6b8}
+.badge.bad{background:#8d1f19;color:#ffd8d6;font-weight:700}
+.pwm-meter{display:flex;align-items:center;gap:6px;min-width:210px}
+.meter-track{flex:1;height:8px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden;min-width:90px}
+.meter-fill{height:100%;background:#3ad1a3;width:0%;transition:width .1s}
+.meter-fill.warn{background:#f0a83a}
+.meter-fill.bad{background:#ff5d55}
+
+/* Nav Tabs */
+.tabs{
+  display:flex;gap:6px;padding:10px 16px 0;background:#e4ebee;border-bottom:1px solid var(--line);
+  overflow-x:auto;
+}
+.tabs button{
+  border-radius:8px 8px 0 0;border-bottom:none;padding:8px 15px;font-weight:700;
+  background:#d6e1e5;color:#2e4a54;white-space:nowrap;
+}
+.tabs button.active{background:var(--bg);color:var(--brand);box-shadow:inset 0 3px 0 var(--brand)}
+
+main{padding:12px 16px 28px;max-width:1620px;margin:0 auto}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  padding:12px 14px;margin-bottom:12px;
+}
+.card h2{margin:0 0 8px;font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h3{margin:8px 0 5px;font-size:13px;color:var(--muted)}
+.grid-2{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
+.grid-design{display:grid;grid-template-columns:360px 1fr;gap:12px;align-items:start}
+.grid-charts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:1180px){
+  .grid-2,.grid-design,.grid-charts{grid-template-columns:1fr}
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:680px){
+  .grid-4,.grid-3{grid-template-columns:1fr}
+}
+
+/* Canvas Wrappers */
+.canvas-box{
+  position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;
+  background:#f8fbfc;
+}
+.canvas-box canvas{display:block;width:100%;height:auto;cursor:grab}
+.canvas-box canvas:active{cursor:grabbing}
+.view-btns{display:flex;gap:4px;flex-wrap:wrap}
+.view-btns button{padding:3px 9px;font-size:12px}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:13px}
+.toolbar input[type=range]{flex:1;min-width:120px}
+
+/* Leg Cards & Servo Channels */
+.leg-card{
+  background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:9px 10px;
+}
+.leg-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.leg-title{font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.leg-fk{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.srv-row{margin-bottom:7px;padding:5px 7px;background:#fff;border:1px solid #dde6ea;border-radius:6px}
+.srv-row:last-child{margin-bottom:0}
+.srv-row.alert-warn{border-color:#e5a54b;background:#fffaf2}
+.srv-row.alert-bad{border-color:var(--bad);background:var(--bad-bg)}
+.srv-top{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;gap:6px}
+.srv-name{font-weight:700}
+.srv-pin{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.srv-val{font-family:var(--mono);font-weight:700;font-size:13px}
+.srv-bar{
+  position:relative;height:8px;background:#e4edf0;border-radius:99px;margin:4px 0 3px;overflow:visible;
+}
+.srv-bar-mid{
+  position:absolute;top:-2px;bottom:-2px;width:2px;background:#264653;border-radius:1px;
+}
+.srv-bar-fill{
+  position:absolute;top:1px;bottom:1px;border-radius:99px;background:var(--brand-2);
+}
+.srv-bar-dot{
+  position:absolute;top:-2px;width:12px;height:12px;margin-left:-6px;border-radius:50%;
+  background:var(--top);border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);
+}
+.srv-meta{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted)}
+
+/* Parameter Controls */
+.param-group{border:1px solid #e1eaee;border-radius:8px;padding:8px 10px;margin-bottom:9px;background:var(--panel-2)}
+.param-group-title{font-weight:700;font-size:12px;color:var(--brand);margin-bottom:6px;display:flex;justify-content:space-between}
+.param-row{margin-bottom:7px}
+.param-row:last-child{margin-bottom:0}
+.param-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px}
+.param-label .val{font-family:var(--mono);font-weight:700;color:var(--brand)}
+.param-input{display:flex;gap:6px;align-items:center}
+.param-input input[type=range]{flex:1}
+.param-input input[type=number]{width:68px;padding:2px 5px;font-size:12px;font-family:var(--mono)}
+
+/* Health Checks & Tables */
+.check-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+@media(max-width:900px){.check-grid{grid-template-columns:repeat(2,1fr)}}
+.check-item{border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:12px}
+.check-item.ok{background:var(--ok-bg);border-color:#9ed7b9}
+.check-item.warn{background:var(--warn-bg);border-color:#e5bd80}
+.check-item.bad{background:var(--bad-bg);border-color:#e4a19d}
+.check-item .k{color:var(--muted);font-size:11px}
+.check-item .v{font-family:var(--mono);font-weight:700;font-size:14px;margin-top:2px}
+.check-item .s{font-size:11px;margin-top:1px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{border:1px solid var(--line);padding:5px 7px;text-align:center}
+th{background:#edf3f5;color:#27444f;font-weight:700}
+td.mono{font-family:var(--mono)}
+tr.highlight{background:#f0faf8}
+
+/* Calibration & Virtual Pad */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cal-box{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:10px}
+.cal-box input{width:100%;font-size:16px;font-family:var(--mono);margin:4px 0}
+.cal-out{font-weight:700;color:var(--brand);font-size:13px}
+.nudge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:1000px){.nudge-grid{grid-template-columns:repeat(2,1fr)}}
+.nudge-axis{display:flex;align-items:center;justify-content:space-between;margin:4px 0;font-size:12px;gap:4px}
+.nudge-axis button{padding:2px 8px;font-family:var(--mono);font-weight:700}
+.nudge-val{font-family:var(--mono);font-weight:700;min-width:44px;text-align:center}
+.pad-grid{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pad-btn{min-width:96px;padding:9px 12px;font-weight:700;user-select:none}
+.pad-btn.holding{background:var(--accent);color:#102f38;border-color:#c67c19}
+
+/* Terminal & Logs */
+.log-box{
+  font-family:var(--mono);font-size:12px;background:#0e1f26;color:#d6ecec;
+  border-radius:7px;padding:8px 10px;max-height:190px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;
+}
+.code-box{
+  width:100%;min-height:140px;font-family:var(--mono);font-size:12px;
+  background:#f8fbfc;border:1px solid var(--line);border-radius:7px;padding:8px;
+}
+.note{
+  background:#f0f7f6;border-left:4px solid var(--brand);padding:7px 10px;
+  border-radius:0 7px 7px 0;font-size:12px;color:#27444e;margin:8px 0;
+}
+.note.warn{background:var(--warn-bg);border-left-color:#c97810;color:#6c3a00}
+.note.bad{background:var(--bad-bg);border-left-color:var(--bad);color:#6e1712}
+.pill{display:inline-block;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:700;background:#e4edf0;color:#284651}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.hidden{display:none!important}
+.toast{
+  position:fixed;bottom:16px;right:16px;background:var(--top);color:#fff;padding:9px 14px;
+  border-radius:8px;border-left:4px solid var(--accent);font-size:13px;z-index:99;
+  box-shadow:0 6px 20px rgba(0,0,0,.22);opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-row">
+    <div class="brand-title">
+      <div>
+        <h1>CoursePS2 TrotV24 · 舵机实时监控与步态设计上位机</h1>
+        <div class="sub">STM32F103RC · 24路板 (12舵机) · 50 Hz 串联 PWM · 离线纯前端 + Web Serial + Keil4/5 Debug 联动</div>
+      </div>
+    </div>
+    <div class="src-switch" role="tablist" aria-label="数据源模式">
+      <button data-src="sim" class="active">仿真回放</button>
+      <button data-src="serial">Web Serial 串口</button>
+      <button data-src="keil">Keil4/5 Debug</button>
+    </div>
+    <div class="conn-bar">
+      <select id="baudRate" title="串口波特率">
+        <option value="115200" selected>115200 bps</option>
+        <option value="9600">9600 bps</option>
+      </select>
+      <button id="btnSerial" class="primary">连接串口</button>
+      <button id="btnKeilPoll">追踪 Keil 日志</button>
+      <button id="btnEstop" class="danger" title="立即发送 $ESTOP# 切断所有舵机输出">急停 ESTOP</button>
+    </div>
+  </div>
+  <div class="status-strip">
+    <span class="badge" id="bdSource">源: 仿真回放</span>
+    <span class="badge" id="bdPhase">PHASE: READY (2)</span>
+    <span class="badge" id="bdGait">DIR: 5 / POS: 0</span>
+    <span class="badge" id="bdFrame">FRAME: 0</span>
+    <div class="pwm-meter">
+      <span>ΣPWM</span>
+      <div class="meter-track"><div class="meter-fill" id="sumFill"></div></div>
+      <span class="mono" id="bdSum">0 / 19500 μs</span>
+    </div>
+    <span class="badge" id="bdDelta">MAX Δ: 0 μs</span>
+    <span class="badge ok" id="bdMask">MASK: 0xFFF</span>
+    <span class="badge ok" id="bdFault">FAULT: 0</span>
+    <span class="badge" id="bdYaw">YAW: +9.0° (18)</span>
+    <span class="badge" id="bdFine">RH FINE: 0</span>
+    <span class="badge" id="bdNv">NV: 0/1024</span>
+    <span class="badge" id="bdRxHz">RX: -- Hz</span>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="功能页">
+  <button data-tab="monitor" class="active">1. 实时舵机监控 &amp; 3D姿态</button>
+  <button data-tab="designer">2. 步态辅助设计 &amp; 体检</button>
+  <button data-tab="cal">3. 四脚 XYZ 标定 &amp; 在线微调</button>
+  <button data-tab="keil">4. Keil4/5 Debug &amp; 内存解析</button>
+</nav>
+
+<main>
+<!-- ==================== TAB 1: 实时舵机监控 ==================== -->
+<section id="tab-monitor" class="tab-pane active">
+  <div class="grid-2">
+    <div class="card">
+      <h2>
+        <span>机器狗运动学姿态视图</span>
+        <span class="view-btns">
+          <button data-view="3d" class="active">3D 拖拽</button>
+          <button data-view="side">侧视 X-Z</button>
+          <button data-view="top">俯视 X-Y</button>
+          <button data-view="front">正视 Y-Z</button>
+          <button id="btnResetCam">重置视角</button>
+        </span>
+      </h2>
+      <div class="canvas-box">
+        <canvas id="cvRobot" width="760" height="390"></canvas>
+      </div>
+      <div class="toolbar" id="simToolbar">
+        <select id="simGait">
+          <option value="4" selected>L1+↑ 前进 Trot (带偏航)</option>
+          <option value="5">L1+↓ 后退 Trot</option>
+          <option value="8">R1+↑ 慢速对照 Trot</option>
+          <option value="6">L1+← 左转 Trot</option>
+          <option value="7">L1+→ 右转 Trot</option>
+          <option value="0">↑ 前进 Walk</option>
+          <option value="1">↓ 后退 Walk</option>
+          <option value="2">← 左转 Walk</option>
+          <option value="3">→ 右转 Walk</option>
+          <option value="9">L2+R2 架空自检</option>
+        </select>
+        <label style="white-space:nowrap">偏航:
+          <select id="simYaw"></select>
+        </label>
+        <label style="white-space:nowrap">RH微调:
+          <select id="simFine">
+            <option value="-4">-4</option><option value="-3">-3</option><option value="-2">-2</option><option value="-1">-1</option>
+            <option value="0" selected>0</option>
+            <option value="1">+1</option><option value="2">+2</option><option value="3">+3</option><option value="4">+4</option>
+          </select>
+        </label>
+        <label style="white-space:nowrap"><input type="checkbox" id="simUseCal" checked> 叠加XYZ标定</label>
+        <label style="white-space:nowrap"><input type="checkbox" id="simUseDesign"> 用设计工作台步态</label>
+      </div>
+      <div class="toolbar" id="playToolbar">
+        <button id="btnPlay" class="primary">暂停</button>
+        <button id="btnPrev">◀ 上帧</button>
+        <button id="btnNext">下帧 ▶</button>
+        <input type="range" id="simFrame" min="0" max="74" value="0">
+        <span class="mono" id="simFrameLbl">0 / 74</span>
+        <select id="simSpeed">
+          <option value="0.1">0.1×</option>
+          <option value="0.25">0.25×</option>
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1.0× (50Hz)</option>
+          <option value="2">2.0×</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>多通道实时示波器</span>
+        <span class="view-btns">
+          <select id="scopeMode">
+            <option value="pwm" selected>PWM 脉宽 (μs)</option>
+            <option value="z">足端高度 Z (mm)</option>
+            <option value="delta">帧间跳变 Δμs</option>
+          </select>
+          <select id="scopeFilter">
+            <option value="all">全部 4 腿</option>
+            <option value="0">FL 左前</option>
+            <option value="1">FR 右前</option>
+            <option value="2">HL 左后</option>
+            <option value="3">HR 右后</option>
+          </select>
+          <button id="btnScopePause">定格</button>
+          <button id="btnScopeClear">清屏</button>
+          <button id="btnRecCsv">开始录制CSV</button>
+        </span>
+      </h2>
+      <div class="canvas-box">
+        <canvas id="cvScope" width="600" height="330"></canvas>
+      </div>
+      <div class="note" style="margin-top:8px">
+        <strong>物理边界提醒：</strong>本板舵机为 3 线开环 PWM 舵机（无角度/电流回传），监控值为 MCU <strong>实际输出给各引脚的目标脉宽 <code>next_us[12]</code></strong>、标定零偏与由 CAD 运动学解算的理论足端坐标。实测偏差请结合 Tab 3 的尺测标定校准。
+      </div>
+      <div id="scopeLegend" style="font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>
+      <span>12 路舵机实时状态矩阵 (M01..M12 ↔ 控制板 J1..J22 ↔ STM32 引脚)</span>
+      <span style="font-size:12px;font-weight:400;color:var(--muted)">竖线为 V24 中位 <code>midpose</code> · 红框表示触及窗口限位或 M11/S22 &lt; 1343 μs</span>
+    </h2>
+    <div class="grid-4" id="servoMatrix"></div>
+  </div>
+</section>
+
+<!-- ==================== TAB 2: 步态辅助设计 ==================== -->
+<section id="tab-designer" class="tab-pane">
+  <div class="grid-design">
+    <div class="card">
+      <h2>
+        <span>步态参数调参台</span>
+        <button id="btnResetDesign" class="warn">还原 V24 默认</button>
+      </h2>
+      <div class="param-row">
+        <div class="param-label"><span>目标对比/编辑步态</span></div>
+        <select id="desGait" style="width:100%">
+          <option value="long" selected>L1+↑ 前进 Trot (主力步态)</option>
+          <option value="back">L1+↓ 后退 Trot (逆序镜像)</option>
+          <option value="slow">R1+↑ 慢速对照 Trot</option>
+          <option value="turnL">L1+← 左转 Trot</option>
+          <option value="turnR">L1+→ 右转 Trot</option>
+          <option value="walkF">↑ 前进 Walk (静态支撑)</option>
+          <option value="walkB">↓ 后退 Walk</option>
+          <option value="walkL">← 左转 Walk</option>
+          <option value="walkR">→ 右转 Walk</option>
+        </select>
+      </div>
+      <div id="desParams"></div>
+      <div class="param-group">
+        <div class="param-group-title"><span>预设方案管理 (localStorage)</span></div>
+        <div style="display:flex;gap:5px;margin-bottom:6px">
+          <input type="text" id="presetName" placeholder="方案名，如 稳健高抬腿" style="flex:1">
+          <button id="btnSavePreset" class="primary">保存</button>
+        </div>
+        <div style="display:flex;gap:5px;margin-bottom:6px">
+          <select id="presetList" style="flex:1"></select>
+          <button id="btnLoadPreset">加载</button>
+          <button id="btnDelPreset">删</button>
+        </div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button id="btnExportJson">导出 JSON</button>
+          <button id="btnImportJson">导入 JSON</button>
+          <input type="file" id="fileImportJson" accept=".json" class="hidden">
+        </div>
+      </div>
+      <div class="toolbar">
+        <button id="btnPreviewInMonitor" class="primary" style="flex:1">送到 3D 监控仿真</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>
+          <span>6 项自动安全体检（严格对齐 V24 <code>generate.py</code> 约束）</span>
+          <span id="desSummaryPill" class="pill ok">体检通过</span>
+        </h2>
+        <div class="check-grid" id="healthChecks"></div>
+        <div style="overflow-x:auto">
+          <table id="metricTable">
+            <thead>
+              <tr>
+                <th>腿</th><th>V24跨度(mm)</th><th>当前跨度(mm)</th><th>Δ跨度</th>
+                <th>V24抬高(mm)</th><th>当前抬高(mm)</th><th>Δ抬高</th>
+                <th>最小PWM(μs)</th><th>最大PWM(μs)</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-charts">
+        <div class="card">
+          <h2><span>X-Z 侧视足端闭合轨迹 (虚线=V24 原版 / 实线=当前设计)</span></h2>
+          <div class="canvas-box"><canvas id="cvTrajXZ" width="560" height="270"></canvas></div>
+        </div>
+        <div class="card">
+          <h2><span>X-Y 俯视足端轨迹 &amp; 航向纠偏弧线</span></h2>
+          <div class="canvas-box"><canvas id="cvTrajXY" width="560" height="270"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>步态接触相位图 (Footfall Gait Diagram · 0%..100% 周期)</span>
+          <span class="mono" id="gaitCycleInfo" style="font-size:12px;color:var(--muted)"></span>
+        </h2>
+        <div class="canvas-box"><canvas id="cvPhase" width="1100" height="155"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>导出代码（回填至固件工程）</span>
+          <span style="display:flex;gap:6px;flex-wrap:wrap">
+            <button id="btnGenPy" class="primary">生成并下载 generate.py</button>
+            <button id="btnCopyPyPatch">复制参数常量片段</button>
+            <button id="btnCopyCArr">复制当前步态 C 数组</button>
+          </span>
+        </h2>
+        <div class="note">
+          覆盖 <code>CoursePS2/generate.py</code> 后，在 <code>CoursePS2</code> 目录下依次执行：
+          <code>python -B generate.py</code> → <code>python -B calgen.py</code> → Keil Rebuild →
+          <code>python -B test_hex.py</code> &amp; <code>python -B test_cal.py</code>。
+        </div>
+        <textarea id="exportBox" class="code-box" readonly placeholder="点击上方按钮生成代码预览..."></textarea>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 3: 四脚 XYZ 标定 & 在线微调 ==================== -->
+<section id="tab-cal" class="tab-pane">
+  <div class="card">
+    <h2>
+      <span>A. 四脚实测差异计算器（整合原 V24_标定助手.html）</span>
+      <span style="display:flex;gap:6px">
+        <button data-cal-axis="z" class="active">Z 高度</button>
+        <button data-cal-axis="x">X 前后</button>
+        <button data-cal-axis="y">Y 宽度</button>
+        <button id="btnCalClear">清空读数</button>
+      </span>
+    </h2>
+    <p id="calHint" style="margin:4px 0 8px;color:var(--muted);font-size:13px"></p>
+    <div id="calPanels" class="grid-2"></div>
+  </div>
+
+  <div class="card">
+    <h2>
+      <span>B. 四脚 XYZ 标定零偏 &amp; 串口在线微调台</span>
+      <span class="badge" id="calBudgetBadge" style="background:var(--brand-soft);color:var(--brand)">预算: 0 / 300 μs</span>
+    </h2>
+    <div class="note" id="calSerialNote">
+      当前未连接串口：下方调节将实时作用于<strong>仿真与步态设计叠加预览</strong>，也可直接核对 <code>joint_trim</code> 与 300 μs 预算。连接串口后，每次微调将同步发送 <code>$XYZ,...#</code> 到实机。
+    </div>
+    <div class="nudge-grid" id="nudgeGrid"></div>
+    <div class="toolbar" style="margin-top:10px">
+      <button id="btnSyncFromBoard">从板卡同步参数 ($STAT)</button>
+      <button id="btnSendXyzAll" class="primary">下发全部 12 轴 ($XYZALL)</button>
+      <button id="btnRevertXyz">恢复已保存 ($REVERT)</button>
+      <button id="btnZeroXyz" class="warn">四腿清零 ($ZERO)</button>
+      <button id="btnSaveFlash" class="danger">保存到 Flash ($SAVE)</button>
+      <span style="margin-left:auto;font-size:12px;color:var(--muted)">
+        Yaw偏航: <button id="btnYawDec">-0.5°</button> <span class="mono" id="calYawLbl">+9.0°</span> <button id="btnYawInc">+0.5°</button>
+        &nbsp;RH高度: <button id="btnFineDec">-1</button> <span class="mono" id="calFineLbl">0</span> <button id="btnFineInc">+1</button>
+      </span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>
+      <span>C. 架空安全测试 · 虚拟手柄（仅串口已连接 &amp; 必须架空）</span>
+      <span class="pill warn">松手即停 · 300ms 看门狗</span>
+    </h2>
+    <div class="pad-grid" id="vpadGrid">
+      <button class="pad-btn" data-key="0008">START 回站</button>
+      <button class="pad-btn" data-key="0410">L1+↑ 前进Trot</button>
+      <button class="pad-btn" data-key="0440">L1+↓ 后退Trot</button>
+      <button class="pad-btn" data-key="0810">R1+↑ 慢速Trot</button>
+      <button class="pad-btn" data-key="0480">L1+← 左转Trot</button>
+      <button class="pad-btn" data-key="0420">L1+→ 右转Trot</button>
+      <button class="pad-btn" data-key="0010">↑ Walk前</button>
+      <button class="pad-btn" data-key="0300">L2+R2 自检</button>
+      <button id="btnVpadStop" class="warn">STOP 松键回站</button>
+    </div>
+    <div class="note warn" style="margin-top:8px">
+      物理 PS2 手柄按键始终优先于网页虚拟手柄。如发现卡滞、异响或动作异常，立即按顶部红色 <strong>急停 ESTOP</strong> 或直接断开舵机动力电源！
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAB 4: Keil Debug & 日志解析 ==================== -->
+<section id="tab-keil" class="tab-pane">
+  <div class="grid-2">
+    <div class="card">
+      <h2>
+        <span>Keil4 / Keil5 内存转储与 @DOG 日志解析器</span>
+        <span style="display:flex;gap:6px;flex-wrap:wrap">
+          <button id="btnParseKeil" class="primary">解析并导入监控</button>
+          <button id="btnLoadLogFile">打开 log 文件</button>
+          <input type="file" id="fileKeilLog" accept=".log,.txt,.csv" class="hidden">
+        </span>
+      </h2>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 6px">
+        支持粘贴以下任一格式：
+        (1) <code>@DOG,...</code> 单行或多行遥测帧（由 <code>dog_dump()</code> 或串口输出）；
+        (2) Keil Command 窗口原始内存转储 <code>d 0x20000000, 0x2000016F</code>。
+      </p>
+      <textarea id="keilInput" class="code-box" style="min-height:175px" placeholder="在此粘贴 @DOG,... 或 Keil d 0x20000000, 0x2000016F 输出..."></textarea>
+      <div class="toolbar">
+        <button id="btnKeilSample">填入示例数据</button>
+        <button id="btnKeilPoll2">自动轮询 dog_debug.log</button>
+        <span class="mono" id="keilParseStatus" style="font-size:12px;color:var(--muted)">尚未解析</span>
+      </div>
+      <h3>实时通信 / 解析终端日志</h3>
+      <div class="log-box" id="termLog"></div>
+      <div class="toolbar">
+        <input type="text" id="serialCmdInput" placeholder="发送串口指令，如 $PING# 或 $STAT# 或 $RATE,2#" style="flex:1;font-family:var(--mono)">
+        <button id="btnSendRawCmd">发送</button>
+        <button id="btnClearTerm">清空</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>V24 原版 RAM 符号地址速查表（来自 <code>CoursePS2.map</code>）</span>
+        <button id="btnCopyWatch">复制一键命令</button>
+      </h2>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>变量名</th><th>地址</th><th>类型</th><th>字节</th><th>含义</th></tr></thead>
+          <tbody id="ramMapBody"></tbody>
+        </table>
+      </div>
+      <div class="note" style="margin-top:8px">
+        <strong>Keil4 / Keil5 加载步骤：</strong>
+        进入 Debug 会话 → Command 窗口执行 <code>INCLUDE ..\USER\keil_debug_monitor.ini</code> →
+        点击 Toolbox 按钮 <strong>Dog Pretty</strong> / <strong>Dog Dump</strong>，或执行
+        <code>LOG &gt; dog_debug.log</code> + <code>dog_sim_stream()</code>（软件仿真自动推流）。
+      </div>
+      <div class="note warn">
+        <strong>警告：</strong>上述固定地址对应未开启遥测的原版 <code>CoursePS2_TrotV24.hex</code>。若修改源码重新编译，请先在 <code>USER/Listings/CoursePS2.map</code> 中核对新地址！
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+// ============================================================================
+// 1. V24 精确常量、舵机元数据与 Python 兼容数值函数
+// ============================================================================
+const SERVO_META = [
+  {ch:0,  m:'M01', leg:0, legName:'FL', legCn:'左前', joint:'Roll',  jointCn:'侧摆', port:'J1',  pin:'PA0',  color:'#0f7b75'},
+  {ch:1,  m:'M02', leg:0, legName:'FL', legCn:'左前', joint:'Hip',   jointCn:'大腿', port:'J5',  pin:'PB4',  color:'#0f7b75'},
+  {ch:2,  m:'M03', leg:0, legName:'FL', legCn:'左前', joint:'Knee',  jointCn:'小腿', port:'J9',  pin:'PA15', color:'#0f7b75'},
+  {ch:3,  m:'M04', leg:1, legName:'FR', legCn:'右前', joint:'Roll',  jointCn:'侧摆', port:'J6',  pin:'PB5',  color:'#1d6fa5'},
+  {ch:4,  m:'M05', leg:1, legName:'FR', legCn:'右前', joint:'Hip',   jointCn:'大腿', port:'J10', pin:'PB3',  color:'#1d6fa5'},
+  {ch:5,  m:'M06', leg:1, legName:'FR', legCn:'右前', joint:'Knee',  jointCn:'小腿', port:'J2',  pin:'PA1',  color:'#1d6fa5'},
+  {ch:6,  m:'M07', leg:2, legName:'HL', legCn:'左后', joint:'Roll',  jointCn:'侧摆', port:'J13', pin:'PB6',  color:'#c77412'},
+  {ch:7,  m:'M08', leg:2, legName:'HL', legCn:'左后', joint:'Hip',   jointCn:'大腿', port:'J17', pin:'PC6',  color:'#c77412'},
+  {ch:8,  m:'M09', leg:2, legName:'HL', legCn:'左后', joint:'Knee',  jointCn:'小腿', port:'J21', pin:'PA8',  color:'#c77412'},
+  {ch:9,  m:'M10', leg:3, legName:'HR', legCn:'右后', joint:'Roll',  jointCn:'侧摆', port:'J18', pin:'PC7',  color:'#b83e54'},
+  {ch:10, m:'M11', leg:3, legName:'HR', legCn:'右后', joint:'Hip',   jointCn:'大腿', port:'J22', pin:'PB14', color:'#b83e54'},
+  {ch:11, m:'M12', leg:3, legName:'HR', legCn:'右后', joint:'Knee',  jointCn:'小腿', port:'J14', pin:'PB7',  color:'#b83e54'},
+];
+const LEG_COLORS = ['#0f7b75', '#1d6fa5', '#c77412', '#b83e54'];
+const LEG_LABELS = ['△ FL 左前', '○ FR 右前', '□ HL 左后', '× HR 右后'];
+const LEG_SHORT  = ['FL 左前', 'FR 右前', 'HL 左后', 'HR 右后'];
+const PHASE_NAMES = ['IDLE', 'CENTER', 'READY', 'RUN', 'RETURNING', 'ADJUSTING', 'CALIBRATING'];
+const DIR_NAMES = ['-', 'Walk前', 'Walk后', 'Walk左', 'Walk右', 'L1前Trot', 'L1后Trot', 'Trot左转', 'Trot右转', 'R1慢Trot', '自检'];
+
+const SIGNS = [1,-1,1, 1,1,-1, -1,-1,1, -1,1,-1];
+const CAD_FEET = [[73.8,91.2],[73.8,-91.2],[-100.7,100.5],[-100.7,-100.5]];
+const V24_LOW  = [1271,1294,1411,1301,1493,1205,1414,1395,1267,1461,1379,1284];
+const V24_HIGH = [1643,1618,1826,1673,1817,1621,1774,1696,1689,1796,1698,1765];
+const V24_MID  = [1500,1399,1557,1444,1712,1475,1611,1501,1473,1611,1580,1533];
+const CAL_RADIUS = 10;
+const CAL_BUDGET = 300;
+const S22_MIN_US = 1337;
+const S22_FLOOR = 1343;
+const FINE_MAX = 4;
+const YAW_MIN = -12, YAW_MAX = 20, YAW_DEFAULT = 18, YAW_STEP_DEG = 0.5;
+const V21_LEFT_DEG = 8.0;
+const RUN_LIMIT = 54;
+const LINK_A = 110.0, LINK_B = 131.8;
+
+const V24_DEFAULTS = {
+  S_BASE: 50,
+  LONG_SCALE: 1.20,
+  LONG_REACH: 21.0,
+  HIGH_FRONT_MM: 46.0,
+  HIGH_REAR_MM: 34.56,
+  PERIOD: 75,
+  SWING_FWD: 0.40,
+  BACK_PHASE: 39,
+  YAW_STEP: 18,
+  FRONT_LIFT: 32.0,
+  FRONT_REACH: 12.0,
+  WALK_S: 72,
+  WALK_H: 30,
+  WALK_Y: 24,
+  TURN_TROT_Y: 20,
+  PREP: 40,
+  RH_DROP_MM: 11.0,
+  GAP_FRONT: -5.0,
+  GAP_REAR: 3.5,
+  REAR_DX: -20.0,
+  REAR_DH: 4.0,
+  FRONT_DX: 20.0,
+  USE_CAL_PREVIEW: false,
+};
+
+const RAM_MAP = [
+  ['heartbeat',  '0x20000000', 'u32', 4,  '主循环心跳帧号'],
+  ['nv_state',   '0x2000000C', 'u8',  1,  'Flash 状态(0空/1写/2完/3败)'],
+  ['nv_index',   '0x2000000D', 'u8',  1,  '当前写入半字索引(0..15)'],
+  ['nv_next',    '0x2000000E', 'u16', 2,  '下一可用Flash槽(0..1024)'],
+  ['phase',      '0x20000010', 'u8',  1,  '状态机(0..6)'],
+  ['fine_step',  '0x20000014', 's32', 4,  'RH临时高度微调(-4..+4)'],
+  ['yaw_delta',  '0x20000018', 's32', 4,  '偏航档偏移(相对+18)'],
+  ['ack_left',   '0x2000001C', 'u8',  1,  '蜂鸣器/LED剩余tick'],
+  ['cal_leg',    '0x2000001D', 'u8',  1,  '标定选中腿(0..3,4未选)'],
+  ['dir',        '0x2000002A', 'u8',  1,  '当前动作命令(1..10)'],
+  ['pos',        '0x2000002E', 'u16', 2,  '当前轨迹帧索引'],
+  ['mask',       '0x20000048', 'u16', 2,  '舵机使能掩码(0x0FFF全开)'],
+  ['frame',      '0x2000004C', 'u32', 4,  'TIM1 50Hz 帧计数'],
+  ['fault',      '0x20000050', 'u8',  1,  '保护锁定标志(1=已断输出)'],
+  ['total',      '0x20000054', 'u16', 2,  'TIM1中断总脉宽(μs)'],
+  ['xyz_mm[12]', '0x2000008C', 's8×12',12,'当前4腿XYZ标定(mm)'],
+  ['saved_mm[12]','0x20000098','s8×12',12,'Flash已存XYZ标定(mm)'],
+  ['joint_trim[12]','0x200000A4','s8×12',12,'解算后关节零偏(μs)'],
+  ['next_us[12]','0x200000D0', 'u16×12',24,'主循环输出目标脉宽(μs)'],
+  ['us[12]',     '0x200000E8', 'u16×12',24,'TIM1当前锁存脉宽(μs)'],
+  ['Data[9]',    '0x20000160', 'u8×9', 9, 'PS2手柄原始SPI报文'],
+];
+
+const rad = d => d * Math.PI / 180;
+const deg = r => r * 180 / Math.PI;
+// Python 3 Banker's rounding (half to even) for exact 0-us parity with generate.py
+function pyRound(x) {
+  if (!Number.isFinite(x)) return NaN;
+  const f = Math.floor(x);
+  const diff = x - f;
+  if (diff > 0.5) return f + 1;
+  if (diff < 0.5) return f;
+  return (f % 2 === 0) ? f : f + 1;
+}
+const pyMod = (a, b) => ((a % b) + b) % b;
+const clamp = (v, lo, hi) => v < lo ? lo : (v > hi ? hi : v);
+const vAdd = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const vSub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const vMul = (a, k) => [a[0] * k, a[1] * k];
+const vDot = (a, b) => a[0] * b[0] + a[1] * b[1];
+const vRot = (p, a) => [p[0] * Math.cos(a) - p[1] * Math.sin(a), p[0] * Math.sin(a) + p[1] * Math.cos(a)];
+function ease(u) {
+  u = clamp(u, 0, 1);
+  return u * u * (3 - 2 * u);
+}
+
+// ============================================================================
+// 2. 精确移植自 generate.py / calgen.py 的运动学与步态生成引擎
+// ============================================================================
+function ik(i, p, h) {
+  const side = (i % 2 === 0) ? 1 : -1;
+  const x = p[0] - (i < 2 ? 114.9 : -114.9);
+  const y = p[1] - side * 27;
+  const c = CAD_FEET[i][1] - side * 27;
+  const z = (i < 2 ? 139.3 : 142.3) - h;
+  const disc = z * z + y * y - c * c;
+  if (disc < 0) return [NaN, NaN, NaN];
+  const f = Math.sqrt(disc);
+  const roll = Math.atan2(y, z) - Math.atan2(c, f);
+  const ck = (x * x + f * f - LINK_A * LINK_A - LINK_B * LINK_B) / (2 * LINK_A * LINK_B);
+  if (ck < -1 || ck > 1) return [NaN, NaN, NaN];
+  const knee = Math.acos(ck);
+  const hip = Math.atan2(x, f) - Math.atan2(LINK_B * Math.sin(knee), LINK_A + LINK_B * Math.cos(knee));
+  return [roll, hip, knee];
+}
+
+const NEUTRAL = [0,1,2,3].map(i => ik(i, CAD_FEET[i], 0));
+const STAND = [0,1,2,3].map(i => [i < 2 ? 114.9 : -114.9, CAD_FEET[i][1]]);
+
+function edges(points) {
+  const mx = points.reduce((s, p) => s + p[0], 0) / points.length;
+  const my = points.reduce((s, p) => s + p[1], 0) / points.length;
+  const pts = points.slice().sort((a, b) => Math.atan2(a[1] - my, a[0] - mx) - Math.atan2(b[1] - my, b[0] - mx));
+  const out = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const len = Math.hypot(dx, dy);
+    out.push([a, [-dy / len, dx / len]]);
+  }
+  return out;
+}
+
+function buildContext(P) {
+  const M11_TRIM_US = pyRound((360 / 24) / 0.09);
+  const V9_BASE = new Array(12).fill(1500);
+  V9_BASE[10] += M11_TRIM_US;
+  V9_BASE[3] = 1444; V9_BASE[6] = 1611; V9_BASE[9] = 1611;
+
+  const gaps = [P.GAP_FRONT, P.GAP_REAR];
+  const LEVEL_US = [];
+  for (let i = 0; i < 4; i++) {
+    const q = STAND[i];
+    const h = gaps[i >> 1] * ((i % 2) ? 0.5 : -0.5);
+    const a = ik(i, q, 0), b = ik(i, q, h);
+    for (let j = 0; j < 3; j++) LEVEL_US.push(SIGNS[3 * i + j] * pyRound(deg(b[j] - a[j]) / 0.09));
+  }
+  const V10_BASE = V9_BASE.map((v, k) => v + LEVEL_US[k]);
+
+  const REAR_US = [0,0,0,0,0,0];
+  for (const [i, side] of [[2, 0.5], [3, -0.5]]) {
+    const q = STAND[i];
+    const meas = ik(i, vAdd(q, [side * P.REAR_DX, 0]), side * P.REAR_DH);
+    const tgt = ik(i, q, 0);
+    for (let j = 0; j < 3; j++) REAR_US.push(SIGNS[3 * i + j] * pyRound(deg(tgt[j] - meas[j]) / 0.09));
+  }
+  const V11_BASE = V10_BASE.map((v, k) => v + REAR_US[k]);
+
+  const FRONT_US = new Array(12).fill(0);
+  for (let i = 0; i < 2; i++) {
+    const x = i === 0 ? P.FRONT_DX / 2 : -P.FRONT_DX / 2;
+    const q = STAND[i];
+    const meas = ik(i, vAdd(q, [x, 0]), 0);
+    const tgt = ik(i, q, 0);
+    for (let j = 0; j < 3; j++) FRONT_US[3 * i + j] = SIGNS[3 * i + j] * pyRound(deg(tgt[j] - meas[j]) / 0.09);
+  }
+  const V12_BASE = V11_BASE.map((v, k) => v + FRONT_US[k]);
+  const HEIGHT_US = [0,0,0,0,0,0,0,-6,-9,0,-6,-9];
+  const BASE = V12_BASE.map((v, k) => v + HEIGHT_US[k]);
+
+  function rightFoot(row) {
+    const roll = NEUTRAL[3][0] + rad(0.09 * SIGNS[9]  * (row[9]  - BASE[9]));
+    const hip  = NEUTRAL[3][1] + rad(0.09 * SIGNS[10] * (row[10] - BASE[10]));
+    const knee = NEUTRAL[3][2] + rad(0.09 * SIGNS[11] * (row[11] - BASE[11]));
+    const x = LINK_A * Math.sin(hip) + LINK_B * Math.sin(hip + knee);
+    const f = LINK_A * Math.cos(hip) + LINK_B * Math.cos(hip + knee);
+    const c = CAD_FEET[3][1] + 27;
+    const y = c * Math.cos(roll) + f * Math.sin(roll);
+    const z = f * Math.cos(roll) - c * Math.sin(roll);
+    return [[-114.9 + x, y - 27], 142.3 - z];
+  }
+  function lowerRight(row, drop = P.RH_DROP_MM) {
+    const [p, h] = rightFoot(row);
+    const target = ik(3, p, h - drop);
+    const out = row.slice(0, 9);
+    for (let j = 0; j < 3; j++) {
+      const k = 9 + j;
+      out.push(BASE[k] + SIGNS[k] * pyRound(deg(target[j] - NEUTRAL[3][j]) / 0.09));
+    }
+    return out;
+  }
+  function pwm(points, heights) {
+    const row = [];
+    for (let i = 0; i < 4; i++) {
+      const ang = ik(i, points[i], heights[i]);
+      for (let j = 0; j < 3; j++) {
+        const k = 3 * i + j;
+        row.push(BASE[k] + SIGNS[k] * pyRound(deg(ang[j] - NEUTRAL[i][j]) / 0.09));
+      }
+    }
+    return row;
+  }
+
+  const V15_MID = pwm(STAND, [0,0,0,0]);
+  const MID = lowerRight(V15_MID, P.RH_DROP_MM);
+  const FINE = [];
+  for (let s = -FINE_MAX; s <= FINE_MAX; s++) {
+    const lr = lowerRight(V15_MID, P.RH_DROP_MM + s);
+    FINE.push(lr.map((v, k) => v - MID[k]));
+  }
+  const S22_K_FLOOR = 1284 - Math.min(...FINE.map(t => t[11]));
+
+  function arcFoot(q, S, Y, d) {
+    const theta = rad(Y);
+    const turn = theta * d;
+    return vAdd(vRot(q, turn), [S * Math.sin(turn) / theta, S * (1 - Math.cos(turn)) / theta]);
+  }
+  function keepLimits(rows) {
+    for (let j = 0; j < rows.length; j++) {
+      const row = rows[j];
+      for (let k = 0; k < 12; k++) {
+        let v = row[k];
+        if (k === 2) v = Math.min(v, 1826);
+        if (k === 5) v = Math.max(v, 1205);
+        if (k === 11) v = Math.max(v, S22_K_FLOOR);
+        if (j > 0) {
+          const prev = rows[j - 1][k];
+          v = Math.min(prev + 30, Math.max(prev - 30, v));
+        }
+        row[k] = v;
+      }
+    }
+  }
+  function fk3d(row, i) {
+    const k = 3 * i;
+    const r = NEUTRAL[i][0] + rad(0.09 * SIGNS[k]     * (row[k]     - BASE[k]));
+    const a = NEUTRAL[i][1] + rad(0.09 * SIGNS[k + 1] * (row[k + 1] - BASE[k + 1]));
+    const b = NEUTRAL[i][2] + rad(0.09 * SIGNS[k + 2] * (row[k + 2] - BASE[k + 2]));
+    const hipX = i < 2 ? 114.9 : -114.9;
+    const side = i % 2 === 0 ? 1 : -1;
+    const c = CAD_FEET[i][1] - side * 27;
+    const f = LINK_A * Math.cos(a) + LINK_B * Math.cos(a + b);
+    const x = hipX + LINK_A * Math.sin(a) + LINK_B * Math.sin(a + b);
+    const y = c * Math.cos(r) + f * Math.sin(r) + side * 27;
+    const h = (i < 2 ? 139.3 : 142.3) + c * Math.sin(r) - f * Math.cos(r) + (i === 3 ? P.RH_DROP_MM : 0);
+    // Knee joint position for 3D visualization
+    const fkKnee = LINK_A * Math.cos(a);
+    const kx = hipX + LINK_A * Math.sin(a);
+    const ky = c * Math.cos(r) + fkKnee * Math.sin(r) + side * 27;
+    const kz = (i < 2 ? 139.3 : 142.3) + c * Math.sin(r) - fkKnee * Math.cos(r) + (i === 3 ? P.RH_DROP_MM : 0);
+    // Roll axis pivot
+    const rx = hipX, ry = side * 27, rz = (i < 2 ? 139.3 : 142.3) + (i === 3 ? P.RH_DROP_MM : 0);
+    // Hip pitch pivot
+    const hx = hipX, hy = c * Math.cos(r) + side * 27, hz = (i < 2 ? 139.3 : 142.3) + c * Math.sin(r) + (i === 3 ? P.RH_DROP_MM : 0);
+    return {x, y, z: h, hip:[hx, hy, hz], knee:[kx, ky, kz], rollPiv:[rx, ry, rz], r, a, b};
+  }
+  function calVector(leg, x, y, z) {
+    const [x0, y0] = STAND[leg];
+    const h = leg === 3 ? -P.RH_DROP_MM : 0;
+    const zero = ik(leg, [x0, y0], h);
+    const fin = ik(leg, [x0 + x, y0 + y], h + z);
+    if (zero.some(Number.isNaN) || fin.some(Number.isNaN)) return null;
+    return [0,1,2].map(j => pyRound(deg(fin[j] - zero[j]) * SIGNS[3 * leg + j] / 0.09));
+  }
+  function makeTrim(xyz) {
+    const out = new Array(12).fill(0);
+    let sum = 0;
+    for (let leg = 0; leg < 4; leg++) {
+      const dx = xyz[3 * leg], dy = xyz[3 * leg + 1], dz = xyz[3 * leg + 2];
+      if (Math.abs(dx) > CAL_RADIUS || Math.abs(dy) > CAL_RADIUS || Math.abs(dz) > CAL_RADIUS) {
+        return {ok:false, trim:out, sum:999, reason:'超出 ±10 mm'};
+      }
+      const v = calVector(leg, dx, dy, dz);
+      if (!v) return {ok:false, trim:out, sum:999, reason:'IK 不可达'};
+      for (let j = 0; j < 3; j++) {
+        out[3 * leg + j] = v[j];
+        if (v[j] > 0) sum += v[j];
+      }
+    }
+    return {ok: sum <= CAL_BUDGET, trim: out, sum, reason: sum <= CAL_BUDGET ? 'OK' : '总正脉宽超过 300 μs'};
+  }
+
+  function buildGait(S, Y, H, N, trot, longStep = false, strictClamp = true) {
+    const forward = trot && S > 0;
+    const extraLeft = longStep && Y > V21_LEFT_DEG;
+    let curN = N, curS = S, curH = H, rampFrames = 0;
+    if (forward) {
+      if (longStep) {
+        curS *= P.LONG_SCALE;
+        curS -= 1.8 * Math.max(0, Math.abs(Y) - 3);
+        curH = P.HIGH_REAR_MM;
+        if (extraLeft) {
+          curS -= 0.4 * (Y - V21_LEFT_DEG);
+          curH -= 0.15;
+        }
+      }
+      rampFrames = longStep ? 0 : 2 * P.PERIOD;
+      curN += rampFrames;
+    }
+    const swing = forward ? P.SWING_FWD : (trot ? 0.45 : 0.225);
+    let offsets = trot ? [0, 0.5, 0.5, 0] : [0.5, 0, 0.75, 0.25];
+    if (forward) offsets = [0.5, 0, 0, 0.5];
+    const points = [], constraints = [], shifts = Array.from({length: curN}, () => [0, 0]);
+    let ikError = false;
+    for (let j = 0; j < curN; j++) {
+      const phase = forward ? ((j % P.PERIOD) / P.PERIOD) : (j / curN);
+      const ramp = (forward && !longStep) ? (0.15 + 0.85 * ease(j / rampFrames)) : 1.0;
+      const pts = [], hs = [];
+      for (let i = 0; i < 4; i++) {
+        const q = STAND[i];
+        let t = pyMod(phase + offsets[i] + swing / 2 + 0.5, 1) - 0.5;
+        let u = clamp(t / swing + 0.5, 0, 1);
+        let lead = 0;
+        if (forward && i < 2) {
+          lead = 0.035 * ease((u - 0.26) / 0.18) * ease((0.80 - u) / 0.36);
+          u += lead;
+          t += lead * swing;
+        }
+        const d = u * u * u * (10 - 15 * u + 6 * u * u) - 0.5 - t;
+        let pt;
+        if (longStep && Y !== 0) pt = arcFoot(q, curS, Y, d);
+        else pt = vAdd(vRot(q, rad(Y * d)), [curS * d * ramp, 0]);
+        if (forward && i < 2) {
+          let h, reach;
+          if (longStep) {
+            const w = u - (extraLeft && i === 1 ? 2.8 : 2) * lead;
+            const v = 4 * w * (1 - w);
+            h = P.HIGH_FRONT_MM * v * v;
+            reach = P.LONG_REACH * ease((u - 0.12) / 0.62) * ease((1 - u) / 0.38);
+          } else {
+            const v = 4 * u * (1 - u);
+            h = P.FRONT_LIFT * v * v;
+            reach = P.FRONT_REACH * (ease((u - 0.25) / 0.55) * ease((1 - u) / 0.20));
+          }
+          hs.push(h);
+          pt = vAdd(pt, [reach * ramp, 0]);
+        } else {
+          hs.push(curH * 64 * Math.pow(u * (1 - u), 3));
+        }
+        pts.push(pt);
+      }
+      const hsAdj = (forward && !longStep) ? hs.map(h => h * (0.65 + 0.35 * ramp)) : hs;
+      points.push([pts, hsAdj]);
+      if (!trot) {
+        const sup = [];
+        for (let i = 0; i < 4; i++) if (hsAdj[i] < 1e-7) sup.push(pts[i]);
+        constraints.push(edges(sup).map(([a, n]) => [n, 10 - vDot(vSub([-26.6, 0], a), n)]));
+      }
+    }
+    if (!trot) {
+      for (let it = 0; it < 180; it++) {
+        for (let j = 0; j < curN; j++) {
+          let v = vMul(vAdd(shifts[pyMod(j - 1, curN)], shifts[(j + 1) % curN]), 0.499);
+          for (const [n, d] of constraints[j]) {
+            const pen = Math.max(0, d - vDot(v, n));
+            if (pen > 0) v = vAdd(v, vMul(n, pen));
+          }
+          shifts[j] = v;
+        }
+      }
+    }
+    let rows = [];
+    for (let j = 0; j < curN; j++) {
+      const [pts, hs] = points[j];
+      const r = pwm(pts.map(q => vSub(q, shifts[j])), hs);
+      if (r.some(Number.isNaN)) ikError = true;
+      rows.push(r);
+    }
+    let margin = null;
+    if (!trot) {
+      margin = Infinity;
+      for (let j = 0; j < curN; j++) {
+        for (const [n, d] of constraints[j]) {
+          margin = Math.min(margin, vDot(shifts[j], n) - d + 10);
+        }
+      }
+    }
+    const [first, h0] = points[0];
+    const start = first.map(q => vSub(q, shifts[0]));
+    const prep = [];
+    if (!longStep) {
+      for (let j = 0; j < P.PREP; j++) {
+        const e = ease(j / P.PREP);
+        const r = pwm(STAND.map((q, i) => vAdd(q, vMul(vSub(start[i], q), e))), [0,0,0,0]);
+        if (r.some(Number.isNaN)) ikError = true;
+        prep.push(r);
+      }
+    }
+    if (!forward) {
+      rows = rows.filter((_, idx) => idx % 2 === 0);
+      for (let j = 0; j < rows.length; j++) {
+        const delta = S22_FLOOR - rows[j][10];
+        if (delta > 0) {
+          rows[j][10] += delta;
+          rows[j][11] += pyRound(delta * HEIGHT_US[11] / HEIGHT_US[10]);
+        }
+      }
+    }
+    rows = prep.concat(rows).map(r => r.some(Number.isNaN) ? r : lowerRight(r, P.RH_DROP_MM));
+    if (longStep && Y !== 0 && !ikError && strictClamp) keepLimits(rows);
+    const startIndex = longStep ? 0 : (forward ? P.PREP + 2 * P.PERIOD : P.PREP);
+    return {rows, startIndex, margin, ikError, forward, longStep};
+  }
+
+  function frontCheck() {
+    const rows = [];
+    for (const [left, right] of [[1, 4], [2, 5]]) {
+      for (let j = 0; j < 80; j++) {
+        const delta = pyRound(80 * ease(j / 30) * ease((70 - j) / 30));
+        const row = MID.slice();
+        row[left] += delta;
+        row[right] -= delta;
+        rows.push(row);
+      }
+    }
+    return {rows, startIndex: 0, margin: null, ikError: false};
+  }
+
+  function buildNamedGait(key, yawStep = P.YAW_STEP) {
+    const Y = yawStep * YAW_STEP_DEG;
+    if (key === 'long')  return buildGait(P.S_BASE, Y, 24, P.PERIOD, true, true);
+    if (key === 'back') {
+      const fwd = buildGait(P.S_BASE, 0, 24, P.PERIOD, true, true);
+      const bp = pyMod(P.BACK_PHASE, fwd.rows.length);
+      const rows = [];
+      for (let j = 0; j < fwd.rows.length; j++) rows.push(fwd.rows[pyMod(bp - j, fwd.rows.length)]);
+      return {rows, startIndex: 0, margin: null, ikError: fwd.ikError, forward: false, longStep: true};
+    }
+    if (key === 'slow')  return buildGait(P.S_BASE, 0, 24, P.PERIOD, true, false);
+    if (key === 'turnL') return buildGait(0,  P.TURN_TROT_Y, 24, 60, true, false);
+    if (key === 'turnR') return buildGait(0, -P.TURN_TROT_Y, 24, 60, true, false);
+    if (key === 'walkF') return buildGait( P.WALK_S, 0, P.WALK_H, 200, false, false);
+    if (key === 'walkB') return buildGait(-P.WALK_S, 0, P.WALK_H, 200, false, false);
+    if (key === 'walkL') return buildGait(0,  P.WALK_Y, P.WALK_H, 200, false, false);
+    if (key === 'walkR') return buildGait(0, -P.WALK_Y, P.WALK_H, 200, false, false);
+    if (key === 'check') return frontCheck();
+    return buildGait(P.S_BASE, Y, 24, P.PERIOD, true, true);
+  }
+
+  function analyzeGait(g, extraTrim = null) {
+    const {rows, startIndex, margin, ikError} = g;
+    if (ikError || !rows.length) {
+      return {ikError: true, maxSum: 0, maxJump: 0, maxRaw: 0, minS22: 0, outWin: 1, legs: [], cycle: []};
+    }
+    const cycle = rows.slice(startIndex);
+    let maxSum = 0, maxRaw = 0, minS22 = Infinity, outWin = 0;
+    const minCol = new Array(12).fill(Infinity), maxCol = new Array(12).fill(-Infinity);
+    const applyRow = r => extraTrim ? r.map((v, k) => v + extraTrim[k]) : r;
+    const appliedAll = rows.map(applyRow);
+    for (const r of appliedAll) {
+      let s = 0;
+      for (let k = 0; k < 12; k++) {
+        const v = r[k];
+        s += v;
+        if (v < minCol[k]) minCol[k] = v;
+        if (v > maxCol[k]) maxCol[k] = v;
+        if (Math.abs(v - 1500) > 333) outWin++;
+        if (v < V24_LOW[k] || v > V24_HIGH[k]) outWin++;
+      }
+      if (s > maxSum) maxSum = s;
+      if (r[10] < minS22) minS22 = r[10];
+      for (let k = 0; k < 12; k++) maxRaw = Math.max(maxRaw, Math.abs(r[k] - 1500));
+    }
+    let maxJump = 0;
+    for (let j = 0; j < appliedAll.length; j++) {
+      const a = appliedAll[j];
+      const b = (j + 1 < appliedAll.length) ? appliedAll[j + 1] : appliedAll[startIndex];
+      for (let k = 0; k < 12; k++) maxJump = Math.max(maxJump, Math.abs(b[k] - a[k]));
+    }
+    const legs = [0,1,2,3].map(i => {
+      const pts = cycle.map(r => fk3d(applyRow(r), i));
+      const xs = pts.map(p => p.x), ys = pts.map(p => p.y), zs = pts.map(p => p.z);
+      const minX = Math.min(...xs), maxX = Math.max(...xs), maxZ = Math.max(...zs);
+      const lift = pts.map(p => p.z > 0.8);
+      return {pts, minX, maxX, span: maxX - minX, maxZ, lift, minP: Math.min(...minCol.slice(3*i,3*i+3)), maxP: Math.max(...maxCol.slice(3*i,3*i+3))};
+    });
+    // Recover nominal yaw rate from FR(1) and HL(2) diagonal support vector when available
+    let yawRec = null;
+    if (cycle.length >= 36) {
+      const p1a = fk3d(rows[startIndex + 2], 1), p2a = fk3d(rows[startIndex + 2], 2);
+      const p1b = fk3d(rows[startIndex + 35], 1), p2b = fk3d(rows[startIndex + 35], 2);
+      const ax = p1a.x - p2a.x, ay = p1a.y - p2a.y;
+      const bx = p1b.x - p2b.x, by = p1b.y - p2b.y;
+      const num = ay * bx - ax * by, den = ax * bx + ay * by;
+      yawRec = deg(Math.atan2(num, den)) * cycle.length / 33;
+    }
+    return {ikError: false, maxSum, maxJump, maxRaw, minS22, outWin, legs, margin, cycleLen: cycle.length, yawRec, minCol, maxCol};
+  }
+
+  return {V9_BASE, V10_BASE, V11_BASE, V12_BASE, BASE, MID, V15_MID, FINE, S22_K_FLOOR, ik, fk3d, calVector, makeTrim, buildGait, buildNamedGait, analyzeGait};
+}
+
+// 预建 V24 原版基准上下文
+const BASE_CTX = buildContext(V24_DEFAULTS);
+
+// ============================================================================
+// 3. 全局应用状态
+// ============================================================================
+const state = {
+  source: 'sim', // 'sim' | 'serial' | 'keil'
+  playing: true,
+  simGaitIdx: 4,
+  simYawStep: YAW_DEFAULT,
+  simFine: 0,
+  simUseCal: true,
+  simUseDesign: false,
+  simFrame: 0,
+  simSpeed: 1.0,
+  simAccum: 0,
+  viewMode: '3d',
+  camYaw: -0.68,
+  camPitch: 0.36,
+  camZoom: 1.38,
+  // 实时遥测/显示帧
+  live: {
+    frame: 0, fault: 0, mask: 0x0FFF, phase: 2, dir: 5, pos: 0,
+    yaw_delta: 0, fine_step: 0, cal_leg: 4, nv_next: 0, total: 0,
+    next_us: V24_MID.slice(), prev_us: V24_MID.slice(),
+    xyz_mm: new Array(12).fill(0),
+    saved_mm: new Array(12).fill(0),
+    joint_trim: new Array(12).fill(0),
+    key: 0,
+    maxDelta: 0,
+  },
+  // 示波器 & 录制
+  scopeBuf: [],
+  scopePaused: false,
+  recording: false,
+  recRows: [],
+  trail: [[], [], [], []],
+  // 步态设计参数
+  design: Object.assign({}, V24_DEFAULTS),
+  designGaitKey: 'long',
+  designCtx: BASE_CTX,
+  // 标定编辑数组
+  calXyz: new Array(12).fill(0),
+  calAxis: 'z',
+  // 串口
+  port: null, writer: null, reader: null, reading: false, serialBuf: '',
+  serialNeedSync: false, serialRxCount: 0, serialRxHz: 0, serialRxLastT: performance.now(),
+  vpadTimer: null, vpadKey: null,
+  // Keil
+  keilPollTimer: null, keilOffset: 0, keilFrames: [], keilPlayIdx: 0,
+  lastToast: 0,
+};
+
+const GAIT_IDX_TO_KEY = {0:'walkF',1:'walkB',2:'walkL',3:'walkR',4:'long',5:'back',6:'turnL',7:'turnR',8:'slow',9:'check'};
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(state.toastTimer);
+  state.toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function logTerm(msg) {
+  const el = document.getElementById('termLog');
+  const t = new Date().toLocaleTimeString('zh-CN', {hour12:false});
+  el.textContent += `[${t}] ${msg}\n`;
+  if (el.textContent.length > 24000) el.textContent = el.textContent.slice(-18000);
+  el.scrollTop = el.scrollHeight;
+}
+
+// ============================================================================
+// 4. @DOG 协议 & Keil 内存转储解析器
+// ============================================================================
+function parseDogLine(line) {
+  const idx = line.indexOf('@DOG,');
+  if (idx < 0) return null;
+  const parts = line.slice(idx + 5).trim().split(',');
+  if (parts.length < 59) return null;
+  const nums = parts.slice(0, 59).map(v => parseInt(v, 10));
+  if (nums.some(n => !Number.isFinite(n))) return null;
+  const key = parts[59] ? (parseInt(parts[59], 16) || 0) : 0;
+  return {
+    frame: nums[0], fault: nums[1], mask: nums[2], phase: nums[3],
+    dir: nums[4], pos: nums[5], yaw_delta: nums[6], fine_step: nums[7],
+    cal_leg: nums[8], nv_next: nums[9], total: nums[10],
+    next_us: nums.slice(11, 23),
+    xyz_mm: nums.slice(23, 35),
+    saved_mm: nums.slice(35, 47),
+    joint_trim: nums.slice(47, 59),
+    key,
+  };
+}
+
+// 解析 Keil uVision Command "d 0x20000000, 0x2000016F" 输出
+function parseKeilMemDump(text) {
+  const mem = new Map();
+  const lines = text.split(/\r?\n/);
+  for (const raw of lines) {
+    const line = raw.trim();
+    const m = line.match(/^(?:0x)?([0-9a-fA-F]{8})\s*:\s*(.+)$/);
+    if (!m) continue;
+    let addr = parseInt(m[1], 16);
+    if (addr < 0x20000000 || addr > 0x2000C000) continue;
+    // 取十六进制 token（忽略末尾 ASCII 列）
+    const tokens = m[2].trim().split(/\s+/);
+    for (const tok of tokens) {
+      if (/^[0-9a-fA-F]{2}$/.test(tok)) {
+        mem.set(addr++, parseInt(tok, 16));
+      } else if (/^[0-9a-fA-F]{4}$/.test(tok)) {
+        const v = parseInt(tok, 16);
+        mem.set(addr++, v & 0xFF); mem.set(addr++, (v >> 8) & 0xFF);
+      } else if (/^[0-9a-fA-F]{8}$/.test(tok)) {
+        const v = parseInt(tok, 16) >>> 0;
+        mem.set(addr++, v & 0xFF); mem.set(addr++, (v >> 8) & 0xFF);
+        mem.set(addr++, (v >> 16) & 0xFF); mem.set(addr++, (v >> 24) & 0xFF);
+      } else break;
+    }
+  }
+  if (mem.size < 0x100) return null;
+  const u8  = a => mem.get(a) ?? 0;
+  const s8  = a => { const v = u8(a); return v >= 128 ? v - 256 : v; };
+  const u16 = a => u8(a) | (u8(a + 1) << 8);
+  const u32 = a => (u8(a) | (u8(a+1)<<8) | (u8(a+2)<<16) | (u8(a+3)<<24)) >>> 0;
+  const s32 = a => { const v = u32(a); return v >= 0x80000000 ? v - 0x100000000 : v; };
+  const next_us = Array.from({length:12}, (_, i) => u16(0x200000D0 + 2 * i));
+  const xyz_mm  = Array.from({length:12}, (_, i) => s8(0x2000008C + i));
+  const saved_mm = Array.from({length:12}, (_, i) => s8(0x20000098 + i));
+  const joint_trim = Array.from({length:12}, (_, i) => s8(0x200000A4 + i));
+  const d1 = u8(0x20000161), d2 = u8(0x20000162), d3 = u8(0x20000163), d4 = u8(0x20000164);
+  const key = ((d1 === 0x73 || d1 === 0x41) && d2 === 0x5A) ? (0xFFFF ^ (d3 | (d4 << 8))) : 0;
+  return {
+    frame: u32(0x2000004C), fault: u8(0x20000050), mask: u16(0x20000048),
+    phase: u8(0x20000010), dir: u8(0x2000002A), pos: u16(0x2000002E),
+    yaw_delta: s32(0x20000018), fine_step: s32(0x20000014),
+    cal_leg: u8(0x2000001D), nv_next: u16(0x2000000E),
+    total: next_us.reduce((a, b) => a + b, 0),
+    next_us, xyz_mm, saved_mm, joint_trim, key,
+  };
+}
+
+function applyLiveFrame(pkt, syncCal = false) {
+  const lv = state.live;
+  lv.prev_us = lv.next_us.slice();
+  lv.frame = pkt.frame; lv.fault = pkt.fault; lv.mask = pkt.mask;
+  lv.phase = pkt.phase; lv.dir = pkt.dir; lv.pos = pkt.pos;
+  lv.yaw_delta = pkt.yaw_delta; lv.fine_step = pkt.fine_step;
+  lv.cal_leg = pkt.cal_leg; lv.nv_next = pkt.nv_next;
+  lv.next_us = pkt.next_us.slice();
+  lv.total = pkt.next_us.reduce((a, b) => a + b, 0);
+  lv.xyz_mm = pkt.xyz_mm.slice();
+  lv.saved_mm = pkt.saved_mm.slice();
+  lv.joint_trim = pkt.joint_trim.slice();
+  lv.key = pkt.key || 0;
+  let md = 0;
+  for (let k = 0; k < 12; k++) md = Math.max(md, Math.abs(lv.next_us[k] - lv.prev_us[k]));
+  lv.maxDelta = md;
+  if (syncCal) {
+    state.calXyz = pkt.xyz_mm.slice();
+    renderNudgeValues();
+  }
+  const calYawEl = document.getElementById('calYawLbl');
+  const calFineEl = document.getElementById('calFineLbl');
+  if (calYawEl) {
+    const ys = YAW_DEFAULT + lv.yaw_delta;
+    calYawEl.textContent = `${(ys * 0.5 >= 0 ? '+' : '')}${(ys * 0.5).toFixed(1)}°`;
+  }
+  if (calFineEl) {
+    calFineEl.textContent = `${lv.fine_step >= 0 ? '+' : ''}${lv.fine_step}`;
+  }
+  pushScopeSample();
+}
+
+function pushScopeSample() {
+  if (state.scopePaused) return;
+  const lv = state.live;
+  const zs = [0,1,2,3].map(i => BASE_CTX.fk3d(lv.next_us, i).z);
+  const deltas = lv.next_us.map((v, k) => v - lv.prev_us[k]);
+  state.scopeBuf.push({pwm: lv.next_us.slice(), z: zs, delta: deltas, t: lv.frame});
+  if (state.scopeBuf.length > 180) state.scopeBuf.shift();
+  // 足迹尾迹
+  for (let i = 0; i < 4; i++) {
+    const p = BASE_CTX.fk3d(lv.next_us, i);
+    state.trail[i].push([p.x, p.y, p.z]);
+    if (state.trail[i].length > 55) state.trail[i].shift();
+  }
+  if (state.recording) {
+    state.recRows.push([
+      lv.frame, lv.fault, lv.mask, lv.phase, lv.dir, lv.pos, lv.yaw_delta, lv.fine_step, lv.total,
+      ...lv.next_us, ...lv.xyz_mm, ...zs.map(z => z.toFixed(2))
+    ]);
+  }
+}
+
+// ============================================================================
+// 5. Web Serial & Keil 日志桥接
+// ============================================================================
+async function toggleSerial() {
+  if (state.port) { await disconnectSerial(); return; }
+  if (!('serial' in navigator)) {
+    toast('当前环境不支持 Web Serial API。请用 Chrome/Edge 运行“启动步态调试上位机.bat”打开 http://127.0.0.1:8765');
+    logTerm('[错误] 未检测到 navigator.serial（file:// 下被浏览器安全策略禁用，请使用本地启动脚本）。');
+    return;
+  }
+  try {
+    const baud = parseInt(document.getElementById('baudRate').value, 10) || 115200;
+    const port = await navigator.serial.requestPort();
+    await port.open({baudRate: baud});
+    // 防止 STM32 CH340 一键下载电路的 DTR/RTS 电平触发复位或误进 BootLoader
+    try {
+      await port.setSignals({ dataTerminalReady: false, requestToSend: false });
+      logTerm('[串口] 已释放 DTR/RTS，避免 CH340 一键下载电路误复位 MCU');
+    } catch {}
+    state.port = port;
+    state.writer = port.writable.getWriter();
+    state.reading = true;
+    state.serialNeedSync = true;
+    state.serialRxCount = 0;
+    state.serialRxHz = 0;
+    state.serialRxLastT = performance.now();
+    setSource('serial');
+    document.getElementById('btnSerial').textContent = '断开串口';
+    document.getElementById('btnSerial').classList.remove('primary');
+    document.getElementById('btnSerial').classList.add('danger');
+    updateCalSerialNote();
+    logTerm(`[串口] 已连接 (${baud} bps)`);
+    toast('串口已连接，正在请求状态...');
+    readSerialLoop();
+    await sendSerialCmd('$PING#');
+    await sendSerialCmd('$STAT#');
+  } catch (e) {
+    logTerm(`[串口] 连接失败: ${e.message || e}`);
+    toast('串口连接取消或失败');
+  }
+}
+
+async function disconnectSerial() {
+  stopVpad();
+  state.reading = false;
+  try { if (state.reader) await state.reader.cancel(); } catch {}
+  try { if (state.reader) state.reader.releaseLock(); } catch {}
+  try { if (state.writer) state.writer.releaseLock(); } catch {}
+  try { if (state.port) await state.port.close(); } catch {}
+  state.port = null; state.reader = null; state.writer = null;
+  state.serialNeedSync = false; state.serialRxCount = 0; state.serialRxHz = 0;
+  document.getElementById('btnSerial').textContent = '连接串口';
+  document.getElementById('btnSerial').classList.add('primary');
+  document.getElementById('btnSerial').classList.remove('danger');
+  updateCalSerialNote();
+  logTerm('[串口] 已断开');
+}
+
+async function readSerialLoop() {
+  const decoder = new TextDecoder();
+  while (state.port && state.port.readable && state.reading) {
+    const reader = state.port.readable.getReader();
+    state.reader = reader;
+    try {
+      while (state.reading) {
+        const {value, done} = await reader.read();
+        if (done) break;
+        if (!value) continue;
+        state.serialBuf += decoder.decode(value, {stream: true});
+        const lines = state.serialBuf.split(/\r?\n/);
+        state.serialBuf = lines.pop();
+        for (const ln of lines) {
+          if (!ln.trim()) continue;
+          const pkt = parseDogLine(ln);
+          if (pkt) {
+            state.serialRxCount++;
+            const nowT = performance.now();
+            const dtMs = nowT - state.serialRxLastT;
+            if (dtMs >= 1000) {
+              state.serialRxHz = state.serialRxCount * 1000 / dtMs;
+              state.serialRxCount = 0;
+              state.serialRxLastT = nowT;
+            }
+            if (state.source === 'serial') {
+              const doSync = state.serialNeedSync;
+              state.serialNeedSync = false;
+              applyLiveFrame(pkt, doSync);
+            }
+          } else {
+            logTerm(`← ${ln}`);
+            if (ln.startsWith('@OK,SAVE')) toast('标定已成功保存到 Flash！');
+            if (ln.startsWith('@ERR,')) toast(`指令被固件拒绝: ${ln}`);
+          }
+        }
+      }
+    } catch (e) {
+      if (state.reading) logTerm(`[串口] 读取异常: ${e.message || e}`);
+    } finally {
+      reader.releaseLock();
+    }
+  }
+}
+
+async function sendSerialCmd(cmd) {
+  if (!state.writer) {
+    logTerm(`[未连接] 忽略发送: ${cmd}`);
+    return false;
+  }
+  const clean = cmd.trim();
+  const payload = clean.endsWith('#') ? clean : clean + '#';
+  try {
+    await state.writer.write(new TextEncoder().encode(payload));
+    if (!payload.startsWith('$KEY,')) logTerm(`→ ${payload}`);
+    return true;
+  } catch (e) {
+    logTerm(`[串口] 发送失败: ${e.message || e}`);
+    return false;
+  }
+}
+
+function toggleKeilPoll() {
+  if (state.keilPollTimer) {
+    clearInterval(state.keilPollTimer);
+    state.keilPollTimer = null;
+    document.getElementById('btnKeilPoll').textContent = '追踪 Keil 日志';
+    document.getElementById('btnKeilPoll2').textContent = '自动轮询 dog_debug.log';
+    logTerm('[Keil轮询] 已停止');
+    return;
+  }
+  if (location.protocol === 'file:') {
+    toast('请双击“启动步态调试上位机.bat”启动本地服务后再开启自动轮询');
+    logTerm('[Keil轮询] file:// 模式下无法直接轮询，请通过 http://127.0.0.1:8765 访问或在 Tab 4 手动打开 log 文件。');
+    return;
+  }
+  setSource('keil');
+  document.getElementById('btnKeilPoll').textContent = '停止追踪';
+  document.getElementById('btnKeilPoll2').textContent = '停止轮询';
+  logTerm('[Keil轮询] 已开启 /api/keil-log (200ms 增量追踪)');
+  state.keilPollTimer = setInterval(async () => {
+    try {
+      const r = await fetch(`/api/keil-log?offset=${state.keilOffset}`);
+      if (!r.ok) return;
+      const d = await r.json();
+      if (!d.exists) return;
+      if (d.reset) state.keilOffset = 0;
+      state.keilOffset = d.offset;
+      if (d.content) {
+        const lines = d.content.split(/\r?\n/);
+        let lastPkt = null, n = 0;
+        for (const ln of lines) {
+          const p = parseDogLine(ln);
+          if (p) { lastPkt = p; n++; }
+        }
+        if (!lastPkt) {
+          const mp = parseKeilMemDump(d.content);
+          if (mp) { lastPkt = mp; n = 1; }
+        }
+        if (lastPkt) {
+          applyLiveFrame(lastPkt, true);
+          document.getElementById('keilParseStatus').textContent = `实时同步: ${d.path} (+${n}帧, 帧#${lastPkt.frame})`;
+        }
+      }
+    } catch {}
+  }, 200);
+}
+
+// ============================================================================
+// 6. 仿真播放 & 数据源切换
+// ============================================================================
+let simCache = {key:'', gait:null};
+function getSimGait() {
+  const gKey = GAIT_IDX_TO_KEY[state.simGaitIdx] || 'long';
+  const ctx = state.simUseDesign ? state.designCtx : BASE_CTX;
+  const yaw = state.simUseDesign ? state.design.YAW_STEP : state.simYawStep;
+  const cKey = `${state.simUseDesign?'D':'B'}|${gKey}|${yaw}|${JSON.stringify(state.simUseDesign ? state.design : null)}`;
+  if (simCache.key !== cKey) {
+    simCache.key = cKey;
+    simCache.gait = ctx.buildNamedGait(gKey, yaw);
+    if (state.simFrame >= simCache.gait.rows.length) state.simFrame = simCache.gait.startIndex || 0;
+    const sl = document.getElementById('simFrame');
+    sl.max = Math.max(0, simCache.gait.rows.length - 1);
+  }
+  return {gait: simCache.gait, ctx};
+}
+
+function stepSimFrame(idx) {
+  const {gait, ctx} = getSimGait();
+  if (!gait || !gait.rows.length || gait.ikError) return;
+  const n = gait.rows.length;
+  state.simFrame = pyMod(idx, n);
+  const raw = gait.rows[state.simFrame];
+  const fineArr = ctx.FINE[state.simFine + FINE_MAX];
+  let trimArr = new Array(12).fill(0);
+  if (state.simUseCal) {
+    const tr = ctx.makeTrim(state.calXyz);
+    if (tr.ok) trimArr = tr.trim;
+  }
+  const out = raw.map((v, k) => clamp(v + fineArr[k] + trimArr[k], V24_LOW[k], V24_HIGH[k]));
+  applyLiveFrame({
+    frame: state.live.frame + 1,
+    fault: 0, mask: 0x0FFF, phase: 3,
+    dir: state.simGaitIdx + 1, pos: state.simFrame,
+    yaw_delta: (state.simUseDesign ? state.design.YAW_STEP : state.simYawStep) - YAW_DEFAULT,
+    fine_step: state.simFine, cal_leg: 4, nv_next: 0,
+    total: out.reduce((a, b) => a + b, 0),
+    next_us: out,
+    xyz_mm: state.simUseCal ? state.calXyz : new Array(12).fill(0),
+    saved_mm: new Array(12).fill(0),
+    joint_trim: trimArr,
+    key: 0,
+  }, false);
+  document.getElementById('simFrame').value = state.simFrame;
+  document.getElementById('simFrameLbl').textContent = `${state.simFrame} / ${n - 1}`;
+}
+
+function setSource(src) {
+  state.source = src;
+  document.querySelectorAll('.src-switch button').forEach(b => b.classList.toggle('active', b.dataset.src === src));
+  const labels = {sim:'仿真回放', serial:'Web Serial 串口', keil:'Keil4/5 Debug'};
+  document.getElementById('bdSource').textContent = `源: ${labels[src]}`;
+  document.getElementById('simToolbar').classList.toggle('hidden', src !== 'sim');
+  document.getElementById('playToolbar').classList.toggle('hidden', src !== 'sim' && !(src === 'keil' && state.keilFrames.length > 1));
+}
+
+// ============================================================================
+// 7. 渲染：状态栏、12 路舵机卡片、3D/2D 姿态 Canvas、示波器
+// ============================================================================
+function buildServoMatrix() {
+  const host = document.getElementById('servoMatrix');
+  host.innerHTML = '';
+  for (let leg = 0; leg < 4; leg++) {
+    const card = document.createElement('div');
+    card.className = 'leg-card';
+    card.innerHTML = `<div class="leg-head">
+      <div class="leg-title"><span class="dot" style="background:${LEG_COLORS[leg]}"></span>${LEG_LABELS[leg]}</div>
+      <div class="leg-fk" id="legFk${leg}">X:0 Y:0 Z:0</div>
+    </div>` + [0,1,2].map(j => {
+      const m = SERVO_META[leg * 3 + j];
+      const midPct = ((V24_MID[m.ch] - V24_LOW[m.ch]) / (V24_HIGH[m.ch] - V24_LOW[m.ch]) * 100).toFixed(1);
+      return `<div class="srv-row" id="srvRow${m.ch}">
+        <div class="srv-top">
+          <span><span class="srv-name">${m.m} ${m.jointCn}</span> <span class="srv-pin">${m.port}/${m.pin}</span></span>
+          <span class="srv-val" id="srvVal${m.ch}">1500 μs</span>
+        </div>
+        <div class="srv-bar">
+          <div class="srv-bar-mid" style="left:${midPct}%"></div>
+          <div class="srv-bar-fill" id="srvFill${m.ch}"></div>
+          <div class="srv-bar-dot" id="srvDot${m.ch}" style="left:${midPct}%"></div>
+        </div>
+        <div class="srv-meta">
+          <span>${V24_LOW[m.ch]}</span>
+          <span id="srvAng${m.ch}">0.0° | trim 0 | Δ0</span>
+          <span>${V24_HIGH[m.ch]}</span>
+        </div>
+      </div>`;
+    }).join('');
+    host.appendChild(card);
+  }
+}
+
+function renderStatusAndMatrix() {
+  const lv = state.live;
+  const pName = PHASE_NAMES[lv.phase] || String(lv.phase);
+  const dName = DIR_NAMES[lv.dir] || `D${lv.dir}`;
+  document.getElementById('bdPhase').textContent = `PHASE: ${pName} (${lv.phase})`;
+  document.getElementById('bdGait').textContent = `DIR: ${dName} / POS: ${lv.pos}`;
+  document.getElementById('bdFrame').textContent = `FRAME: ${lv.frame}`;
+  const pct = clamp(lv.total / 19500 * 100, 0, 100);
+  const sf = document.getElementById('sumFill');
+  sf.style.width = `${pct.toFixed(1)}%`;
+  sf.className = 'meter-fill' + (lv.total > 19500 ? ' bad' : lv.total > 19186 ? ' warn' : '');
+  document.getElementById('bdSum').textContent = `${lv.total} / 19500 μs`;
+  const db = document.getElementById('bdDelta');
+  db.textContent = `MAX Δ: ${lv.maxDelta} μs`;
+  db.className = 'badge' + (lv.maxDelta > 54 ? ' bad' : lv.maxDelta > 30 ? ' warn' : '');
+  const mb = document.getElementById('bdMask');
+  mb.textContent = `MASK: 0x${lv.mask.toString(16).toUpperCase().padStart(3,'0')}`;
+  mb.className = 'badge ' + (lv.mask === 0x0FFF ? 'ok' : 'warn');
+  const fb = document.getElementById('bdFault');
+  fb.textContent = `FAULT: ${lv.fault}`;
+  fb.className = 'badge ' + (lv.fault ? 'bad' : 'ok');
+  const yawStep = YAW_DEFAULT + lv.yaw_delta;
+  document.getElementById('bdYaw').textContent = `YAW: ${(yawStep * 0.5 >= 0 ? '+' : '')}${(yawStep * 0.5).toFixed(1)}° (${yawStep})`;
+  document.getElementById('bdFine').textContent = `RH FINE: ${lv.fine_step >= 0 ? '+' : ''}${lv.fine_step}`;
+  document.getElementById('bdNv').textContent = `NV: ${lv.nv_next}/1024`;
+  const rxEl = document.getElementById('bdRxHz');
+  if (state.port && state.source === 'serial') {
+    if (performance.now() - state.serialRxLastT > 2000) state.serialRxHz = 0;
+    rxEl.textContent = `RX: ${state.serialRxHz.toFixed(1)} Hz`;
+    rxEl.className = 'badge ' + (state.serialRxHz > 0.5 ? 'ok' : 'warn');
+  } else {
+    rxEl.textContent = 'RX: -- Hz';
+    rxEl.className = 'badge';
+  }
+
+  for (let leg = 0; leg < 4; leg++) {
+    const fk = BASE_CTX.fk3d(lv.next_us, leg);
+    document.getElementById(`legFk${leg}`).textContent =
+      `X:${fk.x.toFixed(1)} Y:${fk.y.toFixed(1)} Z:${fk.z.toFixed(1)}`;
+    for (let j = 0; j < 3; j++) {
+      const k = leg * 3 + j;
+      const v = lv.next_us[k], lo = V24_LOW[k], hi = V24_HIGH[k], mid = V24_MID[k];
+      const dv = v - lv.prev_us[k];
+      const ang = (v - mid) * SIGNS[k] * 0.09;
+      const p = clamp((v - lo) / (hi - lo) * 100, 0, 100);
+      const mp = (mid - lo) / (hi - lo) * 100;
+      document.getElementById(`srvVal${k}`).textContent = `${v} μs`;
+      document.getElementById(`srvDot${k}`).style.left = `${p}%`;
+      const fill = document.getElementById(`srvFill${k}`);
+      fill.style.left = `${Math.min(p, mp)}%`;
+      fill.style.width = `${Math.abs(p - mp)}%`;
+      fill.style.background = LEG_COLORS[leg];
+      document.getElementById(`srvAng${k}`).textContent =
+        `${ang >= 0 ? '+' : ''}${ang.toFixed(1)}° | trim ${lv.joint_trim[k]>=0?'+':''}${lv.joint_trim[k]} | Δ${dv>=0?'+':''}${dv}`;
+      const rowEl = document.getElementById(`srvRow${k}`);
+      const bad = v < lo || v > hi || (k === 10 && v < S22_MIN_US);
+      const warn = !bad && (v - lo <= 8 || hi - v <= 8 || (k === 10 && v < S22_FLOOR));
+      rowEl.className = 'srv-row' + (bad ? ' alert-bad' : warn ? ' alert-warn' : '');
+    }
+  }
+}
+
+function renderRobotCanvas() {
+  const cv = document.getElementById('cvRobot');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#f6fafb';
+  ctx.fillRect(0, 0, W, H);
+
+  const lv = state.live;
+  const fks = [0,1,2,3].map(i => BASE_CTX.fk3d(lv.next_us, i));
+
+  function proj(x, y, z) {
+    if (state.viewMode === 'side') {
+      return [W * 0.5 + x * 1.95, H * 0.78 - z * 1.75, 0];
+    }
+    if (state.viewMode === 'top') {
+      return [W * 0.5 + x * 1.95, H * 0.5 - y * 1.55, 0];
+    }
+    if (state.viewMode === 'front') {
+      return [W * 0.5 - y * 1.95, H * 0.78 - z * 1.75, 0];
+    }
+    // 3D 透视正交投影 (x forward, y left, z up)
+    const cy = Math.cos(state.camYaw), sy = Math.sin(state.camYaw);
+    const cp = Math.cos(state.camPitch), sp = Math.sin(state.camPitch);
+    const cz = z - 68;
+    const x1 = x * cy - y * sy;
+    const y1 = x * sy + y * cy;
+    const z2 = cz * cp - x1 * sp;
+    const y2 = y1;
+    const s = state.camZoom;
+    return [W * 0.5 + y2 * s, H * 0.52 - z2 * s, x1 * cp + cz * sp];
+  }
+
+  // 网格地面 (z = 0)
+  ctx.strokeStyle = '#dce7ec';
+  ctx.lineWidth = 1;
+  if (state.viewMode === '3d') {
+    for (let g = -180; g <= 180; g += 45) {
+      const a = proj(g, -180, 0), b = proj(g, 180, 0);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      const c = proj(-180, g, 0), d = proj(180, g, 0);
+      ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.stroke();
+    }
+  } else {
+    const step = 40;
+    for (let gx = 0; gx < W; gx += step) {
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+    }
+    for (let gy = 0; gy < H; gy += step) {
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+    }
+    if (state.viewMode !== 'top') {
+      const g0 = proj(-200, -200, 0), g1 = proj(200, 200, 0);
+      ctx.strokeStyle = '#8aa3ae'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(0, g0[1]); ctx.lineTo(W, g1[1]); ctx.stroke();
+    }
+  }
+
+  // 支撑多边形（z <= 1.2 mm 的触地脚）
+  const grounded = fks.map((f, i) => ({f, i})).filter(o => o.f.z <= 1.2);
+  if (grounded.length >= 2) {
+    ctx.strokeStyle = 'rgba(15,123,117,0.48)';
+    ctx.fillStyle = 'rgba(15,123,117,0.08)';
+    ctx.lineWidth = 2;
+    const pts = grounded.map(o => proj(o.f.x, o.f.y, 0));
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    if (grounded.length >= 3) { ctx.closePath(); ctx.fill(); }
+    ctx.stroke();
+  }
+
+  // 足迹尾迹
+  for (let i = 0; i < 4; i++) {
+    const tr = state.trail[i];
+    if (tr.length < 2) continue;
+    ctx.strokeStyle = LEG_COLORS[i] + '55';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    tr.forEach((p, idx) => {
+      const q = proj(p[0], p[1], p[2]);
+      if (idx === 0) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]);
+    });
+    ctx.stroke();
+  }
+
+  // 机身框架
+  const bodyCorners = [
+    [114.9,  27, 139.3], [114.9, -27, 139.3],
+    [-114.9,-27, 142.3], [-114.9, 27, 142.3]
+  ].map(c => proj(c[0], c[1], c[2]));
+  ctx.fillStyle = 'rgba(16,47,56,0.14)';
+  ctx.strokeStyle = '#102f38';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  bodyCorners.forEach((p, idx) => idx ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  // 机身朝向箭头 (+X 前方)
+  const nose0 = proj(60, 0, 140), nose1 = proj(148, 0, 139);
+  ctx.strokeStyle = '#e69b3a'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(nose0[0], nose0[1]); ctx.lineTo(nose1[0], nose1[1]); ctx.stroke();
+  ctx.fillStyle = '#e69b3a'; ctx.font = 'bold 12px var(--sans)';
+  ctx.fillText('前 +X', nose1[0] + 6, nose1[1] + 4);
+
+  // 质心投影 (-26.6, 0)
+  const com = proj(-26.6, 0, 0);
+  ctx.fillStyle = '#e69b3a';
+  ctx.beginPath(); ctx.arc(com[0], com[1], 5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+
+  // 四条腿 (Roll pivot -> Hip -> Knee -> Foot)
+  const order = [0,1,2,3].map(i => ({i, depth: proj(fks[i].x, fks[i].y, fks[i].z)[2]}))
+    .sort((a, b) => a.depth - b.depth);
+  for (const {i} of order) {
+    const f = fks[i];
+    const pR = proj(...f.rollPiv), pH = proj(...f.hip), pK = proj(...f.knee), pF = proj(f.x, f.y, f.z);
+    const pG = proj(f.x, f.y, 0);
+    // 地面投影虚线
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pF[0], pF[1]); ctx.lineTo(pG[0], pG[1]); ctx.stroke();
+    ctx.restore();
+
+    ctx.strokeStyle = LEG_COLORS[i];
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(pR[0], pR[1]); ctx.lineTo(pH[0], pH[1]); ctx.stroke();
+    ctx.lineWidth = 5.5;
+    ctx.beginPath(); ctx.moveTo(pH[0], pH[1]); ctx.lineTo(pK[0], pK[1]); ctx.stroke();
+    ctx.lineWidth = 4.5;
+    ctx.beginPath(); ctx.moveTo(pK[0], pK[1]); ctx.lineTo(pF[0], pF[1]); ctx.stroke();
+
+    // 关节圆点
+    for (const q of [pH, pK]) {
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = LEG_COLORS[i]; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(q[0], q[1], 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    // 足端圆点（落地实心，抬起空心高亮）
+    const lifted = f.z > 1.2;
+    ctx.fillStyle = lifted ? '#fff' : LEG_COLORS[i];
+    ctx.strokeStyle = LEG_COLORS[i]; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(pF[0], pF[1], lifted ? 6 : 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#142830'; ctx.font = 'bold 11px var(--mono)';
+    ctx.fillText(`${SERVO_META[i*3].legName} z=${f.z.toFixed(0)}`, pF[0] + 8, pF[1] + 4);
+  }
+
+  // 左上角视图信息
+  ctx.fillStyle = 'rgba(20,40,48,0.75)';
+  ctx.font = '12px var(--mono)';
+  const modeText = { '3d':'3D (拖拽旋转 · 滚轮缩放)', side:'侧视 X-Z', top:'俯视 X-Y', front:'正视 Y-Z' }[state.viewMode];
+  ctx.fillText(`${modeText}  |  触地脚: ${grounded.length}/4  |  橙点=质心投影`, 10, 20);
+}
+
+function renderScopeCanvas() {
+  const cv = document.getElementById('cvScope');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+
+  const mode = document.getElementById('scopeMode').value;
+  const flt = document.getElementById('scopeFilter').value;
+  const padL = 48, padR = 12, padT = 18, padB = 22;
+  const pw = W - padL - padR, ph = H - padT - padB;
+
+  const yMin = mode === 'pwm' ? 1180 : mode === 'z' ? -15 : -60;
+  const yMax = mode === 'pwm' ? 1850 : mode === 'z' ? 60 : 60;
+  const yMap = v => padT + ph - (v - yMin) / (yMax - yMin) * ph;
+
+  // 网格
+  ctx.strokeStyle = '#e5edf0'; ctx.lineWidth = 1;
+  ctx.fillStyle = '#4e6670'; ctx.font = '11px var(--mono)';
+  const ticks = mode === 'pwm' ? [1200,1350,1500,1650,1800] : mode === 'z' ? [-10,0,15,30,45,60] : [-54,-30,0,30,54];
+  for (const tv of ticks) {
+    const yy = yMap(tv);
+    ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(W - padR, yy); ctx.stroke();
+    ctx.fillText(String(tv), 6, yy + 4);
+  }
+  if (mode === 'pwm') {
+    ctx.save(); ctx.setLineDash([4,4]); ctx.strokeStyle = '#b3261e88';
+    const y1337 = yMap(1337);
+    ctx.beginPath(); ctx.moveTo(padL, y1337); ctx.lineTo(W - padR, y1337); ctx.stroke();
+    ctx.fillStyle = '#b3261e'; ctx.fillText('S22 1337', padL + 4, y1337 - 3);
+    ctx.restore();
+  } else if (mode === 'delta') {
+    ctx.save(); ctx.setLineDash([4,4]); ctx.strokeStyle = '#c9781088';
+    for (const lim of [-30, 30]) {
+      const yy = yMap(lim);
+      ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(W - padR, yy); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  const buf = state.scopeBuf;
+  const legIds = flt === 'all' ? [0,1,2,3] : [parseInt(flt, 10)];
+  const legendItems = [];
+  if (buf.length > 1) {
+    if (mode === 'z') {
+      for (const leg of legIds) {
+        ctx.strokeStyle = LEG_COLORS[leg]; ctx.lineWidth = 2;
+        ctx.beginPath();
+        buf.forEach((s, idx) => {
+          const x = padL + idx / (buf.length - 1) * pw;
+          const y = yMap(s.z[leg]);
+          idx ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        });
+        ctx.stroke();
+        legendItems.push(`<span style="color:${LEG_COLORS[leg]}">━ ${LEG_SHORT[leg]} Z</span>`);
+      }
+    } else {
+      const arrKey = mode === 'pwm' ? 'pwm' : 'delta';
+      const jointStyles = [[], [5, 3], [2, 2]];
+      for (const leg of legIds) {
+        const joints = flt === 'all' ? [2] : [0, 1, 2]; // 全部腿时默认画膝关节避免拥挤
+        for (const j of joints) {
+          const k = leg * 3 + j;
+          ctx.save();
+          ctx.setLineDash(jointStyles[j]);
+          ctx.strokeStyle = LEG_COLORS[leg];
+          ctx.lineWidth = j === 2 ? 2 : 1.6;
+          ctx.beginPath();
+          buf.forEach((s, idx) => {
+            const x = padL + idx / (buf.length - 1) * pw;
+            const y = yMap(s[arrKey][k]);
+            idx ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+          });
+          ctx.stroke();
+          ctx.restore();
+          legendItems.push(`<span style="color:${LEG_COLORS[leg]}">${j===0?'─':j===1?'╌':'┄'} ${SERVO_META[k].m} ${SERVO_META[k].legName}${SERVO_META[k].jointCn}</span>`);
+        }
+      }
+    }
+  }
+  ctx.strokeStyle = '#b4c6cd'; ctx.strokeRect(padL, padT, pw, ph);
+  document.getElementById('scopeLegend').innerHTML = legendItems.join('') +
+    (flt === 'all' && mode !== 'z' ? ' <span>(提示：选单腿可同时看 Roll/Hip/Knee)</span>' : '');
+}
+
+// ============================================================================
+// 8. TAB 2: 步态辅助设计工作台
+// ============================================================================
+const DESIGN_PARAM_SPEC = [
+  {group:'Trot 主力前进 / 偏航', items:[
+    ['S_BASE',        '基础步长 S (mm)',         25, 70, 1],
+    ['LONG_SCALE',    'L1步幅倍率 LONG_SCALE',  0.8, 1.4, 0.02],
+    ['HIGH_FRONT_MM', '前脚抬高 HIGH_FRONT (mm)', 20, 62, 0.5],
+    ['HIGH_REAR_MM',  '后脚抬高 HIGH_REAR (mm)',  16, 48, 0.5],
+    ['LONG_REACH',    '前脚前伸 LONG_REACH (mm)',  0, 32, 0.5],
+    ['PERIOD',        '周期帧数 (50Hz, 75=1.5s)', 45, 110, 1],
+    ['SWING_FWD',     '摆动相占比 swing',        0.30, 0.55, 0.01],
+    ['BACK_PHASE',    '后退相位偏移 BACK_PHASE',   0, 74, 1],
+    ['YAW_STEP',      '测试偏航档位 (×0.5°)',   -12, 20, 1],
+  ]},
+  {group:'慢速 Trot / Walk / 转向', items:[
+    ['FRONT_LIFT',    'R1慢档前脚抬高 (mm)',     16, 48, 0.5],
+    ['FRONT_REACH',   'R1慢档前伸 (mm)',          0, 24, 0.5],
+    ['WALK_S',        'Walk 步长 (mm)',          35, 90, 1],
+    ['WALK_H',        'Walk 抬高 (mm)',          15, 42, 0.5],
+    ['WALK_Y',        'Walk 转弯角 (°)',         10, 32, 1],
+    ['TURN_TROT_Y',   'Trot 转弯角 (°)',         10, 30, 1],
+  ]},
+  {group:'机械基准补偿（一般不动）', items:[
+    ['RH_DROP_MM',    '右后脚下移 RH_DROP (mm)',  0, 16, 0.5],
+    ['GAP_FRONT',     '前轴高度差 左-右 (mm)',  -12, 12, 0.5],
+    ['GAP_REAR',      '后轴高度差 左-右 (mm)',  -12, 12, 0.5],
+    ['REAR_DX',       '后轴前后差 左-右 (mm)',  -30, 30, 1],
+    ['FRONT_DX',      '前轴前后差 左-右 (mm)',  -30, 30, 1],
+  ]},
+];
+
+function buildDesignUI() {
+  const host = document.getElementById('desParams');
+  host.innerHTML = '';
+  for (const grp of DESIGN_PARAM_SPEC) {
+    const gDiv = document.createElement('div');
+    gDiv.className = 'param-group';
+    gDiv.innerHTML = `<div class="param-group-title"><span>${grp.group}</span></div>`;
+    for (const [k, label, min, max, step] of grp.items) {
+      const row = document.createElement('div');
+      row.className = 'param-row';
+      row.innerHTML = `<div class="param-label"><span>${label}</span><span class="val" id="dpVal_${k}">${state.design[k]}</span></div>
+        <div class="param-input">
+          <input type="range" id="dpRng_${k}" min="${min}" max="${max}" step="${step}" value="${state.design[k]}">
+          <input type="number" id="dpNum_${k}" min="${min}" max="${max}" step="${step}" value="${state.design[k]}">
+        </div>`;
+      gDiv.appendChild(row);
+    }
+    host.appendChild(gDiv);
+  }
+  const calChk = document.createElement('label');
+  calChk.style.cssText = 'display:flex;gap:6px;align-items:center;font-size:12px;margin:6px 0 8px';
+  calChk.innerHTML = `<input type="checkbox" id="dpUseCal"> 叠加 Tab 3 的 4 腿 XYZ 标定一起体检`;
+  host.appendChild(calChk);
+
+  for (const grp of DESIGN_PARAM_SPEC) {
+    for (const [k] of grp.items) {
+      const rng = document.getElementById(`dpRng_${k}`);
+      const num = document.getElementById(`dpNum_${k}`);
+      const onChange = v => {
+        const val = parseFloat(v);
+        if (!Number.isFinite(val)) return;
+        state.design[k] = val;
+        rng.value = val; num.value = val;
+        document.getElementById(`dpVal_${k}`).textContent = val;
+        if (k === 'PERIOD') {
+          const bp = document.getElementById('dpRng_BACK_PHASE');
+          const bn = document.getElementById('dpNum_BACK_PHASE');
+          if (bp) { bp.max = val - 1; bn.max = val - 1; }
+        }
+        updateDesignDashboard();
+      };
+      rng.oninput = () => onChange(rng.value);
+      num.oninput = () => onChange(num.value);
+    }
+  }
+  calChk.querySelector('input').onchange = e => {
+    state.design.USE_CAL_PREVIEW = e.target.checked;
+    updateDesignDashboard();
+  };
+  document.getElementById('desGait').onchange = e => {
+    state.designGaitKey = e.target.value;
+    updateDesignDashboard();
+  };
+  refreshPresetSelect();
+}
+
+function syncDesignInputs() {
+  for (const grp of DESIGN_PARAM_SPEC) {
+    for (const [k] of grp.items) {
+      const rng = document.getElementById(`dpRng_${k}`);
+      const num = document.getElementById(`dpNum_${k}`);
+      if (rng) rng.value = state.design[k];
+      if (num) num.value = state.design[k];
+      const lbl = document.getElementById(`dpVal_${k}`);
+      if (lbl) lbl.textContent = state.design[k];
+    }
+  }
+}
+
+function updateDesignDashboard() {
+  state.designCtx = buildContext(state.design);
+  simCache.key = ''; // 让监控仿真可即时读取新步态
+  const key = state.designGaitKey;
+  const gBase = BASE_CTX.buildNamedGait(key, state.design.YAW_STEP);
+  const gCur  = state.designCtx.buildNamedGait(key, state.design.YAW_STEP);
+  const trObj = state.design.USE_CAL_PREVIEW ? state.designCtx.makeTrim(state.calXyz) : null;
+  const extraTrim = (trObj && trObj.ok) ? trObj.trim : null;
+
+  const aBase = BASE_CTX.analyzeGait(gBase, null);
+  const aCur  = state.designCtx.analyzeGait(gCur, extraTrim);
+
+  // 6 项体检
+  const isTrotFwd = key === 'long' || key === 'back';
+  const jumpLim = isTrotFwd ? 30 : RUN_LIMIT;
+  const checks = [
+    {
+      k: '1. 总脉宽峰值 max(ΣPWM)',
+      v: aCur.ikError ? 'ERR' : `${aCur.maxSum} μs`,
+      s: aCur.maxSum <= 19186 ? '余量充足 (预留≥300μs标定)' : (aCur.maxSum <= 19500 ? '紧贴19500μs上限，压缩标定余量' : '超 19500μs 硬上限，TIM1 会触发 fault！'),
+      lv: aCur.ikError || aCur.maxSum > 19500 ? 'bad' : (aCur.maxSum > 19186 ? 'warn' : 'ok'),
+    },
+    {
+      k: '2. 舵机窗口限位 (low..high / ±333)',
+      v: aCur.ikError ? 'ERR' : (aCur.outWin === 0 ? '全部合规' : `${aCur.outWin} 处越界`),
+      s: aCur.outWin === 0 ? '12 路均在 V24 安全窗口内' : '超出原 V24 限位窗或 |v-1500|>333',
+      lv: aCur.ikError || aCur.outWin > 0 ? 'bad' : 'ok',
+    },
+    {
+      k: '3. M11/S22 下限 (右后大腿防干涉)',
+      v: aCur.ikError ? 'ERR' : `${aCur.minS22} μs`,
+      s: aCur.minS22 >= S22_FLOOR ? `≥ ${S22_FLOOR} μs 安全` : (aCur.minS22 >= S22_MIN_US ? `低于Walk阈值${S22_FLOOR}` : `低于绝对下限${S22_MIN_US}`),
+      lv: aCur.ikError || aCur.minS22 < S22_MIN_US ? 'bad' : (aCur.minS22 < S22_FLOOR ? 'warn' : 'ok'),
+    },
+    {
+      k: '4. 最大单帧跳变 max(Δμs/帧)',
+      v: aCur.ikError ? 'ERR' : `${aCur.maxJump} μs`,
+      s: aCur.maxJump <= jumpLim ? `≤ ${jumpLim} μs/帧` : `超过建议阈值 ${jumpLim} μs`,
+      lv: aCur.ikError || aCur.maxJump > RUN_LIMIT ? 'bad' : (aCur.maxJump > jumpLim ? 'warn' : 'ok'),
+    },
+    {
+      k: '5. IK 可达性与支撑裕度',
+      v: aCur.ikError ? 'IK无解!' : (aCur.margin != null ? `${aCur.margin.toFixed(2)} mm` : '无奇异'),
+      s: aCur.ikError ? '请减小步长/抬高/前伸' : (aCur.margin != null ? 'Walk静态支撑裕度 (目标>9.9mm)' : 'Trot 动态对角步态'),
+      lv: aCur.ikError ? 'bad' : (aCur.margin != null && aCur.margin < 9.9 ? 'warn' : 'ok'),
+    },
+    {
+      k: '6. 步频 / 名义速度 / 航向角',
+      v: aCur.ikError ? 'ERR' : `${(50 / aCur.cycleLen).toFixed(2)} Hz`,
+      s: aCur.ikError ? '-' : (aCur.yawRec != null && isTrotFwd ?
+        `移速≈${((aCur.legs[0].span + aCur.legs[1].span)/2 * 0.6 * 50 / aCur.cycleLen).toFixed(0)} mm/s · 偏航≈${aCur.yawRec.toFixed(2)}°/步` :
+        `周期 ${(aCur.cycleLen * 0.02).toFixed(2)} s (${aCur.cycleLen} 帧)`),
+      lv: 'ok',
+    },
+  ];
+  document.getElementById('healthChecks').innerHTML = checks.map(c =>
+    `<div class="check-item ${c.lv}"><div class="k">${c.k}</div><div class="v">${c.v}</div><div class="s">${c.s}</div></div>`
+  ).join('');
+  const worst = checks.some(c => c.lv === 'bad') ? 'bad' : (checks.some(c => c.lv === 'warn') ? 'warn' : 'ok');
+  const pill = document.getElementById('desSummaryPill');
+  pill.className = `pill ${worst}`;
+  pill.textContent = worst === 'ok' ? '6 项体检全部通过' : (worst === 'warn' ? '存在提醒项（可试机但留意）' : '存在超限风险，禁止直接烧录！');
+
+  // 对比表
+  const tbody = document.querySelector('#metricTable tbody');
+  if (aCur.ikError || aBase.ikError) {
+    tbody.innerHTML = `<tr><td colspan="9" style="color:var(--bad);font-weight:700">当前参数下逆运动学 (IK) 无解，请减小步幅或抬腿高度。</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = [0,1,2,3].map(i => {
+    const lb = aBase.legs[i], lc = aCur.legs[i];
+    const ds = lc.span - lb.span, dz = lc.maxZ - lb.maxZ;
+    return `<tr>
+      <td><span class="dot" style="background:${LEG_COLORS[i]}"></span> <b>${LEG_SHORT[i]}</b></td>
+      <td class="mono">${lb.span.toFixed(2)}</td>
+      <td class="mono"><b>${lc.span.toFixed(2)}</b></td>
+      <td class="mono" style="color:${Math.abs(ds)>0.1?'var(--brand)':'var(--muted)'}">${ds>=0?'+':''}${ds.toFixed(2)}</td>
+      <td class="mono">${lb.maxZ.toFixed(2)}</td>
+      <td class="mono"><b>${lc.maxZ.toFixed(2)}</b></td>
+      <td class="mono" style="color:${Math.abs(dz)>0.1?'var(--brand)':'var(--muted)'}">${dz>=0?'+':''}${dz.toFixed(2)}</td>
+      <td class="mono">${lc.minP}</td>
+      <td class="mono">${lc.maxP}</td>
+    </tr>`;
+  }).join('');
+
+  drawTrajXZ(aBase, aCur);
+  drawTrajXY(aBase, aCur);
+  drawPhaseDiagram(aCur);
+  document.getElementById('gaitCycleInfo').textContent = `周期 ${aCur.cycleLen} 帧 × 20ms = ${(aCur.cycleLen*0.02).toFixed(2)}s · 步频 ${(50/aCur.cycleLen).toFixed(2)}Hz`;
+}
+
+function drawTrajXZ(aBase, aCur) {
+  const cv = document.getElementById('cvTrajXZ');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  // 相对各自髋关节 X
+  const xOff = [114.9, 114.9, -114.9, -114.9];
+  const allPts = [];
+  for (const a of [aBase, aCur]) {
+    a.legs.forEach((l, i) => l.pts.forEach(p => allPts.push([p.x - xOff[i], p.z])));
+  }
+  const minX = Math.min(-35, ...allPts.map(p => p[0])) - 5;
+  const maxX = Math.max(45, ...allPts.map(p => p[0])) + 5;
+  const minZ = Math.min(-6, ...allPts.map(p => p[1])) - 4;
+  const maxZ = Math.max(52, ...allPts.map(p => p[1])) + 5;
+  const padL = 42, padR = 14, padT = 16, padB = 26;
+  const mx = x => padL + (x - minX) / (maxX - minX) * (W - padL - padR);
+  const mz = z => H - padB - (z - minZ) / (maxZ - minZ) * (H - padT - padB);
+
+  ctx.strokeStyle = '#e5edf0'; ctx.lineWidth = 1;
+  ctx.fillStyle = '#4e6670'; ctx.font = '11px var(--mono)';
+  for (let z = 0; z <= 60; z += 15) {
+    if (z < minZ || z > maxZ) continue;
+    ctx.beginPath(); ctx.moveTo(padL, mz(z)); ctx.lineTo(W - padR, mz(z)); ctx.stroke();
+    ctx.fillText(z + 'mm', 4, mz(z) + 4);
+  }
+  // 地面线
+  ctx.strokeStyle = '#8aa3ae'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(padL, mz(0)); ctx.lineTo(W - padR, mz(0)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(mx(0), padT); ctx.lineTo(mx(0), H - padB); ctx.stroke();
+
+  for (let i = 0; i < 4; i++) {
+    ctx.save();
+    ctx.setLineDash([4, 3]); ctx.strokeStyle = LEG_COLORS[i] + '88'; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    aBase.legs[i].pts.forEach((p, idx) => {
+      const px = mx(p.x - xOff[i]), pz = mz(p.z);
+      idx ? ctx.lineTo(px, pz) : ctx.moveTo(px, pz);
+    });
+    ctx.closePath(); ctx.stroke();
+    ctx.restore();
+
+    ctx.strokeStyle = LEG_COLORS[i]; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    aCur.legs[i].pts.forEach((p, idx) => {
+      const px = mx(p.x - xOff[i]), pz = mz(p.z);
+      idx ? ctx.lineTo(px, pz) : ctx.moveTo(px, pz);
+    });
+    ctx.closePath(); ctx.stroke();
+  }
+  ctx.fillStyle = '#4e6670';
+  ctx.fillText('相对髋关节前后 X (mm, 向右为前)', W / 2 - 90, H - 6);
+}
+
+function drawTrajXY(aBase, aCur) {
+  const cv = document.getElementById('cvTrajXY');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  const padL = 42, padR = 14, padT = 16, padB = 26;
+  const mx = x => padL + (x + 155) / 310 * (W - padL - padR);
+  const my = y => padT + (140 - y) / 280 * (H - padT - padB);
+
+  ctx.strokeStyle = '#e5edf0'; ctx.lineWidth = 1;
+  for (let x = -120; x <= 120; x += 60) {
+    ctx.beginPath(); ctx.moveTo(mx(x), padT); ctx.lineTo(mx(x), H - padB); ctx.stroke();
+  }
+  for (let y = -100; y <= 100; y += 50) {
+    ctx.beginPath(); ctx.moveTo(padL, my(y)); ctx.lineTo(W - padR, my(y)); ctx.stroke();
+  }
+  // 机身中线
+  ctx.strokeStyle = '#9bb0b9'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(mx(0), padT); ctx.lineTo(mx(0), H - padB); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(padL, my(0)); ctx.lineTo(W - padR, my(0)); ctx.stroke();
+
+  // 机身矩形
+  ctx.fillStyle = 'rgba(16,47,56,0.08)';
+  ctx.strokeStyle = '#102f38';
+  ctx.fillRect(mx(-114.9), my(27), mx(114.9) - mx(-114.9), my(-27) - my(27));
+  ctx.strokeRect(mx(-114.9), my(27), mx(114.9) - mx(-114.9), my(-27) - my(27));
+
+  for (let i = 0; i < 4; i++) {
+    ctx.save();
+    ctx.setLineDash([4, 3]); ctx.strokeStyle = LEG_COLORS[i] + '88'; ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    aBase.legs[i].pts.forEach((p, idx) => idx ? ctx.lineTo(mx(p.x), my(p.y)) : ctx.moveTo(mx(p.x), my(p.y)));
+    ctx.closePath(); ctx.stroke();
+    ctx.restore();
+
+    ctx.strokeStyle = LEG_COLORS[i]; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    aCur.legs[i].pts.forEach((p, idx) => idx ? ctx.lineTo(mx(p.x), my(p.y)) : ctx.moveTo(mx(p.x), my(p.y)));
+    ctx.closePath(); ctx.stroke();
+    const s = aCur.legs[i].pts[0];
+    ctx.fillStyle = LEG_COLORS[i]; ctx.font = 'bold 11px var(--mono)';
+    ctx.fillText(SERVO_META[i*3].legName, mx(s.x) + 6, my(s.y) + (i % 2 ? 12 : -6));
+  }
+  ctx.fillStyle = '#4e6670'; ctx.font = '11px var(--mono)';
+  ctx.fillText('机身前向 +X (mm)  |  上方为左 +Y', W / 2 - 96, H - 6);
+}
+
+function drawPhaseDiagram(aCur) {
+  const cv = document.getElementById('cvPhase');
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  const padL = 82, padR = 16, padT = 14, padB = 22;
+  const pw = W - padL - padR, rowH = (H - padT - padB) / 4;
+  const n = aCur.cycleLen;
+  for (let i = 0; i < 4; i++) {
+    const y0 = padT + i * rowH;
+    ctx.fillStyle = '#142830'; ctx.font = 'bold 12px var(--sans)';
+    ctx.fillText(LEG_SHORT[i], 12, y0 + rowH * 0.62);
+    for (let j = 0; j < n; j++) {
+      const lifted = aCur.legs[i].lift[j];
+      const x = padL + j / n * pw;
+      const w = pw / n + 0.5;
+      ctx.fillStyle = lifted ? '#f1f5f7' : LEG_COLORS[i];
+      ctx.fillRect(x, y0 + 5, w, rowH - 10);
+    }
+    ctx.strokeStyle = '#cfdbe0';
+    ctx.strokeRect(padL, y0 + 5, pw, rowH - 10);
+  }
+  ctx.fillStyle = '#4e6670'; ctx.font = '11px var(--mono)';
+  for (let pct = 0; pct <= 100; pct += 10) {
+    const x = padL + pct / 100 * pw;
+    ctx.fillText(`${pct}%`, x - 8, H - 5);
+  }
+  ctx.fillText('色块=支撑着地相 · 浅灰=抬腿摆动相', padL + 4, 11);
+}
+
+// 导出参数与代码
+function buildParamPatchText(P) {
+  return `# ===== 由 V24_步态调试上位机.html 导出的步态参数 (${new Date().toLocaleString('zh-CN')}) =====
+# 对应替换 CoursePS2/generate.py 中的同名常量后，运行:
+#   python -B generate.py
+#   python -B calgen.py
+FRONT_LIFT = ${P.FRONT_LIFT}
+FRONT_REACH = ${P.FRONT_REACH}
+LONG_SCALE = ${P.LONG_SCALE}
+LONG_REACH = ${P.LONG_REACH}
+YAW_DEFAULT = ${P.YAW_STEP}  # ${P.YAW_STEP * 0.5} deg/stride
+BACK_PHASE = ${P.BACK_PHASE}
+HIGH_FRONT_MM = ${P.HIGH_FRONT_MM}
+HIGH_REAR_MM = ${P.HIGH_REAR_MM}
+PREP = ${P.PREP}
+PERIOD = ${P.PERIOD}
+GAPS_MM = (${P.GAP_FRONT}, ${P.GAP_REAR})
+REAR_DIFF_MM = (${P.REAR_DX}, ${P.REAR_DH})
+FRONT_GAP_MM = ${P.FRONT_DX}
+RH_DROP_MM = ${P.RH_DROP_MM}
+# build() 中: swing = ${P.SWING_FWD} if forward else (.45 if trot else .225)
+# specs = [(${P.WALK_S},0,${P.WALK_H}),(-${P.WALK_S},0,${P.WALK_H}),(0,${P.WALK_Y},${P.WALK_H}),(0,-${P.WALK_Y},${P.WALK_H}),(${P.S_BASE},0,24),None,(0,${P.TURN_TROT_Y},24),(0,-${P.TURN_TROT_Y},24)]`;
+}
+
+function downloadFile(name, text, mime = 'text/plain;charset=utf-8') {
+  const blob = new Blob([text], {type: mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function generateAndDownloadPy() {
+  const P = state.design;
+  let src = null;
+  if (location.protocol !== 'file:') {
+    try {
+      const r = await fetch('CoursePS2_TrotV24/DogPS2/CoursePS2/generate.py');
+      if (r.ok) src = await r.text();
+    } catch {}
+  }
+  if (!src) {
+    // 离线 file:// 下直接生成可审阅的参数补丁脚本
+    const patch = buildParamPatchText(P);
+    document.getElementById('exportBox').value = patch;
+    downloadFile('v24_gait_params_patch.py', patch);
+    toast('已下载参数补丁文件（通过本地启动器打开时可直接导出完整 generate.py）');
+    return;
+  }
+  const repls = [
+    [/^FRONT_LIFT\s*=.*$/m,    `FRONT_LIFT = ${P.FRONT_LIFT}  # tuned via V24 studio`],
+    [/^FRONT_REACH\s*=.*$/m,   `FRONT_REACH = ${P.FRONT_REACH}`],
+    [/^LONG_SCALE\s*=.*$/m,    `LONG_SCALE=${P.LONG_SCALE}`],
+    [/^LONG_REACH\s*=.*$/m,    `LONG_REACH=${P.LONG_REACH}`],
+    [/^YAW_DEFAULT\s*=.*$/m,   `YAW_DEFAULT=${P.YAW_STEP}   # ${P.YAW_STEP*0.5} deg/stride`],
+    [/^BACK_PHASE\s*=.*$/m,    `BACK_PHASE=${P.BACK_PHASE}`],
+    [/^HIGH_FRONT_MM\s*=.*$/m, `HIGH_FRONT_MM=${P.HIGH_FRONT_MM}`],
+    [/^HIGH_REAR_MM\s*=.*$/m,  `HIGH_REAR_MM=${P.HIGH_REAR_MM}`],
+    [/^PREP\s*=.*$/m,          `PREP=${P.PREP}`],
+    [/^PERIOD\s*=.*$/m,        `PERIOD=${P.PERIOD}`],
+    [/^GAPS_MM\s*=.*$/m,       `GAPS_MM=(${P.GAP_FRONT},${P.GAP_REAR})`],
+    [/^REAR_DIFF_MM\s*=.*$/m,  `REAR_DIFF_MM=(${P.REAR_DX},${P.REAR_DH})`],
+    [/^FRONT_GAP_MM\s*=.*$/m,  `FRONT_GAP_MM=${P.FRONT_DX}`],
+    [/^RH_DROP_MM\s*=.*$/m,    `RH_DROP_MM=${P.RH_DROP_MM}`],
+    [/swing=\.40 if forward/m, `swing=${P.SWING_FWD} if forward`],
+    [/^specs=\[.*$/m,          `specs=[(${P.WALK_S},0,${P.WALK_H}),(-${P.WALK_S},0,${P.WALK_H}),(0,${P.WALK_Y},${P.WALK_H}),(0,-${P.WALK_Y},${P.WALK_H}),(${P.S_BASE},0,24),None,(0,${P.TURN_TROT_Y},24),(0,-${P.TURN_TROT_Y},24)]`],
+  ];
+  for (const [re, to] of repls) src = src.replace(re, to);
+  document.getElementById('exportBox').value = src.slice(0, 2600) + '\n... (完整文件内容已触发下载 generate.py)';
+  downloadFile('generate.py', src, 'text/x-python;charset=utf-8');
+  toast('已生成并下载完整 generate.py！');
+}
+
+// 预设方案
+const PRESET_KEY = 'v24_gait_presets_v1';
+function getPresets() {
+  try { return JSON.parse(localStorage.getItem(PRESET_KEY) || '{}'); } catch { return {}; }
+}
+function refreshPresetSelect() {
+  const sel = document.getElementById('presetList');
+  const names = Object.keys(getPresets());
+  sel.innerHTML = names.length ? names.map(n => `<option value="${n}">${n}</option>`).join('') : '<option value="">(暂无已存方案)</option>';
+}
+
+// ============================================================================
+// 9. TAB 3: 四脚 XYZ 标定助手 & 串口在线微调
+// ============================================================================
+const CAL_AXES = {
+  z:['Z','测脚底最低点到同一水平桌面的垂直距离。数值越大，脚越高。','L1 抬高','R1 降低'],
+  x:['X','测脚底中心相对本腿大腿舵机轴心垂线的前后距离。靠前填正数，靠后填负数。','↑ 向前','↓ 向后'],
+  y:['Y','测脚底中心到机身纵向中线的水平距离，两边均填正数。宽度不同时两脚往同一方向微调。','← 向左','→ 向右']
+};
+function calPlan(axis, a, b) {
+  const d = a - b, mag = Math.abs(d), sign = Math.sign(d);
+  const n = mag < 1 ? 0 : Math.min(4, Math.round(mag));
+  const left = -sign * Math.ceil(n / 2);
+  const right = (axis === 'y' ? -1 : 1) * sign * Math.floor(n / 2);
+  return [left || 0, right || 0];
+}
+function buildCalPanels() {
+  const host = document.getElementById('calPanels');
+  host.innerHTML = '';
+  for (const i of [0, 2]) {
+    const div = document.createElement('div');
+    div.className = 'cal-box';
+    div.innerHTML = `<h3 style="margin:0 0 4px;color:var(--ink)">${i ? '后脚' : '前脚'} · <span id="calAxisLbl${i}">Z</span> 轴</h3>
+      <div id="calDiff${i}" style="font-size:12px;color:var(--muted);margin-bottom:6px">左右两侧均填写后计算</div>
+      <div class="pair">
+        <div><label><b>${LEG_LABELS[i]}</b></label><input type="number" step="any" placeholder="mm" id="calIn${i}"><div class="cal-out" id="calOut${i}">等待读数</div></div>
+        <div><label><b>${LEG_LABELS[i+1]}</b></label><input type="number" step="any" placeholder="mm" id="calIn${i+1}"><div class="cal-out" id="calOut${i+1}">等待读数</div></div>
+      </div>`;
+    host.appendChild(div);
+  }
+  host.oninput = updateCalPanels;
+  updateCalPanels();
+}
+function updateCalPanels() {
+  const axis = state.calAxis;
+  document.getElementById('calHint').textContent = CAL_AXES[axis][1] + ' 单位 mm（单轮每脚最多建议 2 次）。';
+  for (const i of [0, 2]) {
+    document.getElementById(`calAxisLbl${i}`).textContent = CAL_AXES[axis][0];
+    const a = document.getElementById(`calIn${i}`).value;
+    const b = document.getElementById(`calIn${i+1}`).value;
+    const df = document.getElementById(`calDiff${i}`);
+    const o0 = document.getElementById(`calOut${i}`);
+    const o1 = document.getElementById(`calOut${i+1}`);
+    if (a === '' || b === '') {
+      df.textContent = '左右两侧均填写后计算'; df.style.color = 'var(--muted)';
+      o0.textContent = '等待读数'; o1.textContent = '等待读数'; continue;
+    }
+    const x = Number(a), y = Number(b), gap = x - y;
+    if (!Number.isFinite(gap) || Math.max(Math.abs(x), Math.abs(y)) > 500 || (axis !== 'x' && Math.min(x, y) < 0)) {
+      df.textContent = '请检查单位及正负号'; df.style.color = 'var(--bad)';
+      o0.textContent = '-'; o1.textContent = '-'; continue;
+    }
+    if (Math.abs(gap) > 20) {
+      df.textContent = `左减右 ${gap.toFixed(2)} mm · 差值较大，先复查舵盘和测量基准`; df.style.color = 'var(--warn)';
+      o0.textContent = '先复查'; o1.textContent = '先复查'; continue;
+    }
+    const act = calPlan(axis, x, y);
+    df.textContent = `左减右 ${gap.toFixed(2)} mm · ${Math.abs(gap) < 1 ? '差值<1mm 先不调整' : '本轮建议'}`;
+    df.style.color = 'var(--muted)';
+    [o0, o1].forEach((el, q) => {
+      const n = act[q];
+      el.textContent = !n ? '本轮不动' : `${CAL_AXES[axis][n > 0 ? 2 : 3]} × ${Math.abs(n)} 次`;
+    });
+  }
+}
+
+function buildNudgeGrid() {
+  const host = document.getElementById('nudgeGrid');
+  host.innerHTML = '';
+  const axes = ['X 前后', 'Y 左右', 'Z 上下'];
+  for (let leg = 0; leg < 4; leg++) {
+    const box = document.createElement('div');
+    box.className = 'cal-box';
+    box.innerHTML = `<div style="font-weight:700;margin-bottom:5px"><span class="dot" style="background:${LEG_COLORS[leg]}"></span> ${LEG_LABELS[leg]}</div>` +
+      axes.map((an, ax) => `<div class="nudge-axis">
+        <span>${an}</span>
+        <span>
+          <button data-nleg="${leg}" data-nax="${ax}" data-nd="-1">-</button>
+          <span class="nudge-val" id="nudgeVal_${leg}_${ax}">0</span>
+          <button data-nleg="${leg}" data-nax="${ax}" data-nd="1">+</button>
+        </span>
+      </div>`).join('') +
+      `<div class="mono" style="font-size:11px;color:var(--muted);margin-top:4px" id="nudgeTrim_${leg}">trim: 0, 0, 0</div>`;
+    host.appendChild(box);
+  }
+  host.onclick = async e => {
+    const btn = e.target.closest('button[data-nleg]');
+    if (!btn) return;
+    const leg = +btn.dataset.nleg, ax = +btn.dataset.nax, d = +btn.dataset.nd;
+    const next = state.calXyz.slice();
+    next[leg * 3 + ax] += d;
+    const check = BASE_CTX.makeTrim(next);
+    if (!check.ok) {
+      toast(`拒绝微调: ${check.reason} (当前 ${check.sum} μs)`);
+      return;
+    }
+    state.calXyz = next;
+    renderNudgeValues();
+    if (state.port) await sendSerialCmd(`$XYZ,${leg},${next[leg*3]},${next[leg*3+1]},${next[leg*3+2]}#`);
+    if (state.design.USE_CAL_PREVIEW) updateDesignDashboard();
+  };
+  renderNudgeValues();
+}
+function renderNudgeValues() {
+  const tr = BASE_CTX.makeTrim(state.calXyz);
+  const badge = document.getElementById('calBudgetBadge');
+  badge.textContent = `预算: ${tr.sum} / ${CAL_BUDGET} μs (${tr.ok ? '合规' : tr.reason})`;
+  badge.style.background = tr.ok ? 'var(--brand-soft)' : 'var(--bad-bg)';
+  badge.style.color = tr.ok ? 'var(--brand)' : 'var(--bad)';
+  for (let leg = 0; leg < 4; leg++) {
+    for (let ax = 0; ax < 3; ax++) {
+      const v = state.calXyz[leg * 3 + ax];
+      document.getElementById(`nudgeVal_${leg}_${ax}`).textContent = `${v >= 0 ? '+' : ''}${v}mm`;
+    }
+    const t = tr.trim.slice(leg * 3, leg * 3 + 3);
+    document.getElementById(`nudgeTrim_${leg}`).textContent = `trim: ${t.map(v => (v>=0?'+':'')+v).join(', ')} μs`;
+  }
+}
+function updateCalSerialNote() {
+  const el = document.getElementById('calSerialNote');
+  if (state.port) {
+    el.className = 'note';
+    el.innerHTML = '<strong>串口已连接：</strong>每次点击微调将实时向控制板发送 <code>$XYZ#</code> 并经过固件 <code>make_trim()</code> 校验；保存至 Flash 前请确保机身架平且四脚稳定。';
+  } else {
+    el.className = 'note';
+    el.innerHTML = '当前未连接串口：下方调节将实时作用于<strong>仿真与步态设计叠加预览</strong>，也可核对 <code>joint_trim</code> 与 300 μs 预算。连接串口后同步下发实机。';
+  }
+}
+
+function stopVpad() {
+  if (state.vpadTimer) { clearInterval(state.vpadTimer); state.vpadTimer = null; }
+  if (state.vpadKey) { sendSerialCmd('$KEY,0000#'); state.vpadKey = null; }
+  document.querySelectorAll('.pad-btn.holding').forEach(b => b.classList.remove('holding'));
+}
+
+// ============================================================================
+// 10. 初始化与事件绑定
+// ============================================================================
+function init() {
+  // 填充偏航下拉框
+  const sy = document.getElementById('simYaw');
+  for (let s = YAW_MIN; s <= YAW_MAX; s++) {
+    const opt = document.createElement('option');
+    opt.value = s; opt.textContent = `${s} (${(s*0.5>=0?'+':'')}${(s*0.5).toFixed(1)}°)`;
+    if (s === YAW_DEFAULT) opt.selected = true;
+    sy.appendChild(opt);
+  }
+  // 填充 RAM 地址表
+  document.getElementById('ramMapBody').innerHTML = RAM_MAP.map(r =>
+    `<tr><td class="mono"><b>${r[0]}</b></td><td class="mono">${r[1]}</td><td class="mono">${r[2]}</td><td>${r[3]}</td><td style="text-align:left">${r[4]}</td></tr>`
+  ).join('');
+
+  buildServoMatrix();
+  buildDesignUI();
+  buildCalPanels();
+  buildNudgeGrid();
+  updateDesignDashboard();
+
+  // Tabs
+  document.querySelectorAll('.tabs button').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === `tab-${btn.dataset.tab}`));
+      if (btn.dataset.tab === 'designer') updateDesignDashboard();
+    };
+  });
+  // Source switch
+  document.querySelectorAll('.src-switch button').forEach(btn => {
+    btn.onclick = () => setSource(btn.dataset.src);
+  });
+  // View buttons
+  document.querySelectorAll('[data-view]').forEach(btn => {
+    btn.onclick = () => {
+      state.viewMode = btn.dataset.view;
+      document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b === btn));
+    };
+  });
+  document.getElementById('btnResetCam').onclick = () => {
+    state.camYaw = -0.68; state.camPitch = 0.36; state.camZoom = 1.38;
+  };
+  // 3D 拖拽旋转与缩放
+  const cvR = document.getElementById('cvRobot');
+  let drag = null;
+  cvR.onpointerdown = e => { if (state.viewMode === '3d') { drag = [e.clientX, e.clientY, state.camYaw, state.camPitch]; cvR.setPointerCapture(e.pointerId); } };
+  cvR.onpointermove = e => {
+    if (!drag) return;
+    state.camYaw = drag[2] + (e.clientX - drag[0]) * 0.008;
+    state.camPitch = clamp(drag[3] + (e.clientY - drag[1]) * 0.008, -0.45, 1.35);
+  };
+  cvR.onpointerup = () => { drag = null; };
+  cvR.onwheel = e => {
+    if (state.viewMode !== '3d') return;
+    e.preventDefault();
+    state.camZoom = clamp(state.camZoom * (e.deltaY > 0 ? 0.92 : 1.08), 0.75, 2.5);
+  };
+
+  // Simulation controls
+  document.getElementById('simGait').onchange = e => { state.simGaitIdx = +e.target.value; state.simFrame = 0; state.trail = [[],[],[],[]]; };
+  document.getElementById('simYaw').onchange = e => { state.simYawStep = +e.target.value; };
+  document.getElementById('simFine').onchange = e => { state.simFine = +e.target.value; };
+  document.getElementById('simUseCal').onchange = e => { state.simUseCal = e.target.checked; };
+  document.getElementById('simUseDesign').onchange = e => { state.simUseDesign = e.target.checked; };
+  document.getElementById('simSpeed').onchange = e => { state.simSpeed = +e.target.value; };
+  document.getElementById('btnPlay').onclick = e => {
+    state.playing = !state.playing;
+    e.target.textContent = state.playing ? '暂停' : '播放';
+  };
+  document.getElementById('btnPrev').onclick = () => {
+    state.playing = false; document.getElementById('btnPlay').textContent = '播放';
+    if (state.source === 'sim') stepSimFrame(state.simFrame - 1);
+    else if (state.keilFrames.length) {
+      state.keilPlayIdx = pyMod(state.keilPlayIdx - 1, state.keilFrames.length);
+      applyLiveFrame(state.keilFrames[state.keilPlayIdx], true);
+      document.getElementById('simFrame').value = state.keilPlayIdx;
+      document.getElementById('simFrameLbl').textContent = `${state.keilPlayIdx} / ${state.keilFrames.length - 1}`;
+    }
+  };
+  document.getElementById('btnNext').onclick = () => {
+    state.playing = false; document.getElementById('btnPlay').textContent = '播放';
+    if (state.source === 'sim') stepSimFrame(state.simFrame + 1);
+    else if (state.keilFrames.length) {
+      state.keilPlayIdx = pyMod(state.keilPlayIdx + 1, state.keilFrames.length);
+      applyLiveFrame(state.keilFrames[state.keilPlayIdx], true);
+      document.getElementById('simFrame').value = state.keilPlayIdx;
+      document.getElementById('simFrameLbl').textContent = `${state.keilPlayIdx} / ${state.keilFrames.length - 1}`;
+    }
+  };
+  document.getElementById('simFrame').oninput = e => {
+    state.playing = false; document.getElementById('btnPlay').textContent = '播放';
+    const v = +e.target.value;
+    if (state.source === 'sim') stepSimFrame(v);
+    else if (state.keilFrames[v]) {
+      state.keilPlayIdx = v;
+      applyLiveFrame(state.keilFrames[v], true);
+      document.getElementById('simFrameLbl').textContent = `${v} / ${state.keilFrames.length - 1}`;
+    }
+  };
+
+  // Scope & CSV
+  document.getElementById('btnScopePause').onclick = e => { state.scopePaused = !state.scopePaused; e.target.textContent = state.scopePaused ? '继续' : '定格'; };
+  document.getElementById('btnScopeClear').onclick = () => { state.scopeBuf = []; state.trail = [[],[],[],[]]; };
+  document.getElementById('btnRecCsv').onclick = e => {
+    if (!state.recording) {
+      state.recording = true; state.recRows = [];
+      e.target.textContent = '停止并导出CSV'; e.target.classList.add('danger');
+      toast('开始录制实时数据...');
+    } else {
+      state.recording = false;
+      e.target.textContent = '开始录制CSV'; e.target.classList.remove('danger');
+      const header = ['frame','fault','mask','phase','dir','pos','yaw_delta','fine_step','total',
+        ...SERVO_META.map(m => `${m.m}_us`), ...SERVO_META.map(m => `xyz_${m.ch}`),
+        'FL_z','FR_z','HL_z','HR_z'].join(',');
+      const csv = [header, ...state.recRows.map(r => r.join(','))].join('\n');
+      downloadFile(`v24_telemetry_${Date.now()}.csv`, csv, 'text/csv;charset=utf-8');
+      toast(`已导出 ${state.recRows.length} 帧 CSV`);
+    }
+  };
+
+  // Designer actions
+  document.getElementById('btnResetDesign').onclick = () => {
+    state.design = Object.assign({}, V24_DEFAULTS);
+    syncDesignInputs(); updateDesignDashboard(); toast('已还原 V24 默认参数');
+  };
+  document.getElementById('btnPreviewInMonitor').onclick = () => {
+    document.getElementById('simUseDesign').checked = true;
+    state.simUseDesign = true;
+    const revMap = {long:4,back:5,slow:8,turnL:6,turnR:7,walkF:0,walkB:1,walkL:2,walkR:3};
+    state.simGaitIdx = revMap[state.designGaitKey] ?? 4;
+    document.getElementById('simGait').value = state.simGaitIdx;
+    state.simYawStep = state.design.YAW_STEP;
+    document.getElementById('simYaw').value = state.simYawStep;
+    setSource('sim');
+    document.querySelector('[data-tab="monitor"]').click();
+    toast('已将设计步态送到 3D 监控仿真！');
+  };
+  document.getElementById('btnSavePreset').onclick = () => {
+    const name = document.getElementById('presetName').value.trim();
+    if (!name) return toast('请先输入方案名称');
+    const all = getPresets();
+    all[name] = Object.assign({}, state.design);
+    localStorage.setItem(PRESET_KEY, JSON.stringify(all));
+    refreshPresetSelect(); toast(`已保存方案: ${name}`);
+  };
+  document.getElementById('btnLoadPreset').onclick = () => {
+    const name = document.getElementById('presetList').value;
+    const p = getPresets()[name];
+    if (!p) return;
+    state.design = Object.assign({}, V24_DEFAULTS, p);
+    syncDesignInputs(); updateDesignDashboard(); toast(`已加载方案: ${name}`);
+  };
+  document.getElementById('btnDelPreset').onclick = () => {
+    const name = document.getElementById('presetList').value;
+    const all = getPresets();
+    if (!all[name]) return;
+    delete all[name]; localStorage.setItem(PRESET_KEY, JSON.stringify(all));
+    refreshPresetSelect(); toast(`已删除方案: ${name}`);
+  };
+  document.getElementById('btnExportJson').onclick = () => downloadFile('v24_gait_design.json', JSON.stringify(state.design, null, 2), 'application/json');
+  document.getElementById('btnImportJson').onclick = () => document.getElementById('fileImportJson').click();
+  document.getElementById('fileImportJson').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      const obj = JSON.parse(await f.text());
+      state.design = Object.assign({}, V24_DEFAULTS, obj);
+      syncDesignInputs(); updateDesignDashboard(); toast('已导入 JSON 参数方案');
+    } catch { toast('JSON 文件格式错误'); }
+  };
+  document.getElementById('btnGenPy').onclick = generateAndDownloadPy;
+  document.getElementById('btnCopyPyPatch').onclick = () => {
+    const txt = buildParamPatchText(state.design);
+    document.getElementById('exportBox').value = txt;
+    navigator.clipboard?.writeText(txt).catch(() => {});
+    toast('已生成并尝试复制参数常量片段');
+  };
+  document.getElementById('btnCopyCArr').onclick = () => {
+    const g = state.designCtx.buildNamedGait(state.designGaitKey, state.design.YAW_STEP);
+    const lines = g.rows.map(r => `{${r.join(',')}},`).join('\n');
+    const txt = `/* 预览步态: ${state.designGaitKey} (${g.rows.length} 帧, loop_start=${g.startIndex}) */\nstatic const u16 preview_gait[][12]={\n${lines}\n};`;
+    document.getElementById('exportBox').value = txt;
+    navigator.clipboard?.writeText(txt).catch(() => {});
+    toast('已生成 C 数组预览');
+  };
+
+  // Calibration tab
+  document.querySelectorAll('[data-cal-axis]').forEach(btn => {
+    btn.onclick = () => {
+      state.calAxis = btn.dataset.calAxis;
+      document.querySelectorAll('[data-cal-axis]').forEach(b => b.classList.toggle('active', b === btn));
+      updateCalPanels();
+    };
+  });
+  document.getElementById('btnCalClear').onclick = () => {
+    for (let i = 0; i < 4; i++) document.getElementById(`calIn${i}`).value = '';
+    updateCalPanels();
+  };
+  document.getElementById('btnSyncFromBoard').onclick = async () => {
+    if (!state.port) return toast('请先连接串口');
+    state.serialNeedSync = true;
+    await sendSerialCmd('$STAT#');
+    toast('已请求从板卡同步 XYZ / Yaw / RH微调 参数');
+  };
+  document.getElementById('btnSendXyzAll').onclick = () => sendSerialCmd(`$XYZALL,${state.calXyz.join(',')}#`);
+  document.getElementById('btnRevertXyz').onclick = async () => {
+    if (state.port) await sendSerialCmd('$REVERT#');
+    else { state.calXyz = state.live.saved_mm.slice(); renderNudgeValues(); }
+  };
+  document.getElementById('btnZeroXyz').onclick = async () => {
+    state.calXyz = new Array(12).fill(0); renderNudgeValues();
+    if (state.port) await sendSerialCmd('$ZERO#');
+    if (state.design.USE_CAL_PREVIEW) updateDesignDashboard();
+  };
+  document.getElementById('btnSaveFlash').onclick = () => {
+    if (!state.port) return toast('请先连接串口');
+    if (confirm('确认将当前四脚 XYZ 标定写入控制板 Flash (追加式 1024 槽，不可覆盖历史记录)？')) {
+      sendSerialCmd('$SAVE#');
+    }
+  };
+  const updCalLabels = () => {
+    const ys = YAW_DEFAULT + state.live.yaw_delta;
+    document.getElementById('calYawLbl').textContent = `${(ys*0.5>=0?'+':'')}${(ys*0.5).toFixed(1)}°`;
+    document.getElementById('calFineLbl').textContent = `${state.live.fine_step>=0?'+':''}${state.live.fine_step}`;
+  };
+  document.getElementById('btnYawDec').onclick = async () => {
+    const nd = Math.max(YAW_MIN - YAW_DEFAULT, state.live.yaw_delta - 1);
+    if (state.port) await sendSerialCmd(`$YAW,${nd}#`); else state.live.yaw_delta = nd;
+    updCalLabels();
+  };
+  document.getElementById('btnYawInc').onclick = async () => {
+    const nd = Math.min(YAW_MAX - YAW_DEFAULT, state.live.yaw_delta + 1);
+    if (state.port) await sendSerialCmd(`$YAW,${nd}#`); else state.live.yaw_delta = nd;
+    updCalLabels();
+  };
+  document.getElementById('btnFineDec').onclick = async () => {
+    const nf = Math.max(-FINE_MAX, state.live.fine_step - 1);
+    if (state.port) await sendSerialCmd(`$FINE,${nf}#`); else { state.live.fine_step = nf; state.simFine = nf; }
+    updCalLabels();
+  };
+  document.getElementById('btnFineInc').onclick = async () => {
+    const nf = Math.min(FINE_MAX, state.live.fine_step + 1);
+    if (state.port) await sendSerialCmd(`$FINE,${nf}#`); else { state.live.fine_step = nf; state.simFine = nf; }
+    updCalLabels();
+  };
+  // Virtual pad hold-to-run
+  document.querySelectorAll('.pad-btn[data-key]').forEach(btn => {
+    const startHold = e => {
+      e.preventDefault();
+      if (!state.port) return toast('请先连接串口后再使用虚拟手柄（并确保机身架空！）');
+      stopVpad();
+      const k = btn.dataset.key;
+      state.vpadKey = k;
+      btn.classList.add('holding');
+      sendSerialCmd(`$KEY,${k}#`);
+      state.vpadTimer = setInterval(() => sendSerialCmd(`$KEY,${k}#`), 100);
+    };
+    btn.onpointerdown = startHold;
+    btn.onpointerup = stopVpad;
+    btn.onpointerleave = stopVpad;
+    btn.onpointercancel = stopVpad;
+  });
+  document.getElementById('btnVpadStop').onclick = () => { stopVpad(); sendSerialCmd('$STOP#'); };
+
+  // Serial & Keil buttons
+  document.getElementById('btnSerial').onclick = toggleSerial;
+  document.getElementById('btnEstop').onclick = () => { stopVpad(); sendSerialCmd('$ESTOP#'); state.live.fault = 1; state.live.mask = 0; toast('已发送急停 $ESTOP#'); };
+  document.getElementById('btnKeilPoll').onclick = toggleKeilPoll;
+  document.getElementById('btnKeilPoll2').onclick = toggleKeilPoll;
+  document.getElementById('btnSendRawCmd').onclick = () => {
+    const inp = document.getElementById('serialCmdInput');
+    if (inp.value.trim()) { sendSerialCmd(inp.value); inp.value = ''; }
+  };
+  document.getElementById('btnClearTerm').onclick = () => { document.getElementById('termLog').textContent = ''; };
+
+  // Keil Parser
+  const runKeilParse = txt => {
+    const lines = txt.split(/\r?\n/);
+    const pkts = [];
+    for (const ln of lines) {
+      const p = parseDogLine(ln);
+      if (p) pkts.push(p);
+    }
+    if (pkts.length) {
+      state.keilFrames = pkts;
+      state.keilPlayIdx = pkts.length - 1;
+      setSource('keil');
+      applyLiveFrame(pkts[state.keilPlayIdx], true);
+      const sl = document.getElementById('simFrame');
+      sl.max = Math.max(0, pkts.length - 1); sl.value = state.keilPlayIdx;
+      document.getElementById('simFrameLbl').textContent = `${state.keilPlayIdx} / ${pkts.length - 1}`;
+      document.getElementById('keilParseStatus').textContent = `已解析 ${pkts.length} 条 @DOG 帧，当前显示第 ${state.keilPlayIdx + 1} 帧`;
+      logTerm(`[解析] 导入 ${pkts.length} 条 @DOG 遥测帧`);
+      toast(`已导入 ${pkts.length} 条 @DOG 帧`);
+      return;
+    }
+    const mp = parseKeilMemDump(txt);
+    if (mp) {
+      state.keilFrames = [mp]; state.keilPlayIdx = 0;
+      setSource('keil');
+      applyLiveFrame(mp, true);
+      document.getElementById('keilParseStatus').textContent = `已解析 Keil 内存快照 (frame=${mp.frame}, ΣPWM=${mp.total}μs)`;
+      logTerm(`[解析] 导入 Keil 内存快照 frame=${mp.frame} total=${mp.total}μs`);
+      toast('已解析 Keil 内存快照');
+      return;
+    }
+    document.getElementById('keilParseStatus').textContent = '未识别到有效 @DOG 帧或 Keil 内存转储';
+    toast('未识别到有效格式');
+  };
+  document.getElementById('btnParseKeil').onclick = () => runKeilParse(document.getElementById('keilInput').value);
+  document.getElementById('btnLoadLogFile').onclick = () => document.getElementById('fileKeilLog').click();
+  document.getElementById('fileKeilLog').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    const txt = await f.text();
+    document.getElementById('keilInput').value = txt.slice(-12000);
+    runKeilParse(txt);
+  };
+  document.getElementById('btnKeilSample').onclick = () => {
+    document.getElementById('keilInput').value =
+      '@DOG,125,0,4095,2,5,0,0,0,4,1,18515,1500,1399,1557,1444,1712,1475,1611,1501,1473,1611,1580,1533,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0000';
+  };
+  document.getElementById('btnCopyWatch').onclick = () => {
+    const txt = `INCLUDE ..\\USER\\keil_debug_monitor.ini\ndog_pretty()\ndog_dump()\nLOG > dog_debug.log\ndog_sim_stream()`;
+    navigator.clipboard?.writeText(txt).catch(() => {});
+    toast('已复制 Keil 一键命令');
+  };
+
+  // 主循环 (50Hz 仿真推进 + 60fps 绘图)
+  stepSimFrame(0);
+  let lastT = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.1, (now - lastT) / 1000);
+    lastT = now;
+    if (state.source === 'sim' && state.playing) {
+      state.simAccum += dt * 50 * state.simSpeed;
+      const steps = Math.floor(state.simAccum);
+      if (steps > 0) {
+        state.simAccum -= steps;
+        stepSimFrame(state.simFrame + steps);
+      }
+    }
+    if (document.getElementById('tab-monitor').classList.contains('active')) {
+      renderStatusAndMatrix();
+      renderRobotCanvas();
+      renderScopeCanvas();
+    } else {
+      renderStatusAndMatrix();
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+
+window.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

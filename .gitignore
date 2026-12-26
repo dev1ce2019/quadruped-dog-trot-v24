@@ -1,0 +1,36 @@
+# Archives
+*.zip
+
+# Keil temporary build & IDE files
+*.uvoptx
+*.uvguix.*
+*.bak
+*.crf
+*.d
+*.o
+*.axf
+*.lnp
+*.lst
+*.dep
+*.build_log.htm
+*.htm
+*.iex
+*.sct
+
+# Runtime debug & telemetry outputs
+dog_debug.log
+v24_telemetry_*.csv
+
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Explicitly keep verified HEX & map artifacts required by test scripts
+!CoursePS2_TrotV24/DogPS2/CoursePS2_TrotV24.hex
+!CoursePS2_TrotV24/DogPS2/CoursePS2/OBJ/CoursePS2.hex
+!CoursePS2_TrotV24/DogPS2/CoursePS2/USER/Listings/CoursePS2.map

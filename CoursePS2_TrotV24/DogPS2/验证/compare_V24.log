@@ -1,0 +1,19 @@
+midpose matches V23, 24 bytes
+v11_pose matches V23, 24 bytes
+v12_pose matches V23, 24 bytes
+v15_pose matches V23, 24 bytes
+rear_compare matches V23, 24 bytes
+motor matches V23, 96 bytes
+fine_us matches V23, 108 bytes
+periods matches V23, 20 bytes
+loop_start matches V23, 20 bytes
+low_us matches V23, 24 bytes
+high_us matches V23, 24 bytes
+gait4 peak jump 30 us, steady cycle 75 x 20 ms
+gait5 peak jump 30 us, steady cycle 75 x 20 ms
+gait8 peak jump 23 us, steady cycle 75 x 20 ms
+PASS all 1275 original V23 rows match V24 at zero bias.
+PASS V23 and V24 default: 75 x 12 commands byte-identical
+PASS 33 distinct forward paths x 9 height settings within V23 limits. All 33 V23 paths retained.
+SHA256 a1ff6f713256661674d47814afb55966d85734b89f8a5be047645fd3b4b04843
+SHA256 21ae54c6702c1cd48f20ed6509d2674953a0727abc1720dffa2b0bbfeabf1eca
