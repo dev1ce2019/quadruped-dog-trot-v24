@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🐕 如何从头搭建并调好一只 Mini 四足机器狗（完整教学版）
+# 🐕 如何从头搭建并调好一只 Mini 四足机器狗
 **Quadruped Dog Trot V24 → V28 — 从机械装配、嵌入式控制、6 轴 IMU 真闭环到离线网页上位机全流程实战**
 
 [![Version](https://img.shields.io/badge/Version-V28-0F8B9C.svg?style=flat-square)](https://github.com/dev1ce2019/quadruped-dog-trot-v24)
